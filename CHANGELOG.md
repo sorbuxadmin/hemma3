@@ -1,0 +1,172 @@
+# Changelog -- Hemma 3.0
+
+Projekt: Sorbux · Familjens externa minne
+
+Alla betydande förändringar dokumenteras här. Senaste versionen först. Versionsnummer avser leveranser inom projektet; en datamigrering behöver inte ändra webbversionen.
+
+## \[0.4.1\] -- 2026-12-01
+
+**Godkänd -- 5/5 acceptanstester.**
+
+### Tillagt
+
+-   Familjens principer: OLAD (One Load A Day), OHIO (Only Handle It Once) och Don't put it down, put it away!
+-   Huvudrubriken HEMMA 3.0 öppnar principerna i en mobilanpassad informationsruta.
+-   Dagligen växlande princip i sidfoten, baserad på lokalt datum.
+
+### Verifierat
+
+-   Informationsruta, sidfot, versionshistorik och befintlig uppgiftshantering fungerar.
+-   Inga databasändringar.
+
+## \[0.4\] -- 2026-12-01
+
+**Godkänd -- 7/7 acceptanstester.**
+
+### Tillagt
+
+-   Kategorierna Ordning & förvaring samt Säkerhet & beredskap (totalt 13 kategorier).
+-   Import av 40 aktuella uppgifter från den tidigare iOS-anteckningen, efter kategorisering och sammanslagning av dubbletter.
+
+### Data
+
+-   Importerade uppgifter är gemensamma, otilldelade, öppna och utan deadline eller PRIO.
+-   Importdatum används som skapandedatum; historiska datum saknas.
+-   Identiska gemensamma titlar hoppas över vid import. Ingen semantisk dubblettkontroll.
+-   Webbversionen förblev 0.3.5 fram till 0.4.1.
+
+## \[0.3.5\]
+
+**Godkänd -- 10/10 acceptanstester och 16/16 säkerhetstester.**
+
+### Tillagt och ändrat
+
+-   Snabbvyer Alla, Mina och Agenda; senast valda vy sparas lokalt.
+-   Automatisk sortering, kompakta filter och återställning.
+-   Gemensam som standard; Privat som reglage.
+-   Tryck på uppgift öppnar redigering.
+-   Mobilanpassad redigeringsruta utan automatisk tangentbordsöppning eller oönskad zoom.
+
+### Databas
+
+-   Kontrollerad ändring mellan gemensam och privat via trigger och kolumnbehörighet.
+-   Privat uppgift tilldelas den inloggade användaren vid ändring av synlighet.
+-   Direkt privatisering av annans tilldelade uppgift nekas. Gemensamma uppgifter kan dock först tilldelas om och därefter göras privata.
+
+## \[0.3.4\]
+
+### Ändrat
+
+-   Enhetliga marginaler, tätare layout och borttagen synktext.
+-   Profilknapp med användarens initial och färg.
+
+## \[0.3.3\]
+
+### Ändrat
+
+-   Förfinad rubrik, versionsplacering och profilmeny.
+-   Kompakta kategori- och ägarknappar; filter kan visas och döljas.
+-   Upptagna användarfärger markeras och spärras i gränssnittet (inte på databasnivå).
+
+## \[0.3.2\]
+
+### Ändrat
+
+-   Manuell uppdateringsknapp borttagen; automatisk synkning kvarstår.
+-   Klickbar versionshistorik och profilmeny med färgval, e-post och utloggning.
+-   Deadline via datumväljare och PRIO som reglage.
+
+## \[0.3.1\]
+
+### Tillagt
+
+-   Sorbux-favicon.
+
+## \[0.3\]
+
+### Tillagt
+
+-   Valbara pastellfärger per användare, sparade i profilen.
+-   PRIO (Gör direkt) och valfri deadline.
+-   Prioriterade uppgifter och deadlines lyfts fram; förfallna uppgifter markeras.
+
+### Databas
+
+-   Profilfärg med tillåtna färgvärden och behörighet att ändra egen färg.
+-   Kolumnbehörigheter för prioritet och deadline.
+-   26/26 säkerhetstester godkända.
+
+## \[0.2.2\]
+
+### Ändrat
+
+-   Större uppgiftstitlar och ansvarig i fetstil.
+-   Kategorin upprepas inte i kategorigrupperade kort.
+-   Diskreta tidsstämplar via interaktion och återställning av filter.
+
+## \[0.2.1\]
+
+### Tillagt
+
+-   Räknare per kategori och ansvarig för öppna uppgifter.
+-   Tidsstämplar för skapad, ändrad och klarmarkerad.
+
+### Databas
+
+-   Trigger för automatiska tidsstämplar; återöppning nollställer klardatum.
+-   8/8 tidsstämpeltester godkända.
+-   Historiska klardatum kan saknas för äldre uppgifter.
+
+## \[0.2\]
+
+**Funktionellt godkänd -- 15/16 acceptanstester; visuell mobilkontroll kvarstod då.**
+
+### Tillagt
+
+-   Elva grundkategorier, ansvarig eller otilldelad, filtrering och kategorigrupper.
+-   Redigeringsruta samt separata privata och klarmarkerade uppgifter.
+-   Automatisk synkning vid aktiv sida och återgång till sidan.
+
+### Databas
+
+-   Utökade kolumnbehörigheter för kategori och ansvarig.
+-   Läsbehörighet för de två befintliga användarnas profilnamn.
+-   19/19 säkerhetstester godkända.
+-   Profilernas gemensamma läsbehörighet är tillfälligt begränsad till två fasta användaridentiteter.
+
+## \[0.1.1\]
+
+### Åtgärdat
+
+-   JavaScript-konstant som skuggade webbläsarens URL-konstruktor döptes om; inloggningen kunde därefter verifieras.
+
+## \[0.1\] -- 2026-11-30
+
+**Godkänd -- 9/9 acceptanstester.**
+
+### Tillagt
+
+-   Webbgränssnitt via GitHub Pages och central databas via Supabase.
+-   Två individuella användarkonton, gemensamma och privata uppgifter.
+-   Skapa, redigera, klarmarkera och återöppna uppgifter.
+-   Inloggning och beständig session.
+
+### Databas och säkerhet
+
+-   Hushåll, profiler, medlemskap, kategorier och uppgifter.
+-   Row Level Security (RLS) på samtliga fem tabeller.
+-   Privata uppgifter begränsade till ägaren; gemensamma uppgifter delas inom hushållet.
+-   Ingen permanent radering via klienten; publik registrering avstängd.
+-   Behörighetstester och praktiska tester med båda kontona godkända.
+
+------------------------------------------------------------------------
+
+## Dokumentationsprinciper
+
+-   Lägg nya versioner överst.
+-   Dokumentera faktiska förändringar och verifierade tester, inte planerade funktioner.
+-   Ange datum när det är känt. Äldre versioner utan separat verifierat datum lämnas odaterade.
+-   Dokumentera säkerhetsbegränsningar utan att publicera användar-ID, lösenord, nycklar eller privata uppgifter.
+-   Backlog hanteras separat.
+
+*Inte mer att administrera -- mindre att glömma.*
