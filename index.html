@@ -183,10 +183,10 @@ footer {
 </footer>
 
 <script>
-const URL = 'https://fbqcknanztysoekuragn.supabase.co';
+const SUPABASE_URL = 'https://fbqcknanztysoekuragn.supabase.co';
 const KEY = 'sb_publishable_Qc6zgUrUShbJ5hcy7UF9Dg_v5q7WD48';
 
-const db = window.supabase.createClient(URL, KEY, {
+const db = window.supabase.createClient(SUPABASE_URL, KEY, {
   auth: { storageKey: 'hemma3-auth' }
 });
 const $ = id => document.getElementById(id);
