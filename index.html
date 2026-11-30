@@ -1,16 +1,419 @@
+
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Hemma 3.0</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#183c32">
+<title>Hemma 3.0</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f3f5f2;
+  color: #20332c;
+  font: 16px system-ui, sans-serif;
+}
+header {
+  background: #183c32;
+  color: white;
+  padding: 28px 20px;
+}
+header h1 {
+  margin: 0;
+  letter-spacing: 3px;
+  font-size: 27px;
+}
+header p { margin: 6px 0 0; opacity: .8; }
+main {
+  max-width: 680px;
+  margin: auto;
+  padding: 20px 16px;
+}
+section {
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  border: 1px solid #dfe5df;
+}
+h2 { font-size: 20px; margin: 0 0 16px; }
+input, select, button {
+  font: inherit;
+  border-radius: 8px;
+  padding: 12px;
+}
+input, select {
+  width: 100%;
+  border: 1px solid #ccd5ce;
+  background: white;
+  margin-bottom: 10px;
+}
+button {
+  background: #183c32;
+  color: white;
+  border: 0;
+  cursor: pointer;
+}
+button:disabled { opacity: .5; }
+.secondary {
+  background: #e8eee9;
+  color: #183c32;
+}
+.full { width: 100%; }
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e8ece8;
+}
+.task:last-child { border-bottom: 0; }
+.task input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #183c32;
+  flex-shrink: 0;
+}
+.task span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.task.done span {
+  text-decoration: line-through;
+  color: #7d8981;
+}
+.task button { font-size: 13px; padding: 8px; }
+.muted { color: #77847c; font-size: 14px; }
+#message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #a13c25;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #77847c;
+  font-size: 12px;
+}
+[hidden] { display: none !important; }
+</style>
 </head>
 <body>
+
+<header>
   <h1>HEMMA 3.0</h1>
-  <h2>Familjens externa minne</h2>
-  <p>Inte mer att administrera – mindre att glömma.</p>
-  <p>Part of the Sorbux ecosystem.</p>
-  <p>Avancez!</p>
+  <p>Familjens externa minne</p>
+</header>
+
+<main>
+  <p id="message" role="status"></p>
+
+  <section id="login">
+    <h2>Logga in</h2>
+    <form id="loginForm">
+      <input id="email" type="email"
+        placeholder="E-postadress"
+        autocomplete="username" required>
+      <input id="password" type="password"
+        placeholder="Lösenord"
+        autocomplete="current-password" required>
+      <button class="full">Logga in</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <div class="toolbar">
+      <strong id="username"></strong>
+      <button id="logout" class="secondary">
+        Logga ut
+      </button>
+    </div>
+
+    <section>
+      <h2>Ny uppgift</h2>
+      <form id="taskForm">
+        <input id="taskTitle"
+          placeholder="Vad behöver göras?"
+          required maxlength="250">
+        <select id="visibility">
+          <option value="shared">Gemensam</option>
+          <option value="private">Privat – bara jag</option>
+        </select>
+        <button class="full">+ Lägg till</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <h2>Gemensamt</h2>
+        <button id="refresh" class="secondary">
+          Uppdatera
+        </button>
+      </div>
+      <div id="sharedTasks"></div>
+    </section>
+
+    <section>
+      <h2>Mina privata uppgifter</h2>
+      <div id="privateTasks"></div>
+    </section>
+
+    <section>
+      <h2>Klart</h2>
+      <div id="doneTasks"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Inte mer att administrera – mindre att glömma.
+  <br><br>
+  SORBUX · HEMMA 3.0 · V0.1
+</footer>
+
+<script>
+const URL = 'https://fbqcknanztysoekuragn.supabase.co';
+const KEY = 'sb_publishable_Qc6zgUrUShbJ5hcy7UF9Dg_v5q7WD48';
+
+const db = window.supabase.createClient(URL, KEY, {
+  auth: { storageKey: 'hemma3-auth' }
+});
+const $ = id => document.getElementById(id);
+
+let user = null;
+let household = null;
+let tasks = [];
+let busy = false;
+
+function message(text = '') {
+  $('message').textContent = text;
+}
+
+function clearApp() {
+  user = null;
+  household = null;
+  tasks = [];
+  $('app').hidden = true;
+  $('login').hidden = false;
+  $('username').textContent = '';
+  $('sharedTasks').replaceChildren();
+  $('privateTasks').replaceChildren();
+  $('doneTasks').replaceChildren();
+  $('taskTitle').value = '';
+}
+
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  message();
+  try {
+    await action();
+  } catch (error) {
+    message(error.message || 'Något gick fel.');
+  } finally {
+    busy = false;
+  }
+}
+
+async function start() {
+  clearApp();
+
+  const { data, error } = await db.auth.getSession();
+  if (error) throw error;
+  if (!data.session) return;
+
+  user = data.session.user;
+
+  const membership = await db
+    .from('household_members')
+    .select('household_id, role')
+    .eq('user_id', user.id)
+    .in('role', ['admin', 'adult'])
+    .single();
+
+  if (membership.error) {
+    await db.auth.signOut();
+    clearApp();
+    throw new Error('Du saknar tillgång till hushållet.');
+  }
+
+  household = membership.data.household_id;
+
+  const profile = await db
+    .from('profiles')
+    .select('display_name')
+    .eq('id', user.id)
+    .single();
+
+  $('username').textContent =
+    profile.data?.display_name || user.email;
+
+  $('login').hidden = true;
+  $('app').hidden = false;
+
+  await loadTasks();
+}
+
+async function loadTasks() {
+  if (!user || !household) return;
+
+  const { data, error } = await db
+    .from('tasks')
+    .select('id,title,status,visibility,owner_id')
+    .eq('household_id', household)
+    .order('title');
+
+  if (error) throw error;
+
+  tasks = data || [];
+  render();
+}
+
+function render() {
+  renderList('sharedTasks', tasks.filter(t =>
+    t.visibility === 'shared' && t.status !== 'done'));
+
+  renderList('privateTasks', tasks.filter(t =>
+    t.visibility === 'private' && t.status !== 'done'));
+
+  renderList('doneTasks', tasks.filter(t =>
+    t.status === 'done'));
+}
+
+function renderList(id, list) {
+  const container = $(id);
+  container.replaceChildren();
+
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = 'Inga uppgifter.';
+    container.append(empty);
+    return;
+  }
+
+  for (const task of list) {
+    const row = document.createElement('div');
+    row.className = 'task' +
+      (task.status === 'done' ? ' done' : '');
+
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = task.status === 'done';
+    check.setAttribute('aria-label', task.title);
+
+    check.onchange = () => {
+      const checked = check.checked;
+      check.checked = task.status === 'done';
+      run(async () => {
+        await updateTask(task.id, {
+          status: checked ? 'done' : 'todo'
+        });
+      });
+    };
+
+    const title = document.createElement('span');
+    title.textContent =
+      (task.visibility === 'private' ? '🔒 ' : '') +
+      task.title;
+
+    const edit = document.createElement('button');
+    edit.className = 'secondary';
+    edit.textContent = 'Ändra';
+
+    edit.onclick = () => {
+      const value = prompt('Ändra uppgift', task.title);
+      if (value && value.trim()) {
+        run(() => updateTask(task.id, {
+          title: value.trim().slice(0, 250)
+        }));
+      }
+    };
+
+    row.append(check, title, edit);
+    container.append(row);
+  }
+}
+
+async function updateTask(id, changes) {
+  const { error } = await db
+    .from('tasks')
+    .update(changes)
+    .eq('id', id)
+    .eq('household_id', household)
+    .select('id')
+    .single();
+
+  if (error) throw error;
+  await loadTasks();
+}
+
+$('loginForm').onsubmit = event => {
+  event.preventDefault();
+
+  run(async () => {
+    const { error } = await db.auth.signInWithPassword({
+      email: $('email').value.trim(),
+      password: $('password').value
+    });
+
+    $('password').value = '';
+
+    if (error) throw error;
+    await start();
+  });
+};
+
+$('taskForm').onsubmit = event => {
+  event.preventDefault();
+
+  run(async () => {
+    if (!user || !household) return;
+
+    const title = $('taskTitle').value.trim();
+    const visibility = $('visibility').value;
+
+    if (!title) return;
+
+    const { error } = await db.from('tasks').insert({
+      household_id: household,
+      title: title,
+      created_by: user.id,
+      owner_id: visibility === 'private' ? user.id : null,
+      visibility: visibility
+    });
+
+    if (error) throw error;
+
+    $('taskTitle').value = '';
+    await loadTasks();
+  });
+};
+
+$('refresh').onclick = () => run(loadTasks);
+
+$('logout').onclick = () => run(async () => {
+  const { error } = await db.auth.signOut();
+  if (error) throw error;
+  clearApp();
+});
+
+db.auth.onAuthStateChange(event => {
+  if (event === 'SIGNED_OUT') clearApp();
+});
+
+run(start);
+</script>
 </body>
 </html>
