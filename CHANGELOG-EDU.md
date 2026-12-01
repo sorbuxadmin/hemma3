@@ -1,3 +1,7 @@
+# Geometri v0.13 / Algebra v0.7 – 2026-12-01
+
+- Lättare formelbank: en rubrik, ljus yta, diskret stängkryss, stängning utanför dialogen och Escape. Dold scrollist med bibehållen scrollning. Live-test återstår.
+
 ## Pedagogguide v0.2 – 2026-12-01
 
 - Förklarar träningsområde, svårighetsgrad och stöd samt skiljer befintlig funktion från planerad gemensam stödmodell.
