@@ -1,3 +1,11 @@
+# EDU – 2026-12-01
+
+## Algebra v0.1 och pedagogguide v0.1
+- Fristående pedagogguide med interaktiv stöddemonstration och illustrativ kunskapskarta utan elevdata.
+- Algebra: fem övningstyper, blandat läge, egen knappsats, stegvis stöd och återkoppling. Sessionsräknare; ingen central lagring ännu.
+- Ingen databasändring. Webbläsaracceptans återstår.
+- Geometri v0.10: användaren rapporterar godkänd svarsruta, dubbeltryckszoom och Chromebook via inklistrad länk. Outlook visar säkerhetsvarning; orsak ej verifierad.
+
 # Changelog – EDU Geometri
 
 Separat versionsserie från Hemma 3.0. Samtliga nedanstående PR är mergade. Datum: 2026-12-01.
