@@ -1,5 +1,6 @@
 # Geometri v0.13 / Algebra v0.7 – 2026-12-01
 
+- Formelbank högerställd inne i uppgiftsrutan. Algebra: fem progressionsstreck baserade på sparade självständiga lösningar; blandat visar fem områden med mål fem per område, fokuserat visar fem lösningar i valt område. Ingen nivåspärr.
 - Lättare formelbank: en rubrik, ljus yta, diskret stängkryss, stängning utanför dialogen och Escape. Dold scrollist med bibehållen scrollning. Live-test återstår.
 
 ## Pedagogguide v0.2 – 2026-12-01
