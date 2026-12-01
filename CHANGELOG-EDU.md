@@ -1,3 +1,8 @@
+# Algebra v0.2 – 2026-12-01
+
+- Personligt kunskapsminne i Supabase via edu_algebra. Felaktiga och korrekta svar lagras separat med tid, moment, uppgift och stödstatus.
+- Gästläge sparar inte. Ingen ändring av geometrins data. Webbläsartest återstår.
+
 # EDU – 2026-12-01
 
 ## Algebra v0.1 och pedagogguide v0.1
