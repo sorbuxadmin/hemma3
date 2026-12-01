@@ -1,3 +1,11 @@
+# Algebra v0.15 / Geometri v0.19 – 2026-12-02
+
+- Första gemensamma pedagogiska renderaren och visualiseringsbiblioteket. Formelbanker med klickbara regler, O/A och A/V, variabelmarkeringar, exempel på vanliga misstag. Gemensam kortlayout i stegvis stöd. Grundläggande övergångar; fullständiga figurutvikningar, algebraiska termanimationer, matematisk typografi och browseracceptans återstår. Ingen databasändring.
+
+# Algebra v0.14 / Geometri v0.18 – 2026-12-01
+
+- Gemensam edu-shared.css för header, vänsterställd progression, träningsområdets baslinje, formelbankens dialog och områdesknappar. Separat Visa formel döljs i Geometri; stegvis stöd och formelbank kvar. Äldre modulspecifik CSS kvar för kompatibilitet. Visuell acceptans återstår.
+
 # Algebra v0.13 / Geometri v0.17 – 2026-12-01
 
 - Kompakta lösningskort max 380 px, swipe, klickbara stegpunkter och namngivna stegknappar. Varumärket återgår till HEMMA med befintlig barnnyckel i URL-fragment eller vuxensession. PC Svara-bredd korrigerad. Ingen databasändring. Visuell och behörighetsacceptans återstår.
