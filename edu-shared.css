@@ -1,0 +1,31 @@
+/* Shared EDU design. Module-specific rules must not override this shell. */
+@media screen {
+header.edu-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:start;gap:8px 12px;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));}
+header.edu-head #edu-title{grid-area:1/1;align-self:start;margin:0;padding:0}
+header.edu-head #edu-title h1{font:650 clamp(14px,3.8vw,22px)/1.2 system-ui,sans-serif;letter-spacing:.025em;text-transform:uppercase;margin:0}
+header.edu-head .edu-meta{grid-area:1/2;display:grid;grid-template-columns:auto auto;gap:4px 6px;align-items:center;justify-items:end;margin:0;padding:0}
+header.edu-head .edu-brand{grid-area:1/1/2/3;align-self:start;font:500 clamp(9px,2.4vw,12px)/1.2 system-ui,sans-serif;letter-spacing:.035em;color:#c9ded1;white-space:nowrap;margin:0;padding:0!important}
+header.edu-head #edu-memory,header.edu-head #edu-memory p,header.edu-head #version{font:400 12px/1.2 system-ui,sans-serif;margin:0;padding:0;white-space:nowrap}
+header.edu-head #edu-results{grid-area:2/1/3/3;text-align:left;justify-self:stretch;margin:0;padding:0}
+header.edu-head #edu-results :is(#score,#progress){display:block;font:400 12px/1.3 system-ui,sans-serif;margin:0;padding:0;text-align:left}
+header.edu-head #edu-results :is(#levelDots,#algebraDots){display:flex;width:180px;max-width:100%;gap:4px;margin:4px auto 0 0!important;justify-content:flex-start}
+header.edu-head #edu-results :is(#levelDots,#algebraDots) span{height:4px;flex:1;border-radius:4px}
+main{box-sizing:border-box;margin:0 auto;padding-top:8px}
+:is(#practice,#training):not([hidden]){margin-top:0}
+:is(#practice,#training)>:is(#geoPicker,#areaPicker){align-self:start;margin:0!important}
+:is(#geoPicker,#areaPicker)>summary{box-sizing:border-box;min-height:44px;line-height:20px;padding:12px 0!important;margin:0!important;font-size:14px}
+:is(#practice,#training)>.edu-tools{align-self:start;margin:0!important;padding:0!important;position:static}
+:is(#practice,#training)>.edu-tools button{box-sizing:border-box;min-height:44px;line-height:20px;padding:12px 4px!important;margin:0!important;font-size:14px!important}
+:is(.geo-options,.area-options){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+:is(.geo-options,.area-options) button{box-sizing:border-box;min-height:44px;font:400 14px/1.3 system-ui,sans-serif;padding:8px;border:1px solid #b8c8bf;border-radius:9px;background:#fff;color:#183c32;text-align:left}
+:is(.geo-options,.area-options) button[aria-pressed=true]{background:#183c32;color:#fff;border-color:#183c32}
+.geo-options:empty{display:none}
+#bankDialog{box-sizing:border-box;width:min(720px,92vw);max-height:86dvh;background:#fff;color:#183c32;border:0;border-radius:16px;padding:0;overflow:auto;box-shadow:0 12px 48px #183c3226}
+#bankDialog .bank-top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;padding:12px 18px 4px;z-index:2}
+#bankDialog .bank-top h2{font:650 21px/1.2 system-ui,sans-serif;margin:0}
+#bankDialog #bank{padding:8px 18px 18px;margin:0;border:0;background:transparent;font:400 15px/1.5 system-ui,sans-serif}
+#bankDialog #bank h3{font:650 16px/1.3 system-ui,sans-serif;margin:18px 0 8px}
+#bankDialog #bank p{margin:8px 0}
+#practice #formulaToggle{visibility:hidden}
+}
+@media screen and (orientation:landscape) and (max-height:500px){header.edu-head{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px;gap:4px 8px}:is(#geoPicker,#areaPicker)>summary,:is(#practice,#training)>.edu-tools button{min-height:32px;padding:6px 4px!important}}
