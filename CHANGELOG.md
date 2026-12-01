@@ -1,8 +1,28 @@
+# V0.6 – testversion
+
+- Separat administration, dagliga och veckovisa uppgifter, avsluta/återaktivera.
+- Barnvy via återkallningsbar personlig länk, separat anonym RPC.
+- Personliga ikoner, demo utan databas.
+- JavaScript syntaxkontroll; webbläsar- och API-acceptans återstår.
+- Barnroller i gränssnittet identifieras tillfälligt via befintliga profil-ID:n; servern kontrollerar behörighet.
+
 # Changelog -- Hemma 3.0
 
 Projekt: Sorbux · Familjens externa minne
 
 Alla betydande förändringar dokumenteras här. Senaste versionen först. Versionsnummer avser leveranser inom projektet; en datamigrering behöver inte ändra webbversionen.
+
+## [0.5] -- 2026-12-01
+
+**Levererad för acceptanstest.**
+
+- Lokalt demoläge med tre fiktiva användare och exempeluppgifter.
+- Delningslänk med slumpmässig identifierare och 168 timmars lokal giltighetskontroll.
+- Sessionslagring per demolänk; omladdning behåller ändringar.
+- Användarväxling, återställning och avslut.
+- Supabase-klienten laddas inte i demoläget. Inga databasändringar.
+- Giltighetstiden är inte serververifierad och kan kringgås.
+- JavaScript-syntax kontrollerad; webbläsar- och acceptanstest återstår.
 
 ## \[0.4.1\] -- 2026-12-01
 
