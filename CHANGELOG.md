@@ -1,9 +1,11 @@
-# V0.6 – testversion
+# V0.6 – testversion (2026-12-01)
 
 - Separat administration, dagliga och veckovisa uppgifter, avsluta/återaktivera.
 - Barnvy via återkallningsbar personlig länk, separat anonym RPC.
 - Personliga ikoner, demo utan databas.
-- JavaScript syntaxkontroll; webbläsar- och API-acceptans återstår.
+- JavaScript syntaxkontroll; fullständig Hemma-acceptans återstår.
+- EDU-genvägar för vuxna och barn till Geometri. Se [EDU:s separata ändringslogg](CHANGELOG-EDU.md).
+- Inbyggd versionshistorik behöver synkas med denna logg.
 - Barnroller i gränssnittet identifieras tillfälligt via befintliga profil-ID:n; servern kontrollerar behörighet.
 
 # Changelog -- Hemma 3.0
