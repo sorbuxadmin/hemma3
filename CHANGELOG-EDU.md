@@ -1,6 +1,7 @@
 # Geometri v0.12 / Algebra v0.6 – 2026-12-01
 
 - Algebra: direktval av träningsområde med markerade valknappar, utan synlig dropdown. Positiv formulering i formelbanken.
+- Geometri: direktval av blandat eller figur, momentval endast när flera finns, stöd separat och kompakt.
 - Kompakt header med resultat och kunskapsminne. Träna borttagen, Formelbank som modal med Stäng och bibehållen uppgift. Formelbank räknas som stöd. Algebra instruktioner i träningsinställningar. Ingen databasändring. Live-test återstår.
 
 # Geometri v0.11 / Algebra v0.5 – 2026-12-01
