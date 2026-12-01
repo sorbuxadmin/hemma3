@@ -1,3 +1,7 @@
+# Algebra v0.10 / Geometri v0.15 – 2026-12-01
+
+- Gemensam knappsats: centrerad maxbredd 360 px, 48 px knapphöjd, 6 px mellanrum. Hoppa över 1/3 och Svara ✓ 2/3; nästa uppgift efter rätt svar. Geometri behåller kompakt liggande mobilvy. Ingen databasändring. Visuell acceptans återstår.
+
 # Algebra v0.9 – 2026-12-01
 
 - Kompakt sidhuvud: SORBUX EDU SCHOOL till höger ovanför minnesstatus och version. Ämne och resultat till vänster. Ingen ändring av träningslogik eller databas. Visuell acceptans återstår.
