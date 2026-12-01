@@ -1,3 +1,7 @@
+# Geometri v0.16 / Algebra v0.11 – 2026-12-01
+
+- Gemensamt sidhuvud med versal ämnesrubrik i nivå med varumärket. Gemensam responsiv tvåkolumnslayout i liggande läge, formelbank i eget gridområde. iOS statusfält: theme-color, viewport-fit och safe area. Visuell acceptans på iOS återstår; systemets toning kan kvarstå.
+
 # Algebra v0.10 / Geometri v0.15 – 2026-12-01
 
 - Gemensam knappsats: centrerad maxbredd 360 px, 48 px knapphöjd, 6 px mellanrum. Hoppa över 1/3 och Svara ✓ 2/3; nästa uppgift efter rätt svar. Geometri behåller kompakt liggande mobilvy. Ingen databasändring. Visuell acceptans återstår.
