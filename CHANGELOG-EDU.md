@@ -1,3 +1,7 @@
+# Algebra v0.3 – 2026-12-01
+
+- Formelbank med grundregler, tecken, parenteser, kvadreringsregler, konjugatregeln, faktorisering, potenser och ekvationer. Mellanled och utskrift. Ingen ändring av resultatlagring. Webbläsartest återstår.
+
 # Algebra v0.2 – 2026-12-01
 
 - Personligt kunskapsminne i Supabase via edu_algebra. Felaktiga och korrekta svar lagras separat med tid, moment, uppgift och stödstatus.
