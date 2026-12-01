@@ -1,3 +1,7 @@
+# Geometri v0.12 / Algebra v0.6 – 2026-12-01
+
+- Kompakt header med resultat och kunskapsminne. Träna borttagen, Formelbank som modal med Stäng och bibehållen uppgift. Formelbank räknas som stöd. Algebra instruktioner i träningsinställningar. Ingen databasändring. Live-test återstår.
+
 # Geometri v0.11 / Algebra v0.5 – 2026-12-01
 
 - Svara inaktiv utan giltigt numeriskt svar, även vid Enter. PC: centrerad 65% bredd (max 360 px), minst 58 px hög. Mobil behåller full bredd. Algebra får Hoppa över. Ingen databasändring. Live-test återstår.
