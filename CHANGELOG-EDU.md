@@ -1,3 +1,7 @@
+# Hotfix – Algebra v0.16 / Geometri v0.20 – 2026-12-02
+
+- Återställer HTML från merge #32 med nya versionsnummer efter regression i #33. Gemensamma experimentfiler ligger kvar men laddas inte. Ingen databasändring. Live-test krävs; #33 underkänd.
+
 # Algebra v0.15 / Geometri v0.19 – 2026-12-02
 
 - Första gemensamma pedagogiska renderaren och visualiseringsbiblioteket. Formelbanker med klickbara regler, O/A och A/V, variabelmarkeringar, exempel på vanliga misstag. Gemensam kortlayout i stegvis stöd. Grundläggande övergångar; fullständiga figurutvikningar, algebraiska termanimationer, matematisk typografi och browseracceptans återstår. Ingen databasändring.
