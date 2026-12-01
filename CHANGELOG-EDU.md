@@ -1,3 +1,7 @@
+# Algebra v0.13 / Geometri v0.17 – 2026-12-01
+
+- Kompakta lösningskort max 380 px, swipe, klickbara stegpunkter och namngivna stegknappar. Varumärket återgår till HEMMA med befintlig barnnyckel i URL-fragment eller vuxensession. PC Svara-bredd korrigerad. Ingen databasändring. Visuell och behörighetsacceptans återstår.
+
 # Algebra v0.12 – 2026-12-01
 
 - Tar bort separat Visa metod. Stegvis stöd med versal fet metodrubrik, stegräknare, instruktion och separata matematiska mellanled för alla fem moment. Ingen databasändring. Visuell acceptans återstår.
