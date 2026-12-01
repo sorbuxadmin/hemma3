@@ -1,3 +1,7 @@
+# Geometri v0.11 / Algebra v0.5 – 2026-12-01
+
+- Svara inaktiv utan giltigt numeriskt svar, även vid Enter. PC: centrerad 65% bredd (max 360 px), minst 58 px hög. Mobil behåller full bredd. Algebra får Hoppa över. Ingen databasändring. Live-test återstår.
+
 # Algebra v0.4 – 2026-12-01
 
 - Geometri som visuell referens: header, navigation, resultat överst, träningsinställningar, svarsfält, knappsats och grön återkoppling. Versionskontroll och uppdateringsknapp. Ingen ändring av databas eller övningsmotor. Live-test återstår.
