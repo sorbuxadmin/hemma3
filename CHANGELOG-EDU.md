@@ -1,3 +1,7 @@
+## Pedagogguide v0.2 – 2026-12-01
+
+- Förklarar träningsområde, svårighetsgrad och stöd samt skiljer befintlig funktion från planerad gemensam stödmodell.
+
 # Geometri v0.12 / Algebra v0.6 – 2026-12-01
 
 - Algebra: direktval av träningsområde med markerade valknappar, utan synlig dropdown. Positiv formulering i formelbanken.
