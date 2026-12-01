@@ -1,0 +1,42 @@
+# Changelog – EDU Geometri
+
+Separat versionsserie från Hemma 3.0. Samtliga nedanstående PR är mergade. Datum: 2026-12-01.
+
+## 0.9 – Huvudräkning (PR #16)
+- En decimal vid behov; mer precisa korrekta svar accepteras.
+- π ≈ 3, 3,14 eller exakt π tillåts.
+- Orange återkoppling inom 5 % av godkänt beräkningsvärde för icke-heltal eller π-uppgifter. Exakta heltal utan π har ingen orange marginal.
+- Orange ger inte nivåavancemang. Svarsförsök sparas vid slutförd uppgift.
+- Acceptanstest återstår.
+
+## 0.8 – Återuppta nivå (PR #15)
+- Lokal personlig nivåprogression, initial uppskattning från kunskapsminnet.
+- Kompakt liggande mobilvy. Ingen databasändring i denna PR.
+- Separat acceptanstest ej dokumenterat.
+
+## 0.7 – Versionskontroll (PR #14)
+- Versionsmarkör i headern, kontroll vid start, återaktivering och svar (högst en gång/minut automatiskt).
+- Manuell omladdning efter sparningskö; tvåkolumnslayout i liggande format.
+- Godkänd 7/7 enligt användarens acceptanstest: version, iPad liggande och stående, iPhone, formel/steg, kunskapsminne och tryck på versionsnummer.
+- Upptäckt av ny release återstår att verifiera separat. Sparningskö garanterar inte lyckad databassparning.
+
+## 0.6 – Kompakt mobilvy (PR #13)
+- Kompakt header, navigation, status, figur och svarsyta; 44 px knappar.
+- Fysisk iPhone-layout verifierad av användaren.
+
+## Tidigare leveranser (PR #3–12)
+- #3, #7, #8: genvägar från Hemma för vuxna och barn.
+- #4: 3D-rotation och dolda kanter.
+- #5: egen numerisk knappsats och mobilvy.
+- #6: åtta nivåer, fem självständiga rätt per nivå och repetition.
+- #9–11: måttetiketter, formelstöd, visuella lösningssteg, renare gränssnitt.
+- #12: individuellt kunskapsminne med befintlig åtkomst, sparning av lösta uppgifter och svarsförsök; separat databasmigration. Gästläge sparar inte.
+- Historiska versionsetiketter är inte entydiga (PR #12 benämndes V0.8 före senare V0.6–0.8). Därför används PR-nummer för dessa leveranser.
+
+## Kvarstående begränsningar
+- Fullständiga visuella mått och lösningssteg för 3D återstår.
+- Avbrutna och överhoppade uppgifter sparas inte som slutförda kunskapshändelser.
+- Orange är visuell återkoppling, inte separat statistisk kategori.
+
+## Releaseprincip
+Funktions-PR uppdaterar versionsmarkör och relevant changelog. Dokumentera utförda tester, kvarstående begränsningar och acceptans när den rapporterats. Dokumentationsändringar kräver inte nytt webbversionsnummer.
