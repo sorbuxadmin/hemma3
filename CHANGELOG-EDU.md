@@ -1,3 +1,7 @@
+# Geometri v0.14 / Algebra v0.8 / Pedagogguide v0.3 – 2026-12-01
+
+- Diskreta funktionslänkar utan understrykning, formel/metod till vänster och nästa steg till höger. Algebra får metodtips och navigerbara mellanled. Geometrins variabelförklaring flyttad till formelstödet. Befintlig resultatlagring oförändrad. Live-test återstår.
+
 # Geometri v0.13 / Algebra v0.7 – 2026-12-01
 
 - Geometri: direktrotation av 3D-figurer med horisontellt drag eller piltangenter. Reglage och förklaring av streckade linjer borttagna; vertikal scroll och pinch-zoom bevaras.
