@@ -1,3 +1,7 @@
+# Algebra v0.4 – 2026-12-01
+
+- Geometri som visuell referens: header, navigation, resultat överst, träningsinställningar, svarsfält, knappsats och grön återkoppling. Versionskontroll och uppdateringsknapp. Ingen ändring av databas eller övningsmotor. Live-test återstår.
+
 # Algebra v0.3 – 2026-12-01
 
 - Formelbank med grundregler, tecken, parenteser, kvadreringsregler, konjugatregeln, faktorisering, potenser och ekvationer. Mellanled och utskrift. Ingen ändring av resultatlagring. Webbläsartest återstår.
