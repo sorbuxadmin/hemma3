@@ -1,3 +1,7 @@
+# V0.6 – EDU för alla (2026-12-01)
+
+- Barnvy: Geometri, Algebra och pedagogguide. Befintlig personlig nyckel överförs till respektive träningsmodul.
+
 # V0.6 – EDU-genvägar (2026-12-01)
 
 - Vuxenvyn samlar Geometri, Algebra och Så fungerar EDU i samma sektion.
