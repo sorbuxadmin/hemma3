@@ -1,3 +1,7 @@
+# LAB v0.4 – 2026-12-02
+
+- Visuals.js: shared SVG components for rectangle O/A, cube A/V and net, trapezoid derivation, balance operations and square expansion. Reused in practice and bank where applicable. Stacked fractions, clickable step dots, animated operation labels. Topic versions 0.2. Header fine tuning deferred by user; v0.3 uniformity accepted. Limited sample coverage, no continuous folding or term cancellation yet. Browser acceptance pending. No production or database changes.
+
 # LAB v0.3 – 2026-12-02
 
 - Gemensam EDU.shell med namngivna ytor navigation, question, visual, guidance, response, feedback. Header med Topic och separat Topic-version (testinnehåll v0.1), minnesstatus och progression. Enkelvyer och jämförelse behåller testpass vid växling; återställning är explicit. Gemensam responsiv layout inklusive första liggande enkelvy. Geometri får decimalinmatning. Ingen produktions- eller databasändring.
