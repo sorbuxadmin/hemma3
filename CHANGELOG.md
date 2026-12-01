@@ -1,3 +1,8 @@
+# V0.6 – EDU-genvägar (2026-12-01)
+
+- Vuxenvyn samlar Geometri, Algebra och Så fungerar EDU i samma sektion.
+- Ingen ändring av barnvy, behörigheter eller databas. Live-test återstår.
+
 # V0.6 – testversion (2026-12-01)
 
 - Separat administration, dagliga och veckovisa uppgifter, avsluta/återaktivera.
