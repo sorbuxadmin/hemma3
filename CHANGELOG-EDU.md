@@ -1,3 +1,7 @@
+# Algebra v0.14 / Geometri v0.18 – 2026-12-01
+
+- Gemensam edu-shared.css för header, vänsterställd progression, träningsområdets baslinje, formelbankens dialog och områdesknappar. Separat Visa formel döljs i Geometri; stegvis stöd och formelbank kvar. Äldre modulspecifik CSS kvar för kompatibilitet. Visuell acceptans återstår.
+
 # Algebra v0.13 / Geometri v0.17 – 2026-12-01
 
 - Kompakta lösningskort max 380 px, swipe, klickbara stegpunkter och namngivna stegknappar. Varumärket återgår till HEMMA med befintlig barnnyckel i URL-fragment eller vuxensession. PC Svara-bredd korrigerad. Ingen databasändring. Visuell och behörighetsacceptans återstår.
