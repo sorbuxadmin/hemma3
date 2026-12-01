@@ -1,3 +1,7 @@
+# Algebra v0.12 – 2026-12-01
+
+- Tar bort separat Visa metod. Stegvis stöd med versal fet metodrubrik, stegräknare, instruktion och separata matematiska mellanled för alla fem moment. Ingen databasändring. Visuell acceptans återstår.
+
 # Geometri v0.16 / Algebra v0.11 – 2026-12-01
 
 - Gemensamt sidhuvud med versal ämnesrubrik i nivå med varumärket. Gemensam responsiv tvåkolumnslayout i liggande läge, formelbank i eget gridområde. iOS statusfält: theme-color, viewport-fit och safe area. Visuell acceptans på iOS återstår; systemets toning kan kvarstå.
