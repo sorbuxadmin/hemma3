@@ -43,3 +43,6 @@ dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(
 
 /* Extrude a constant base area once; local side axes preserve depth. */
 .volume-grow{transform-origin:0 0;animation:volume-grow 2s linear both}.volume-lift{animation:volume-lift 2s linear both}@keyframes volume-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes volume-lift{from{transform:translateY(100px)}to{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.volume-grow,.volume-lift{animation:none}}
+
+/* Reveal the six faces of the planar net once, without implying a physical hinge rotation. */
+.net-reveal{animation:net-reveal .25s ease both;animation-delay:var(--net-delay)}@keyframes net-reveal{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.net-reveal{animation:none}}
