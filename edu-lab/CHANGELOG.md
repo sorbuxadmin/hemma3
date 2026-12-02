@@ -1,3 +1,7 @@
+# LAB v0.5.6 – 2026-12-02
+
+- Extract algebra and geometry topic models into independent files. LAB retains composition and test harness; shared engine and visuals unchanged. All serialized topic models identical before/after; syntax checks passed. Browser loading acceptance pending. No new content or behavior.
+
 # LAB v0.5.5 – 2026-12-02
 
 - Cube surface area: one face, six-face planar net revealed in sequence, sum and group. Numeric net labels use actual face area. Reduced-motion static fallback. This is a staged net reveal, not continuous hinged 3D unfolding. Syntax/model checks passed; other lessons unchanged. Browser acceptance pending.
