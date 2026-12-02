@@ -46,3 +46,5 @@ dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(
 
 /* Reveal the six faces of the planar net once, without implying a physical hinge rotation. */
 .net-reveal{animation:net-reveal .25s ease both;animation-delay:var(--net-delay)}@keyframes net-reveal{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.net-reveal{animation:none}}
+
+.stack-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.stack-nav:has(select[hidden]):has(#route-notice:empty){display:none}.stack-nav select{max-width:100%;min-width:0}.stack-nav a{color:inherit}.stack-nav [hidden]{display:none!important}
