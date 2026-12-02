@@ -1,3 +1,7 @@
+# LAB v0.5.4 – 2026-12-02
+
+- Cube volume: base area, one-shot extrusion through height, final calculation. Static reduced-motion fallback. Remove looping water illustration. Symbolic and numeric lessons share model. Syntax/model checks passed; other lessons unchanged. Browser acceptance pending.
+
 # LAB v0.5.3 – 2026-12-02
 
 - Rectangle area: identify dimensions, one-shot base sweep across height, final area. Symbolic bank stays symbolic; numeric training uses actual dimensions and unit grid. Consistent blue base, orange height, green area. Reduced-motion static fallback. Syntax/model checks passed; other lessons unchanged. Browser acceptance pending. No production changes.
