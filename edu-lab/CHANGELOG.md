@@ -1,3 +1,7 @@
+# LAB v0.5.1 – 2026-12-02
+
+- Stable lesson height via intrinsic CSS grid sizing of all frames. Inactive frames invisible and inert; responsive sizing without fixed heights or observers. Shared by formula bank and practice. Syntax checked; browser acceptance pending.
+
 # LAB v0.5.0 – 2026-12-02
 
 - One balance lesson generator for symbolic formula bank and numeric training. Numeric lessons and geometry unchanged, verified by model comparison. Browser acceptance pending.
