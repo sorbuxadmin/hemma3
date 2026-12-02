@@ -1,5 +1,7 @@
 # LAB v0.4.2 – 2026-12-02
 
+- Volume: transparent cube, blue water with subtle animated ripple, full dimensions and V label. No fill-level control. Reduced motion respected. Cube only; other solids pending.
+
 - Shared semantic math colors: area, variable, operation. Match square expansion terms to areas; label both trapezoids A and show sum before division. Concrete unit grid in symbolic rectangle bank. Replace internal visual instructions with mathematical explanations. Browser acceptance pending; broader semantic geometry palette remains to be standardized.
 
 # LAB v0.4.1 – 2026-12-02
