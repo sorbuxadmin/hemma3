@@ -15,7 +15,7 @@ button,select,.keypad,.actions{touch-action:manipulation}
 
 .term-area{color:#286346;font-weight:650}
 
-.water-ripple{animation:ripple 4s ease-in-out infinite;transform-origin:center}@keyframes ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}@media(prefers-reduced-motion:reduce){.water-ripple{animation:none}}
+
 
 /* All lesson frames share one grid cell; intrinsic tallest frame sets height at every width. */
 .frame-stack{display:grid;grid-template-columns:minmax(0,1fr)}.frame-stack>.frame{grid-area:1/1;min-width:0;align-self:start}.frame-stack>.frame-inactive{visibility:hidden;pointer-events:none;animation:none}.frame-stack>.frame-inactive *{animation:none!important}
@@ -40,3 +40,6 @@ dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(
 
 /* Sweep from base to opposite edge, once. SVG local origin is the base. */
 .area-sweep-fill{transform:scaleY(1);transform-origin:0 0;animation:area-fill 2s linear both}.area-sweep-line{opacity:0;animation:area-line 2s linear both}@keyframes area-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes area-line{0%{transform:translateY(var(--sweep-distance));opacity:1}99%{opacity:1}100%{transform:translateY(0);opacity:0}}@media(prefers-reduced-motion:reduce){.area-sweep-fill,.area-sweep-line{animation:none}}
+
+/* Extrude a constant base area once; local side axes preserve depth. */
+.volume-grow{transform-origin:0 0;animation:volume-grow 2s linear both}.volume-lift{animation:volume-lift 2s linear both}@keyframes volume-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes volume-lift{from{transform:translateY(100px)}to{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.volume-grow,.volume-lift{animation:none}}
