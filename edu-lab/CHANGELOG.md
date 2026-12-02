@@ -1,3 +1,7 @@
+# LAB v0.5.1.3 – 2026-12-02
+
+- Formler: fokusmarkering på reglage vid tangentbordsnavigering, tryck utanför för att stänga, större tryckyta för krysset och fokus tillbaka till Formler-knappen. Gäller algebra och geometri.
+
 # LAB v0.5.1.2 – 2026-12-02
 
 - Formler: flat topic tabs, unframed centered example, dots/swipe/mouse/arrow navigation, no generic frame animation. Syntax checked; browser acceptance pending. Touchpad-specific gesture pending. Content unchanged.
