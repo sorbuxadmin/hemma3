@@ -1,3 +1,7 @@
+# LAB v0.5.0 – 2026-12-02
+
+- One balance lesson generator for symbolic formula bank and numeric training. Numeric lessons and geometry unchanged, verified by model comparison. Browser acceptance pending.
+
 # LAB v0.4.2 – 2026-12-02
 
 - Volume: transparent cube, blue water with subtle animated ripple, full dimensions and V label. No fill-level control. Reduced motion respected. Cube only; other solids pending.
