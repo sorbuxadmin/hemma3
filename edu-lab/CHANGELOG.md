@@ -1,3 +1,7 @@
+# LAB v0.4.1 – 2026-12-02
+
+- User feedback: remove balance scale, use colored equation terms and aligned fractions, shorten transitions. Rectangle area: dimension highlights, unit grid for numeric examples, calculation. Symbolic grid explanation remains schematic. Header unchanged. Browser acceptance pending.
+
 # LAB v0.4 – 2026-12-02
 
 - Visuals.js: shared SVG components for rectangle O/A, cube A/V and net, trapezoid derivation, balance operations and square expansion. Reused in practice and bank where applicable. Stacked fractions, clickable step dots, animated operation labels. Topic versions 0.2. Header fine tuning deferred by user; v0.3 uniformity accepted. Limited sample coverage, no continuous folding or term cancellation yet. Browser acceptance pending. No production or database changes.
