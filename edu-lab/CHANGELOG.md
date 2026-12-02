@@ -1,3 +1,7 @@
+# LAB v0.5.3 – 2026-12-02
+
+- Rectangle area: identify dimensions, one-shot base sweep across height, final area. Symbolic bank stays symbolic; numeric training uses actual dimensions and unit grid. Consistent blue base, orange height, green area. Reduced-motion static fallback. Syntax/model checks passed; other lessons unchanged. Browser acceptance pending. No production changes.
+
 # LAB v0.5.2 – 2026-12-02
 
 - Rectangle perimeter: one-shot two-second outline trace with moving point, static final outline, reduced-motion fallback. Three steps: trace, add sides, group and simplify. Shared symbolic and numeric lesson. Syntax/model checks passed; actual browser animation timing pending. Other bank lessons unchanged. No production changes.
