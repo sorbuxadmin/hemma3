@@ -1,3 +1,7 @@
+# LAB v0.5.1.6 – 2026-12-02
+
+- Replace incorrect fraction example with five correct steps: whole numerator, common factor, factor out, cancel, result. Semantic factor color and cancellation mark. JS syntax and model checks passed; browser acceptance pending. No layout or other lesson changes.
+
 # LAB v0.5.1.5 – 2026-12-02
 
 - Shared math typography; semantic instruction and fraction parts supported. Balance and square instruction color examples. Existing plain strings remain supported. Syntax checked; browser acceptance pending. iOS residual focus outline accepted in v0.5.1.4; low priority. No new lesson steps.
