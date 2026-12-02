@@ -37,3 +37,6 @@ dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(
 
 /* One-shot perimeter trace; inactive frames and reduced motion stay static. */
 .perimeter-trace{stroke-dasharray:100;stroke-dashoffset:0;animation:perimeter-trace 2s linear both}@keyframes perimeter-trace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}.perimeter-point{animation:perimeter-point-hide 2s linear both}@keyframes perimeter-point-hide{0%,99%{opacity:1}100%{opacity:0}}.frame-inactive .perimeter-point{display:none}@media(prefers-reduced-motion:reduce){.perimeter-trace{animation:none}.perimeter-point{display:none}}
+
+/* Sweep from base to opposite edge, once. SVG local origin is the base. */
+.area-sweep-fill{transform:scaleY(1);transform-origin:0 0;animation:area-fill 2s linear both}.area-sweep-line{opacity:0;animation:area-line 2s linear both}@keyframes area-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes area-line{0%{transform:translateY(var(--sweep-distance));opacity:1}99%{opacity:1}100%{transform:translateY(0);opacity:0}}@media(prefers-reduced-motion:reduce){.area-sweep-fill,.area-sweep-line{animation:none}}
