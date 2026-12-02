@@ -12,3 +12,5 @@ button,select,.keypad,.actions{touch-action:manipulation}
 .fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle}.numerator{border-bottom:1px solid currentColor;padding:2px 6px}.denominator{padding:2px 6px}.dots button{border:0;background:transparent;padding:5px;color:#527c66}.operation-mark{animation:operation-in .45s ease both;fill:#a58039}@keyframes operation-in{from{opacity:0;transform:translateY(-15px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.operation-mark{animation:none}}
 
 .term-variable{color:#175da5;font-weight:650}.term-operation{color:#a65a12;font-weight:650}.frame{animation:appear .12s ease}.math{line-height:1.4}.math .fraction{margin:0 3px}
+
+.term-area{color:#286346;font-weight:650}
