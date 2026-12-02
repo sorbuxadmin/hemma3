@@ -1,3 +1,7 @@
+# LAB v0.5.1.2 – 2026-12-02
+
+- Formler: flat topic tabs, unframed centered example, dots/swipe/mouse/arrow navigation, no generic frame animation. Syntax checked; browser acceptance pending. Touchpad-specific gesture pending. Content unchanged.
+
 # LAB v0.5.1.1 – 2026-12-02
 
 - Stable white workspace and stronger step instruction. CSS subgrid aligns instruction and workspace across steps. Browser acceptance pending; no content or animation changes.
