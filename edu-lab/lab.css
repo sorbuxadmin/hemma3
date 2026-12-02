@@ -14,3 +14,5 @@ button,select,.keypad,.actions{touch-action:manipulation}
 .term-variable{color:#175da5;font-weight:650}.term-operation{color:#a65a12;font-weight:650}.frame{animation:appear .12s ease}.math{line-height:1.4}.math .fraction{margin:0 3px}
 
 .term-area{color:#286346;font-weight:650}
+
+.water-ripple{animation:ripple 4s ease-in-out infinite;transform-origin:center}@keyframes ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}@media(prefers-reduced-motion:reduce){.water-ripple{animation:none}}
