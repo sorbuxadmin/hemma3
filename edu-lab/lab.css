@@ -16,3 +16,6 @@ button,select,.keypad,.actions{touch-action:manipulation}
 .term-area{color:#286346;font-weight:650}
 
 .water-ripple{animation:ripple 4s ease-in-out infinite;transform-origin:center}@keyframes ripple{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}@media(prefers-reduced-motion:reduce){.water-ripple{animation:none}}
+
+/* All lesson frames share one grid cell; intrinsic tallest frame sets height at every width. */
+.frame-stack{display:grid;grid-template-columns:minmax(0,1fr)}.frame-stack>.frame{grid-area:1/1;min-width:0;align-self:start}.frame-stack>.frame-inactive{visibility:hidden;pointer-events:none;animation:none}.frame-stack>.frame-inactive *{animation:none!important}
