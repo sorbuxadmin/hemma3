@@ -22,3 +22,6 @@ button,select,.keypad,.actions{touch-action:manipulation}
 
 /* Stable instruction and workspace rows shared across every step. */
 .frame-stack{grid-template-rows:auto 1fr}.frame-stack>.frame{display:grid;grid-template-rows:subgrid;grid-row:1/3;grid-column:1;align-self:stretch}.lesson .step-instruction{font-size:16px;font-weight:600;line-height:1.4;margin:12px 0}.step-workspace{background:white;border-radius:6px;min-width:0;align-self:stretch}.step-workspace .math{background:transparent}.step-workspace:empty{background:transparent}
+
+/* Flat formula bank; intrinsic per-example height retained. */
+.tabs{justify-content:center}.tabs button{border:0;background:transparent;color:#71867b;font-size:13px;font-weight:700;text-transform:uppercase;padding:8px 5px}.tabs button[aria-pressed=true]{background:transparent;color:#183c32}.formula-lesson{background:transparent;border:0;padding:8px 0;user-select:none}.formula-lesson .step-instruction{text-align:center}.formula-lesson .step-workspace{background:transparent}.frame{animation:none}.formula-lesson:focus{outline:none}.formula-lesson:focus-visible{outline:2px solid #527c66;outline-offset:3px}.bank-head button{border:0;background:transparent}
