@@ -1,3 +1,7 @@
+# LAB v0.4.2 – 2026-12-02
+
+- Shared semantic math colors: area, variable, operation. Match square expansion terms to areas; label both trapezoids A and show sum before division. Concrete unit grid in symbolic rectangle bank. Replace internal visual instructions with mathematical explanations. Browser acceptance pending; broader semantic geometry palette remains to be standardized.
+
 # LAB v0.4.1 – 2026-12-02
 
 - User feedback: remove balance scale, use colored equation terms and aligned fractions, shorten transitions. Rectangle area: dimension highlights, unit grid for numeric examples, calculation. Symbolic grid explanation remains schematic. Header unchanged. Browser acceptance pending.
