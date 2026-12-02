@@ -19,3 +19,6 @@ button,select,.keypad,.actions{touch-action:manipulation}
 
 /* All lesson frames share one grid cell; intrinsic tallest frame sets height at every width. */
 .frame-stack{display:grid;grid-template-columns:minmax(0,1fr)}.frame-stack>.frame{grid-area:1/1;min-width:0;align-self:start}.frame-stack>.frame-inactive{visibility:hidden;pointer-events:none;animation:none}.frame-stack>.frame-inactive *{animation:none!important}
+
+/* Stable instruction and workspace rows shared across every step. */
+.frame-stack{grid-template-rows:auto 1fr}.frame-stack>.frame{display:grid;grid-template-rows:subgrid;grid-row:1/3;grid-column:1;align-self:stretch}.lesson .step-instruction{font-size:16px;font-weight:600;line-height:1.4;margin:12px 0}.step-workspace{background:white;border-radius:6px;min-width:0;align-self:stretch}.step-workspace .math{background:transparent}.step-workspace:empty{background:transparent}

@@ -1,3 +1,7 @@
+# LAB v0.5.1.1 – 2026-12-02
+
+- Stable white workspace and stronger step instruction. CSS subgrid aligns instruction and workspace across steps. Browser acceptance pending; no content or animation changes.
+
 # LAB v0.5.1 – 2026-12-02
 
 - Stable lesson height via intrinsic CSS grid sizing of all frames. Inactive frames invisible and inert; responsive sizing without fixed heights or observers. Shared by formula bank and practice. Syntax checked; browser acceptance pending.
