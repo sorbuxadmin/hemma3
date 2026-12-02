@@ -34,3 +34,6 @@ dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(
 
 /* Cancel common factors without changing glyph size or weight. */
 .math .term-cancel{color:#a65a12;text-decoration:line-through;text-decoration-thickness:2px}
+
+/* One-shot perimeter trace; inactive frames and reduced motion stay static. */
+.perimeter-trace{stroke-dasharray:100;stroke-dashoffset:0;animation:perimeter-trace 2s linear both}@keyframes perimeter-trace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}.perimeter-point{animation:perimeter-point-hide 2s linear both}@keyframes perimeter-point-hide{0%,99%{opacity:1}100%{opacity:0}}.frame-inactive .perimeter-point{display:none}@media(prefers-reduced-motion:reduce){.perimeter-trace{animation:none}.perimeter-point{display:none}}

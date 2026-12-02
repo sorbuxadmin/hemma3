@@ -1,3 +1,7 @@
+# LAB v0.5.2 – 2026-12-02
+
+- Rectangle perimeter: one-shot two-second outline trace with moving point, static final outline, reduced-motion fallback. Three steps: trace, add sides, group and simplify. Shared symbolic and numeric lesson. Syntax/model checks passed; actual browser animation timing pending. Other bank lessons unchanged. No production changes.
+
 # LAB v0.5.1.7 – 2026-12-02
 
 - Algebra: neutral initial fraction factors, highlight applied balance operations, derive square expansion from labeled sides and four areas; include minus-square and conjugate identities as algebraic steps. Syntax and model checks passed; geometry model unchanged. Browser acceptance pending. No new animations or navigation changes.
