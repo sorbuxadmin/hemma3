@@ -1,3 +1,7 @@
+# LAB v0.7 – 2026-12-02
+
+- Anonymous in-memory Knowledge Engine, stable question and moment IDs, independent/supported/wrong/skipped evidence, provisional distinct-question levels. Header shows current moment status. No database or production changes. Syntax and aggregation tests passed; browser acceptance pending.
+
 # LAB v0.6.1 – 2026-12-02
 
 - Stack selector, shareable query links and history navigation. Unknown routes fall back to compare. Stack changes reset only affected panel. Syntax and route logic with test parser passed; native browser acceptance pending. No new content or database changes.
