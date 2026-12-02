@@ -25,3 +25,6 @@ button,select,.keypad,.actions{touch-action:manipulation}
 
 /* Flat formula bank; intrinsic per-example height retained. */
 .tabs{justify-content:center}.tabs button{border:0;background:transparent;color:#71867b;font-size:13px;font-weight:700;text-transform:uppercase;padding:8px 5px}.tabs button[aria-pressed=true]{background:transparent;color:#183c32}.formula-lesson{background:transparent;border:0;padding:8px 0;user-select:none}.formula-lesson .step-instruction{text-align:center}.formula-lesson .step-workspace{background:transparent}.frame{animation:none}.bank-head button{border:0;background:transparent;min-width:44px;min-height:44px}
+
+/* Anchor formula dialog to viewport top; keep controls stable across topics. */
+dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(calc(100% - 24px),540px);max-height:calc(95dvh - 16px);overflow:auto}dialog:focus{outline:none}.mobile dialog{width:min(calc(100% - 24px),390px)}.bank-head{align-items:flex-start;gap:4px;z-index:1}.bank-head .tabs{flex:1;min-width:0;justify-content:center;align-items:center;gap:4px;min-height:44px}.bank-head .tabs button{border-radius:0;border-bottom:2px solid transparent;min-height:36px}.bank-head .tabs button[aria-pressed=true]{border-bottom-color:#183c32}.bank-head>button{flex:0 0 44px}.bank-head>button:focus:not(:focus-visible){outline:none}
