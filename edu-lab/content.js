@@ -15,5 +15,7 @@ window.EDUContent=(()=>{
  }
  function list(){return Array.from(topics.values())}
  function resolve(topicId,stackId){const topic=topics.get(topicId),stack=topic?.stacks.find(s=>s.id===stackId);return stack?{id:topic.id,version:stack.version,...(stack.decimal?{decimal:true}:{}),title:topic.title,questions:stack.questions,bank:stack.bank}:null}
- return {register,list,resolve};
+ function route(search){const p=new URLSearchParams(search),topic=p.get('topic'),stack=p.get('stack');if(!topic&&!stack)return {mode:'compare'};if(topic&&stack&&resolve(topic,stack))return {mode:topic,stack};return {mode:'compare',invalid:true}}
+ function query(topic,stack){if(!resolve(topic,stack))throw Error('Unknown stack');return '?topic='+topic+'&stack='+stack}
+ return {register,list,resolve,route,query};
 })();
