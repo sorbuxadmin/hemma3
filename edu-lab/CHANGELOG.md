@@ -1,3 +1,7 @@
+# LAB v0.5.5 – 2026-12-02
+
+- Cube surface area: one face, six-face planar net revealed in sequence, sum and group. Numeric net labels use actual face area. Reduced-motion static fallback. This is a staged net reveal, not continuous hinged 3D unfolding. Syntax/model checks passed; other lessons unchanged. Browser acceptance pending.
+
 # LAB v0.5.4 – 2026-12-02
 
 - Cube volume: base area, one-shot extrusion through height, final calculation. Static reduced-motion fallback. Remove looping water illustration. Symbolic and numeric lessons share model. Syntax/model checks passed; other lessons unchanged. Browser acceptance pending.
