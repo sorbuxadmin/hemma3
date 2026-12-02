@@ -1,3 +1,7 @@
+# LAB v0.6 – 2026-12-02
+
+- Introduce Topic/Stack registry and stable IDs, with adapter to unchanged Learning Engine. Existing models identical after resolution. Multiple-stack lookup, duplicate rejection and missing-stack checks passed. LAB still displays first stack per topic; no selector, persistence or database changes. Browser acceptance pending.
+
 # LAB v0.5.6 – 2026-12-02
 
 - Extract algebra and geometry topic models into independent files. LAB retains composition and test harness; shared engine and visuals unchanged. All serialized topic models identical before/after; syntax checks passed. Browser loading acceptance pending. No new content or behavior.
