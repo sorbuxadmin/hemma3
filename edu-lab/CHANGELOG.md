@@ -1,3 +1,7 @@
+# LAB v0.6.1 – 2026-12-02
+
+- Stack selector, shareable query links and history navigation. Unknown routes fall back to compare. Stack changes reset only affected panel. Syntax and route logic with test parser passed; native browser acceptance pending. No new content or database changes.
+
 # LAB v0.6 – 2026-12-02
 
 - Introduce Topic/Stack registry and stable IDs, with adapter to unchanged Learning Engine. Existing models identical after resolution. Multiple-stack lookup, duplicate rejection and missing-stack checks passed. LAB still displays first stack per topic; no selector, persistence or database changes. Browser acceptance pending.
