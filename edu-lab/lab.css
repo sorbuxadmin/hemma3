@@ -28,3 +28,6 @@ button,select,.keypad,.actions{touch-action:manipulation}
 
 /* Anchor formula dialog to viewport top; keep controls stable across topics. */
 dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(calc(100% - 24px),540px);max-height:calc(95dvh - 16px);overflow:auto}dialog:focus{outline:none}.mobile dialog{width:min(calc(100% - 24px),390px)}.bank-head{align-items:flex-start;gap:4px;z-index:1}.bank-head .tabs{flex:1;min-width:0;justify-content:center;align-items:center;gap:4px;min-height:44px}.bank-head .tabs button{border-radius:0;border-bottom:2px solid transparent;min-height:36px}.bank-head .tabs button[aria-pressed=true]{border-bottom-color:#183c32}.bank-head>button{flex:0 0 44px}.bank-head>button:focus:not(:focus-visible){outline:none}
+
+/* Semantic color does not change mathematical glyph weight. */
+.math,.math .fraction,.math .numerator,.math .denominator,.math [class^=term-]{font-family:inherit;font-size:inherit;font-weight:400}.math{font-size:20px;line-height:1.4}.math .fraction,.math .numerator,.math .denominator,.math [class^=term-]{font-size:1em}.step-instruction [class^=term-]{font-weight:inherit}.visual svg text{font-family:inherit;font-weight:400}

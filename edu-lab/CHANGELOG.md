@@ -1,3 +1,7 @@
+# LAB v0.5.1.5 – 2026-12-02
+
+- Shared math typography; semantic instruction and fraction parts supported. Balance and square instruction color examples. Existing plain strings remain supported. Syntax checked; browser acceptance pending. iOS residual focus outline accepted in v0.5.1.4; low priority. No new lesson steps.
+
 # LAB v0.5.1.4 – 2026-12-02
 
 - Anchor formula dialog to top, remove redundant heading, active topic underline, constrain simulated mobile width, focus dialog on open and simplify backdrop click dismissal. Syntax checked; iPhone and keyboard acceptance pending.
