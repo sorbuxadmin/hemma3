@@ -31,3 +31,6 @@ dialog{position:fixed;inset:clamp(8px,5dvh,40px) 0 auto;margin:0 auto;width:min(
 
 /* Semantic color does not change mathematical glyph weight. */
 .math,.math .fraction,.math .numerator,.math .denominator,.math [class^=term-]{font-family:inherit;font-size:inherit;font-weight:400}.math{font-size:20px;line-height:1.4}.math .fraction,.math .numerator,.math .denominator,.math [class^=term-]{font-size:1em}.step-instruction [class^=term-]{font-weight:inherit}.visual svg text{font-family:inherit;font-weight:400}
+
+/* Cancel common factors without changing glyph size or weight. */
+.math .term-cancel{color:#a65a12;text-decoration:line-through;text-decoration-thickness:2px}
