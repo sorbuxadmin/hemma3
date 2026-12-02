@@ -1,3 +1,7 @@
+# LAB v0.5.1.7 – 2026-12-02
+
+- Algebra: neutral initial fraction factors, highlight applied balance operations, derive square expansion from labeled sides and four areas; include minus-square and conjugate identities as algebraic steps. Syntax and model checks passed; geometry model unchanged. Browser acceptance pending. No new animations or navigation changes.
+
 # LAB v0.5.1.6 – 2026-12-02
 
 - Replace incorrect fraction example with five correct steps: whole numerator, common factor, factor out, cancel, result. Semantic factor color and cancellation mark. JS syntax and model checks passed; browser acceptance pending. No layout or other lesson changes.
