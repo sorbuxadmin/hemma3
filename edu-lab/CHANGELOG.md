@@ -1,3 +1,7 @@
+# LAB v0.5.1.4 – 2026-12-02
+
+- Anchor formula dialog to top, remove redundant heading, active topic underline, constrain simulated mobile width, focus dialog on open and simplify backdrop click dismissal. Syntax checked; iPhone and keyboard acceptance pending.
+
 # LAB v0.5.1.3 – 2026-12-02
 
 - Formler: fokusmarkering på reglage vid tangentbordsnavigering, tryck utanför för att stänga, större tryckyta för krysset och fokus tillbaka till Formler-knappen. Gäller algebra och geometri.
