@@ -88,7 +88,7 @@ test('geometry all stages with touch keypad and skip',async({browser})=>{
    for(const digit of value)await page.locator('#keypad').getByRole('button',{name:digit,exact:true}).tap();
    await expect(page.locator('#check')).toBeEnabled();
    await page.locator('#skip').tap();
-   await expect(page.locator('#answer')).toHaveValue('');
+   await expect.poll(()=>page.locator('#answer').evaluate(el=>el.value)).toBe('');
   }
  }
  expect(errors).toEqual([]);await context.close();
