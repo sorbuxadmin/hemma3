@@ -7,9 +7,12 @@ function mount(dialog,groups){
  const select=document.createElement('select');select.setAttribute('aria-label','Formelområde');
  const rule=document.createElement('select');rule.setAttribute('aria-label','Formel');
  const body=document.createElement('div');nav.append(select,rule);host.append(nav,body);
+ const geometry=groups[0].label==='Kvadrat';
+ const lists=[select,rule].map((control,i)=>{control.hidden=true;const col=document.createElement('div');col.className='edu-picker-col';const title=document.createElement('div');title.className='edu-picker-title';title.textContent=geometry?['FIGUR','STORHET'][i]:['FORMEL','VARIANT'][i];const list=document.createElement('div');list.className='edu-picker-list';list.setAttribute('role','group');list.setAttribute('aria-label',title.textContent);col.append(title,list);nav.append(col);return list});
+ function sync(control,list){list.replaceChildren(...Array.from(control.options,o=>{const b=document.createElement('button');b.type='button';b.textContent=control===rule&&!geometry?o.text.split(/\s+(?:=|⇒)\s+/).filter((_,i,a)=>i===0||i===a.length-1).join('   →   '):o.text;b.setAttribute('aria-pressed',String(o.selected));b.onclick=()=>{control.value=o.value;control.dispatchEvent(new Event('change'));};return b}));const fade=()=>{const max=list.scrollHeight-list.clientHeight;list.classList.toggle('fade-top',list.scrollTop>2);list.classList.toggle('fade-bottom',list.scrollTop<max-2)};list.onscroll=fade;requestAnimationFrame(fade)}
  groups.forEach((g,i)=>select.add(new Option(g.label,i)));
- function draw(){const g=groups[Number(select.value)],m=g.models[Number(rule.value)];EDU.lesson(body,m,true)}
- function choose(){rule.replaceChildren();groups[Number(select.value)].models.forEach((m,i)=>rule.add(new Option(m.title,i)));draw()}
+ function draw(){const g=groups[Number(select.value)],m=g.models[Number(rule.value)];EDU.lesson(body,m,true);sync(rule,lists[1])}
+ function choose(){rule.replaceChildren();groups[Number(select.value)].models.forEach((m,i)=>rule.add(new Option(m.title,i)));sync(select,lists[0]);draw()}
  select.onchange=choose;rule.onchange=draw;choose();
  dialog.querySelector('.bank-top').after(host);
 }
