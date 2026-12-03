@@ -44,7 +44,7 @@ const geo=[
 function algebraDiagram(terms,step,label){return '<svg viewBox="0 0 320 100" role="img" aria-label="'+label+'">'+terms.map((v,i)=>{const w=280/terms.length,x=20+i*w;return '<g class="'+(step?'edu-reveal':'')+'" style="--delay:'+i*.15+'s"><rect x="'+x+'" y="25" width="'+(w-4)+'" height="50" rx="4" fill="'+(v.startsWith('−')?'#f0c98e':'#b9ddc9')+'" stroke="#356b57"/><text x="'+(x+(w-4)/2)+'" y="55" text-anchor="middle" font-size="17">'+v+'</text></g>'}).join('')+'</svg>'}
 function algebraVisual(i,line,step){
  const V=window.EDUVisual;
- if(i>=37){const eq=line.split(' = ');if(eq.length===2)return V.balance(eq[0],eq[1],step===0?'':undefined)}
+ if(i>=37){const eq=line.split(' = ');if(eq.length===2&&eq.every(x=>x.length<=18))return V.balance(eq[0],eq[1],'')}
  if(i===22||i===28)return V.square(step>0);
  if(i===23||i===29)return algebraDiagram(['a²','−ab','−ab','b²'],step,'Kvadrera differensen');
  if(i===24||i===27)return algebraDiagram(['a²','−b²'],step,'Konjugatregeln');
@@ -77,7 +77,7 @@ function geometryVisual(shape,mode,step,fallback){
  if(shape==='square')return V.rectangle(mode==='Omkrets'?'O':'A','s','s',Math.min(step,2));
  if(shape==='tri'||shape==='para'){
  const triangle=shape==='tri',outline=triangle?'65,130 255,130 65,30':'35,130 225,130 285,30 95,30';
- const complement=triangle?'<polygon class="edu-reveal" points="65,30 255,30 255,130" fill="#e9c983" stroke="#356b57"/>':'<path class="edu-reveal" d="M35 130 L95 30 V130 Z" fill="#e9c983" stroke="#356b57"/>';
+ const complement=triangle?'<polygon class="edu-reveal" points="65,30 255,30 255,130" fill="#e9c983" stroke="#356b57"/>':'<path d="M35 130 L95 30 V130 Z" fill="#e9c983" stroke="#356b57" stroke-dasharray="4 3"/><path class="edu-reveal" d="M225 130 L285 30 V130 Z" fill="#e9c983" stroke="#356b57"/>';
  return '<svg viewBox="0 0 320 180" role="img" aria-label="Bas och vinkelrät höjd"><polygon points="'+outline+'" fill="#b9ddc9" stroke="#356b57"/>'+(step>0&&mode==='Area'?complement:'')+'<path d="M'+(triangle?65:95)+' 30 V130" stroke="#a65a12" stroke-dasharray="4 3"/><text x="150" y="150" fill="#175da5">b</text><text x="'+(triangle?50:105)+'" y="80" fill="#a65a12">h</text></svg>';
  }
  if(shape==='circle'){return '<svg viewBox="0 0 320 180" role="img" aria-label="Cirkel med radie"><circle cx="160" cy="85" r="65" fill="'+(mode==='Area'&&step>0?'#b9ddc9':'none')+'" stroke="#356b57" stroke-width="2"/>'+(mode==='Omkrets'&&step>0?'<circle class="perimeter-trace" cx="160" cy="85" r="65" pathLength="100" fill="none" stroke="#c58a32" stroke-width="5"/>':'')+'<path d="M160 85 H225" stroke="#175da5" stroke-width="3"/><circle cx="160" cy="85" r="3"/><text x="190" y="77" fill="#175da5">r</text></svg>'}
