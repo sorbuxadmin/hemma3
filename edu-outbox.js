@@ -1,7 +1,7 @@
 /* Shared temporary outbox; server remains authoritative. */
 window.EDUOutbox=({subject,identity,rpc,onState,onStatus})=>{
  let key=null,busy=false,base=null;
- const cache=()=>{if(base!==null)sessionStorage.setItem(key,JSON.stringify(base))};
+ const cache=()=>{try{if(base!==null)sessionStorage.setItem(key,JSON.stringify(base))}catch{}};
  const read=()=>Object.entries(localStorage).filter(([k])=>k.startsWith(key+":")).map(([k,v])=>[k,JSON.parse(v)]).sort((a,b)=>a[1].time-b[1].time);
  const publish=()=>onState(base,read().map(x=>x[1].event));
  async function sync(){
@@ -10,10 +10,10 @@ window.EDUOutbox=({subject,identity,rpc,onState,onStatus})=>{
    if(key!=="edu-outbox:"+subject+":"+await identity())throw Error("Identiteten ändrad");
    for(const [k,item] of read()){
     if(key!=="edu-outbox:"+subject+":"+await identity())throw Error("Identiteten ändrad");
-    base=await rpc(item.event);cache();localStorage.removeItem(k);
+    const response=await rpc(item.event);if(key!=="edu-outbox:"+subject+":"+await identity())throw Error("Identiteten ändrad");base=response;localStorage.removeItem(k);cache();
    }
-   base=await rpc();cache();publish();onStatus("✓ Kunskapsminne aktivt");
-  }catch(e){publish();onStatus("Offline – "+read().length+" resultat väntar på synkronisering")}
+   const response=await rpc();if(key!=="edu-outbox:"+subject+":"+await identity())throw Error("Identiteten ändrad");base=response;cache();publish();onStatus("✓ Kunskapsminne aktivt");
+  }catch(e){try{if(key!=="edu-outbox:"+subject+":"+await identity()){onState(null,[]);onStatus("Användaren har ändrats – öppna EDU igen");return}publish();onStatus("Offline – "+read().length+" resultat väntar på synkronisering")}catch{onStatus("Lagring eller inloggning otillgänglig")}}
   finally{busy=false}
  }
  return {async init(){const id=await identity();if(!id)return false;key="edu-outbox:"+subject+":"+id;base=JSON.parse(sessionStorage.getItem(key)||"null");await sync();return true},
