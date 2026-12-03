@@ -42,7 +42,7 @@ test('demo uses mock data without live client',async({page})=>{
 
 test('geometry five independent answers advance exactly once each',async({page})=>{
  const token=(Date.now()+3600000)+'.'+'b'.repeat(32);
- await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js','/edu-live-bank.js','/edu-lab/engine.js','/edu-lab/visuals.js','/edu-lab/topic-geometry.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
  await page.goto('http://localhost/geometri.html?demo='+token);
  await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
  for(let i=0;i<5;i++){
@@ -78,7 +78,7 @@ test('geometry all stages with touch keypad and skip',async({browser})=>{
  const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const token=(Date.now()+3600000)+'.'+'d'.repeat(32);
- await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js','/edu-live-bank.js','/edu-lab/engine.js','/edu-lab/visuals.js','/edu-lab/topic-geometry.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
  await page.goto('http://localhost/geometri.html?demo='+token);
  await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
  for(let stage=0;stage<8;stage++){
@@ -96,7 +96,7 @@ test('geometry all stages with touch keypad and skip',async({browser})=>{
 
 test('geometry recovers stale keypad inert state on return without clearing answer',async({page})=>{
  const token=(Date.now()+3600000)+'.'+'e'.repeat(32);
- await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js','/edu-live-bank.js','/edu-lab/engine.js','/edu-lab/visuals.js','/edu-lab/topic-geometry.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
  await page.goto('http://localhost/geometri.html?demo='+token);
  await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
  await page.locator('#keypad').getByRole('button',{name:'1',exact:true}).click();
