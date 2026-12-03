@@ -39,3 +39,37 @@ test('demo uses mock data without live client',async({page})=>{
  await expect(page.locator('#memory')).toContainText('Kunskapsminne aktivt');
  expect(await page.evaluate(()=>typeof db==='object'&&db===null)).toBe(true);
 });
+
+test('geometry five independent answers advance exactly once each',async({page})=>{
+ const token=(Date.now()+3600000)+'.'+'b'.repeat(32);
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
+ await page.goto('http://localhost/geometri.html?demo='+token);
+ await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
+ for(let i=0;i<5;i++){
+ await page.evaluate(()=>{document.getElementById('answer').value=String(q.result).replace('.',',');syncSubmit();document.getElementById('answerform').requestSubmit();document.getElementById('answerform').requestSubmit()});
+ await expect(page.locator('#progress')).toContainText('Pass: '+(i+1)+' lösta');
+ await expect(page.locator('#nextButton')).toBeVisible();
+ await page.locator('#nextButton').click();
+ }
+ await expect(page.locator('#progress')).toContainText('Nivå 3');
+ await expect(page.locator('#progress')).toContainText('2 av 5 rätt');
+ await page.reload();
+ await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
+ await expect(page.locator('#progress')).toContainText('2 av 5 rätt');
+});
+
+test('algebra independent answers persist and duplicate submit is ignored',async({page})=>{
+ const token=(Date.now()+3600000)+'.'+'c'.repeat(32);
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/algebra.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
+ await page.goto('http://localhost/algebra.html?demo='+token);
+ await expect(page.locator('#memory')).toContainText('Kunskapsminne aktivt');
+ for(let i=0;i<5;i++){
+ await page.evaluate(()=>{answer=String(q[2]);render();check();check()});
+ await expect(page.locator('#score')).toContainText((i+1)+' lösta · '+(i+1)+' självständigt');
+ await page.locator('#next').click();
+ }
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('edu-demo:'+new URLSearchParams(location.search).get('demo')+':algebra')).seen.length)).toBe(5);
+ await page.reload();
+ await expect(page.locator('#memory')).toContainText('Kunskapsminne aktivt');
+ expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('edu-demo:'+new URLSearchParams(location.search).get('demo')+':algebra')).seen.length)).toBe(5);
+});
