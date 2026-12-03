@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   sql:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17
@@ -36,7 +36,7 @@ jobs:
       - run: bash review/test/concurrent.sh
       - run: psql -v ON_ERROR_STOP=1 -f review/dual-access-rollback.sql
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
