@@ -73,3 +73,23 @@ test('algebra independent answers persist and duplicate submit is ignored',async
  await expect(page.locator('#memory')).toContainText('Kunskapsminne aktivt');
  expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('edu-demo:'+new URLSearchParams(location.search).get('demo')+':algebra')).seen.length)).toBe(5);
 });
+
+test('geometry all stages with touch keypad and skip',async({browser})=>{
+ const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const token=(Date.now()+3600000)+'.'+'d'.repeat(32);
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
+ await page.goto('http://localhost/geometri.html?demo='+token);
+ await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
+ for(let stage=0;stage<8;stage++){
+  for(const [shape,mode] of await page.evaluate(s=>stages[s],stage)){
+   await page.evaluate(([s,m])=>{document.getElementById('mixed').checked=false;document.getElementById('shape').value=s;modes();document.getElementById('mode').value=m;next()},[shape,mode]);
+   const value=await page.evaluate(()=>String(Math.round(q.result*10)/10).replace('.',','));
+   for(const digit of value)await page.locator('#keypad').getByRole('button',{name:digit,exact:true}).tap();
+   await expect(page.locator('#check')).toBeEnabled();
+   await page.locator('#skip').tap();
+   await expect(page.locator('#answer')).toHaveValue('');
+  }
+ }
+ expect(errors).toEqual([]);await context.close();
+});
