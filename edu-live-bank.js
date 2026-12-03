@@ -61,7 +61,7 @@ function solidVisual(shape,mode,step){
  const e=(x,y,rx,ry,fill=base)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
  let b='';
  if(shape==='box'){
- if(mode==='Begränsningsarea'&&step>0){b=[[20,65,75,45,'lb'],[95,65,35,45,'bh'],[130,65,75,45,'lb'],[205,65,35,45,'bh'],[20,30,75,35,'lh'],[20,110,75,35,'lh']].map(([x,y,w,z,l],i)=>'<g class="edu-reveal" style="--delay:'+i*.12+'s"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+z+'" fill="'+base+'" stroke="'+stroke+'"/>'+t(x+w/2,y+z/2+5,l)+'</g>').join('')}
+ if(mode==='Begränsningsarea'&&step>0){b=[[20,65,75,45,'lh'],[95,65,35,45,'bh'],[130,65,75,45,'lh'],[205,65,35,45,'bh'],[20,30,75,35,'lb'],[20,110,75,35,'lb']].map(([x,y,w,z,l],i)=>'<g class="edu-reveal" style="--delay:'+i*.12+'s"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+z+'" fill="'+base+'" stroke="'+stroke+'"/>'+t(x+w/2,y+z/2+5,l)+'</g>').join('')}
  else b=p('M65 145 L110 115 H255 L210 145 Z',base)+p('M65 145 V55 H210 V145 Z',step?side:'none',step?'edu-reveal':'')+p('M210 145 L255 115 V25 L210 55 Z',step?side:'none')+p('M65 55 L110 25 H255 L210 55 Z',step?side:'none')+t(140,165,'l')+t(250,145,'b')+t(50,100,'h');
  }else if(shape==='prism'){b=p('M55 140 L145 140 L55 65 Z',base)+p('M55 65 L180 25 L270 100 L145 140 Z',step?side:'none',step?'edu-reveal':'')+p('M55 140 L180 100 L270 100 L145 140 Z','none')+p('M180 25 V100 H270 Z',step?base:'none')+t(100,160,'b')+t(40,105,'t')+t(220,45,'h')}
  else if(shape==='cyl'){
@@ -75,6 +75,9 @@ function solidVisual(shape,mode,step){
 function geometryVisual(shape,mode,step,fallback){
  const V=window.EDUVisual;
  if(shape==='square')return V.rectangle(mode==='Omkrets'?'O':'A','s','s',Math.min(step,2));
+ if(shape==='rect')return V.rectangle(mode==='Omkrets'?'O':'A','b','h',Math.min(step,2));
+ if(shape==='cube')return V.cube(mode==='Volym'?'V':'A','s',Math.min(step,2));
+ if(shape==='trap')return V.trap(false);
  if(shape==='tri'||shape==='para'){
  const triangle=shape==='tri',outline=triangle?'65,130 255,130 65,30':'35,130 225,130 285,30 95,30';
  const complement=triangle?'<polygon class="edu-reveal" points="65,30 255,30 255,130" fill="#e9c983" stroke="#356b57"/>':'<path d="M35 130 L95 30 V130 Z" fill="#e9c983" stroke="#356b57" stroke-dasharray="4 3"/><path class="edu-reveal" d="M225 130 L285 30 V130 Z" fill="#e9c983" stroke="#356b57"/>';
