@@ -59,3 +59,21 @@ header.edu-head button.edu-brand{border:0;background:transparent;padding:4px;mar
 .edu-picker-list{height:112px;max-height:112px}.edu-picker-list button{height:32px;min-height:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edu-picker-list.fade-bottom{mask-image:linear-gradient(#000 86%,transparent)}.edu-picker-list.fade-top{mask-image:linear-gradient(transparent,#000 14%)}.edu-picker-list.fade-top.fade-bottom{mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 #bankDialog .edu-bank-lessons .lesson{border:0!important;box-shadow:none!important}#bankDialog .rule{border:0}
 .edu-bank-lessons .frame-inactive *{animation:none!important}.edu-bank-lessons .frame:not(.frame-inactive) .edu-solid-fill{animation:edu-solid-fill 1.8s linear both}
+
+/* Named placement must win over the generic direct-child reset. */
+@media (orientation:landscape) and (max-height:850px) and (min-width:480px){
+#practice:not([hidden])>#question:not(.edu-tools):not(#geoPicker){grid-area:question}
+#practice:not([hidden])>#dims:not(.edu-tools):not(#geoPicker){grid-area:dims}
+#practice:not([hidden])>#visualLesson:not(.edu-tools):not(#geoPicker){grid-area:visual}
+#practice:not([hidden])>#instruction:not(.edu-tools):not(#geoPicker){grid-area:instruction}
+#practice:not([hidden])>#answerform:not(.edu-tools):not(#geoPicker){grid-area:answer}
+#practice:not([hidden])>#feedback:not(.edu-tools):not(#geoPicker){grid-area:feedback}
+#practice:not([hidden])>#nextButton:not(.edu-tools):not(#geoPicker){grid-area:next}
+#training:not([hidden])>#prompt:not(.edu-tools):not(#areaPicker){grid-area:question}
+#training:not([hidden])>#equation:not(.edu-tools):not(#areaPicker){grid-area:equation}
+#training:not([hidden])>#help:not(.edu-tools):not(#areaPicker){grid-area:help}
+#training:not([hidden])>.support-row:not(.edu-tools):not(#areaPicker){grid-area:answer}
+#training:not([hidden])>#keys:not(.edu-tools):not(#areaPicker){grid-area:keys}
+#training:not([hidden])>.key-actions:not(.edu-tools):not(#areaPicker){grid-area:actions}
+#training:not([hidden])>#feedback:not(.edu-tools):not(#areaPicker){grid-area:feedback}
+}
