@@ -33,4 +33,5 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f review/test/bootstrap.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/dual-access.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/test/assert.sql
+      - run: bash review/test/concurrent.sh
       - run: psql -v ON_ERROR_STOP=1 -f review/dual-access-rollback.sql
