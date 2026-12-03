@@ -17,3 +17,30 @@ header.edu-head #edu-title{grid-column:1;grid-row:1;align-self:start}header.edu-
 
 .edu-reveal{animation:edu-reveal .35s ease both;animation-delay:var(--delay,0s)}@keyframes edu-reveal{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.edu-reveal{animation:none}}
 .edu-bank-lessons .lesson{width:100%;box-sizing:border-box}.edu-bank-lessons .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.edu-bank-lessons .dots button{min-width:28px;min-height:32px}.edu-bank-lessons .dots button[aria-current=step]{color:#183c32}.edu-bank-lessons .math{line-height:1.5}.edu-bank-lessons .term-plain{color:inherit}
+
+/* Explicit named placement overrides the higher-specificity portrait full-width rule. */
+@media (orientation:landscape) and (max-height:850px) and (min-width:600px){
+#practice:not([hidden]){grid-template-areas:"picker tools" "question answer" "dims answer" "visual answer" "instruction answer" "feedback feedback" "next next";grid-template-rows:repeat(7,auto)}
+#training:not([hidden]){grid-template-areas:"picker tools" "question answer" "equation keys" "help keys" "help actions" "feedback feedback";grid-template-rows:repeat(6,auto)}
+#practice:not([hidden])>#question,#training:not([hidden])>#prompt{grid-area:question}
+#practice:not([hidden])>#dims{grid-area:dims}
+#practice:not([hidden])>#visualLesson{grid-area:visual;grid-template-columns:minmax(0,1fr)}
+#practice:not([hidden])>#instruction{grid-area:instruction}
+#practice:not([hidden])>#answerform,#training:not([hidden])>.support-row{grid-area:answer;min-width:0;margin:0}
+#training:not([hidden])>#equation{grid-area:equation}
+#training:not([hidden])>#help{grid-area:help;min-width:0}
+#training:not([hidden])>#keys{grid-area:keys}
+#training:not([hidden])>.key-actions{grid-area:actions}
+#practice:not([hidden])>#feedback,#training:not([hidden])>#feedback{grid-area:feedback}
+#practice:not([hidden])>#nextButton{grid-area:next}
+#practice:not([hidden])>* ,#training:not([hidden])>*{min-width:0}
+header.edu-head #edu-title h1{font-size:16px}header.edu-head #edu-results{font-size:11px}
+}
+
+/* Static completed pieces must not replay a reveal on every lesson step. */
+.edu-bank-lessons .edu-reveal{animation:none!important}
+#bankDialog .edu-bank-lessons .lesson,#bankDialog #bank section{border:0;box-shadow:none;background:transparent}
+
+.edu-bank-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.edu-bank-nav select[hidden]{display:none!important}.edu-picker-col{min-width:0}.edu-picker-title{font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:10px}.edu-picker-list{max-height:112px;overflow-y:auto;overscroll-behavior:contain}.edu-picker-list button{display:block;width:100%;min-height:32px;text-align:left;border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 6px;font-size:13px;color:inherit;white-space:normal}.edu-picker-list button[aria-pressed=true]{font-weight:700}.edu-picker-list.fade-bottom{mask-image:linear-gradient(#000 84%,transparent)}.edu-picker-list.fade-top{mask-image:linear-gradient(transparent,#000 16%)}.edu-picker-list.fade-top.fade-bottom{mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
+
+.edu-solid-fill{transform-box:fill-box;transform-origin:center bottom;animation:edu-solid-fill 1.8s linear both}@keyframes edu-solid-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.edu-solid-fill{animation:none}}
