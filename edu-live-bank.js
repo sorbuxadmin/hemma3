@@ -41,11 +41,15 @@ const geo=[
 ['Klot','Volym','Använd klotets radie r.','r³ = r × r × r','V = 4 × π × r³ / 3'],
 ['Klot','Begränsningsarea','Klotets yta är fyra gånger en storcirkels area.','B = πr²','A = 4 × B','A = 4 × π × r²']
 ];
+function algebraDiagram(terms,step,label){return '<svg viewBox="0 0 320 100" role="img" aria-label="'+label+'">'+terms.map((v,i)=>{const w=280/terms.length,x=20+i*w;return '<g class="'+(step?'edu-reveal':'')+'" style="--delay:'+i*.15+'s"><rect x="'+x+'" y="25" width="'+(w-4)+'" height="50" rx="4" fill="'+(v.startsWith('−')?'#f0c98e':'#b9ddc9')+'" stroke="#356b57"/><text x="'+(x+(w-4)/2)+'" y="55" text-anchor="middle" font-size="17">'+v+'</text></g>'}).join('')+'</svg>'}
 function algebraVisual(i,line,step){
  const V=window.EDUVisual;
  if(i>=37){const eq=line.split(' = ');if(eq.length===2)return V.balance(eq[0],eq[1],step===0?'':undefined)}
  if(i===22||i===28)return V.square(step>0);
- if(i===23||i===24||i===27||i===29)return '';
+ if(i===23||i===29)return algebraDiagram(['a²','−ab','−ab','b²'],step,'Kvadrera differensen');
+ if(i===24||i===27)return algebraDiagram(['a²','−b²'],step,'Konjugatregeln');
+ if(i>=16&&i<=21)return algebraDiagram(i===21?['ac','ad','bc','bd']:i===17?['a²','−ab']:i===18?['−a²','−ab']:i===19?['−a²','ab']:i===20?['ab','ac']:['a²','ab'],step,'Multiplicera varje term');
+ if(i===25||i===26)return algebraDiagram(i===25?['ab','ac']:['a²','ab'],step,'Gemensam faktor a');
  if(i===2||i===7||i===8||i===9){const counts={2:[1,1],7:[1,1,1],8:[3,2],9:[3,-5]}[i];let x=22;const tiles=counts.map((n,k)=>Array.from({length:Math.abs(n)},(_,j)=>{const xx=x;x+=30;return '<g class="edu-reveal" style="--delay:'+((j+k)*.12)+'s"><rect x="'+xx+'" y="48" width="26" height="42" rx="4" fill="'+(n<0?'#f0c98e':'#b9ddc9')+'" stroke="#356b57"/><text x="'+(xx+13)+'" y="74" text-anchor="middle" font-size="15">'+(n<0?'−a':'a')+'</text></g>'}).join('')).join('');return '<svg viewBox="0 0 320 115" role="img" aria-label="Algebrabrickor, positiva och negativa termer">'+tiles+'</svg>'}
  return '';
 }
