@@ -1,0 +1,8 @@
+{
+  "name": "edu-preview",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./edu-preview-dist"
+  },
+  "workers_dev": true
+}
