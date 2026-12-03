@@ -14,3 +14,6 @@ header.edu-head #edu-title{grid-column:1;grid-row:1;align-self:start}header.edu-
 /* Reveal the six faces of the planar net once, without implying a physical hinge rotation. */
 .net-reveal{animation:net-reveal .25s ease both;animation-delay:var(--net-delay)}@keyframes net-reveal{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.net-reveal{animation:none}}
 
+
+.edu-reveal{animation:edu-reveal .35s ease both;animation-delay:var(--delay,0s)}@keyframes edu-reveal{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.edu-reveal{animation:none}}
+.edu-bank-lessons .lesson{width:100%;box-sizing:border-box}.edu-bank-lessons .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.edu-bank-lessons .dots button{min-width:28px;min-height:32px}.edu-bank-lessons .dots button[aria-current=step]{color:#183c32}.edu-bank-lessons .math{line-height:1.5}.edu-bank-lessons .term-plain{color:inherit}
