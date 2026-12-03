@@ -13,3 +13,17 @@ test('geometry loads server progression without live network',async({page})=>{
  await expect(page.locator('#progress')).toContainText('Nivå 3');
  expect(await page.evaluate(()=>window.testCalls.length)).toBe(1);
 });
+
+test('shared outbox persists offline events and isolates identities',async({page})=>{
+ await page.route('**/*',r=>r.request().url()==='http://edu.test/'?r.fulfill({contentType:'text/html',body:'<html></html>'}):r.abort());
+ await page.goto('http://edu.test/');
+ await page.addScriptTag({content:fs.readFileSync('edu-outbox.js','utf8')});
+ const result=await page.evaluate(async()=>{
+ let id='a',offline=true,seen=[],status='';
+ const options={subject:'test',identity:async()=>id,rpc:async e=>{if(offline)throw Error('offline');if(e)seen.push(e.p_id);return {}},onState:()=>{},onStatus:s=>status=s};
+ let o=EDUOutbox(options);await o.init();o.enqueue({p_id:'event-1'});await new Promise(r=>setTimeout(r,20));
+ id='b';offline=false;await o.sync();const isolated=seen.length===0;
+ id='a';o=EDUOutbox(options);await o.init();return {isolated,seen,status,remaining:Object.keys(localStorage).filter(k=>k.startsWith('edu-outbox:test:')).length};
+ });
+ expect(result).toEqual({isolated:true,seen:['event-1'],status:'✓ Kunskapsminne aktivt',remaining:0});
+});
