@@ -1,3 +1,7 @@
+# LAB v0.7.1 – 2026-12-03
+
+- Extract existing formula bank as EDU.formulaBank(bank,onOpen), returning dialog and button. Shell uses same API; existing lesson renderer, CSS, visuals, topics and knowledge unchanged. Browser regression pending. No LIVE changes.
+
 # LAB v0.7 – 2026-12-02
 
 - Anonymous in-memory Knowledge Engine, stable question and moment IDs, independent/supported/wrong/skipped evidence, provisional distinct-question levels. Header shows current moment status. No database or production changes. Syntax and aggregation tests passed; browser acceptance pending.
