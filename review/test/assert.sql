@@ -46,3 +46,18 @@ BEGIN PERFORM hemma_private.child_get_tasks(NULL); RAISE EXCEPTION 'adult child 
 PERFORM hemma_private.edu_geometry(NULL,NULL,NULL,NULL);
 RAISE NOTICE 'PASS task isolation, completion retry/undo, geometry/algebra retry, adult role';
 END $$;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000011',false);
+DO $$ BEGIN
+IF jsonb_array_length(public.child_get_tasks(NULL)->'tasks')<>2 THEN RAISE EXCEPTION 'authenticated wrapper failed'; END IF;
+PERFORM public.child_set_done(NULL,'00000000-0000-0000-0000-000000000024',true);
+BEGIN PERFORM * FROM hemma_private.edu_geometry_events; RAISE EXCEPTION 'direct table read allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+SET ROLE anon;
+SELECT set_config('request.jwt.claim.sub','',false);
+DO $$ BEGIN
+IF jsonb_array_length(public.child_get_tasks('synthetic-active')->'tasks')<>2 THEN RAISE EXCEPTION 'anon wrapper failed'; END IF;
+END $$;
+RESET ROLE;
