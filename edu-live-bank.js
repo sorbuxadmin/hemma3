@@ -55,7 +55,7 @@ function geometryVisual(shape,mode,step,fallback){
  if(shape==='tri'||shape==='para'){
  const triangle=shape==='tri',outline=triangle?'65,130 255,130 65,30':'35,130 225,130 285,30 95,30';
  const complement=triangle?'<polygon class="edu-reveal" points="65,30 255,30 255,130" fill="#e9c983" stroke="#356b57"/>':'<path class="edu-reveal" d="M35 130 L95 30 V130 Z" fill="#e9c983" stroke="#356b57"/>';
- return '<svg viewBox="0 0 320 180" role="img" aria-label="Bas och vinkelrät höjd"><polygon points="'+outline+'" fill="#b9ddc9" stroke="#356b57"/>'+(step>0&&mode==='Area'?complement:'')+'<path d="M95 30 V130" stroke="#a65a12" stroke-dasharray="4 3"/><text x="150" y="150" fill="#175da5">b</text><text x="100" y="80" fill="#a65a12">h</text></svg>';
+ return '<svg viewBox="0 0 320 180" role="img" aria-label="Bas och vinkelrät höjd"><polygon points="'+outline+'" fill="#b9ddc9" stroke="#356b57"/>'+(step>0&&mode==='Area'?complement:'')+'<path d="M'+(triangle?65:95)+' 30 V130" stroke="#a65a12" stroke-dasharray="4 3"/><text x="150" y="150" fill="#175da5">b</text><text x="'+(triangle?50:105)+'" y="80" fill="#a65a12">h</text></svg>';
  }
  if(shape==='circle'){return '<svg viewBox="0 0 320 180" role="img" aria-label="Cirkel med radie"><circle cx="160" cy="85" r="65" fill="'+(mode==='Area'&&step>0?'#b9ddc9':'none')+'" stroke="#356b57" stroke-width="2"/>'+(mode==='Omkrets'&&step>0?'<circle class="perimeter-trace" cx="160" cy="85" r="65" pathLength="100" fill="none" stroke="#c58a32" stroke-width="5"/>':'')+'<path d="M160 85 H225" stroke="#175da5" stroke-width="3"/><circle cx="160" cy="85" r="3"/><text x="190" y="77" fill="#175da5">r</text></svg>'}
  return fallback(shape);
