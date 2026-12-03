@@ -285,4 +285,8 @@ CREATE OR REPLACE FUNCTION hemma_private.edu_geometry(p_token text, p_id uuid, p
  SET search_path TO ''
 AS $function$ declare u uuid; begin if p_token is not null then select v.user_id into u from hemma_private.validate_child_access(p_token) v; else u:=auth.uid(); if not exists(select 1 from public.household_members m where m.user_id=u and m.role in ('adult','admin')) then raise exception 'Invalid access' using errcode='42501'; end if; end if; if u is null then raise exception 'Invalid access' using errcode='42501'; end if; if p_id is not null then insert into hemma_private.edu_geometry_events(id,user_id,moment,payload) values(p_id,u,p_moment,p_payload) on conflict(id) do nothing; end if; return coalesce((select jsonb_object_agg(moment,stats) from (select moment,jsonb_build_object('independent',count(*) filter(where payload->>'outcome'='independent'),'supported',count(*) filter(where payload->>'outcome'='supported')) stats from hemma_private.edu_geometry_events where user_id=u group by moment) x),'{}'::jsonb); end $function$
 ;
+REVOKE EXECUTE ON FUNCTION public.child_get_tasks(text) FROM authenticated;
+REVOKE EXECUTE ON FUNCTION public.child_set_done(text,uuid,boolean) FROM authenticated;
+REVOKE EXECUTE ON FUNCTION hemma_private.child_get_tasks(text) FROM authenticated;
+REVOKE EXECUTE ON FUNCTION hemma_private.child_set_done(text,uuid,boolean) FROM authenticated;
 COMMIT;
