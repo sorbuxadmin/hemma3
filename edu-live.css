@@ -36,3 +36,7 @@ header.edu-head #edu-title{grid-column:1;grid-row:1;align-self:start}header.edu-
 #practice:not([hidden])>* ,#training:not([hidden])>*{min-width:0}
 header.edu-head #edu-title h1{font-size:16px}header.edu-head #edu-results{font-size:11px}
 }
+
+/* Static completed pieces must not replay a reveal on every lesson step. */
+.edu-bank-lessons .edu-reveal{animation:none!important}
+#bankDialog .edu-bank-lessons .lesson,#bankDialog #bank section{border:0;box-shadow:none;background:transparent}
