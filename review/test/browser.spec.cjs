@@ -93,3 +93,16 @@ test('geometry all stages with touch keypad and skip',async({browser})=>{
  }
  expect(errors).toEqual([]);await context.close();
 });
+
+test('geometry recovers stale keypad inert state on return without clearing answer',async({page})=>{
+ const token=(Date.now()+3600000)+'.'+'e'.repeat(32);
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&['/geometri.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});return r.abort()});
+ await page.goto('http://localhost/geometri.html?demo='+token);
+ await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
+ await page.locator('#keypad').getByRole('button',{name:'1',exact:true}).click();
+ await page.evaluate(()=>{document.getElementById('keypad').inert=true;window.dispatchEvent(new Event('pageshow'))});
+ expect(await page.locator('#keypad').evaluate(el=>el.inert)).toBe(false);
+ expect(await page.locator('#answer').evaluate(el=>el.value)).toBe('1');
+ await page.locator('#keypad').getByRole('button',{name:'2',exact:true}).click();
+ expect(await page.locator('#answer').evaluate(el=>el.value)).toBe('12');
+});
