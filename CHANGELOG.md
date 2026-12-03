@@ -1,3 +1,8 @@
+# V0.7 – Dubbel barnåtkomst (förslag, 2026-12-03)
+
+- Samma barnvy via personlig länk eller Auth-session; befintliga roller och UUID behålls.
+- Kräver granskad SQL-ändring före publicering. Ej produktionssatt eller browserverifierad.
+
 # V0.6 – EDU för alla (2026-12-01)
 
 - Barnvy: Geometri, Algebra och pedagogguide. Befintlig personlig nyckel överförs till respektive träningsmodul.
