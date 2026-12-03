@@ -291,4 +291,8 @@ end loop;
 return result || jsonb_build_object('_progress',jsonb_build_object('level',7,'levelWins',0,'wins',total));
 end $function$
 ;
+GRANT EXECUTE ON FUNCTION public.child_get_tasks(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.child_set_done(text,uuid,boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION hemma_private.child_get_tasks(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION hemma_private.child_set_done(text,uuid,boolean) TO authenticated;
 COMMIT;
