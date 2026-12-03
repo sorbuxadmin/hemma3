@@ -106,3 +106,12 @@ test('geometry recovers stale keypad inert state on return without clearing answ
  await page.locator('#keypad').getByRole('button',{name:'2',exact:true}).click();
  expect(await page.locator('#answer').evaluate(el=>el.value)).toBe('12');
 });
+
+for(const [subject,total] of [['geometri',22],['algebra',42]])test(subject+' shared formula coverage',async({page})=>{
+ const token=(Date.now()+3600000)+'.'+'f'.repeat(32);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>{const u=new URL(r.request().url());const p=u.pathname.slice(1);if(u.hostname==='localhost'&&/^(?:geometri.html|algebra.html|edu-outbox.js|edu-live-bank.js|edu-live.css|edu-lab\/(?:engine|visuals|topic-geometry).js)$/.test(p))return r.fulfill({contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':'text/html',body:fs.readFileSync(p,'utf8')});return r.abort()});
+ await page.setViewportSize({width:390,height:844});await page.goto('http://localhost/'+subject+'.html?demo='+token);
+ await page.getByRole('button',{name:'Formler ⓘ'}).click();const area=page.getByLabel('Formelområde',{exact:true}),rule=page.getByLabel('Formel',{exact:true});let count=0;
+ for(let i=0;i<await area.locator('option').count();i++){await area.selectOption(String(i));for(let j=0;j<await rule.locator('option').count();j++){await rule.selectOption(String(j));const dots=page.locator('.edu-bank-lessons .dots button');expect(await dots.count()).toBeGreaterThan(0);await dots.last().click();await expect(dots.last()).toHaveAttribute('aria-current','step');count++}}
+ expect(count).toBe(total);await page.setViewportSize({width:844,height:390});await page.getByRole('button',{name:'Stäng formelbanken'}).click();await expect(page.locator('#bankDialog')).not.toBeVisible();expect(errors).toEqual([]);
+});
