@@ -62,3 +62,19 @@ DO $$ BEGIN
 BEGIN PERFORM public.child_get_tasks('synthetic-active'); RAISE EXCEPTION 'anon token accepted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 RESET ROLE;
+
+-- Mirror production read policies relevant to child routing.
+GRANT USAGE ON SCHEMA auth TO authenticated;
+GRANT SELECT ON public.household_members,public.tasks TO authenticated;
+ALTER TABLE public.household_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY members_read_own ON public.household_members FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY tasks_read ON public.tasks FOR SELECT TO authenticated USING(household_id IN (SELECT household_id FROM public.household_members WHERE user_id=(SELECT auth.uid()) AND role IN ('admin','adult')) AND (visibility='shared' OR owner_id=(SELECT auth.uid())));
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000011',false);
+DO $$ BEGIN
+IF (SELECT count(*) FROM public.household_members) IS DISTINCT FROM 1::bigint THEN RAISE EXCEPTION 'membership RLS'; END IF;
+IF EXISTS(SELECT 1 FROM public.tasks) THEN RAISE EXCEPTION 'child direct tasks exposed'; END IF;
+IF jsonb_array_length(public.child_get_tasks(NULL)->'tasks') IS DISTINCT FROM 2 THEN RAISE EXCEPTION 'child RPC RLS regression'; END IF;
+END $$;
+RESET ROLE;
