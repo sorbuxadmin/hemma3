@@ -27,3 +27,15 @@ test('shared outbox persists offline events and isolates identities',async({page
  });
  expect(result).toEqual({isolated:true,seen:['event-1'],status:'✓ Kunskapsminne aktivt',remaining:0});
 });
+
+test('demo uses mock data without live client',async({page})=>{
+ const token=(Date.now()+3600000)+'.'+'a'.repeat(32);
+ let external=0;
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='edu.test'&&['/geometri.html','/algebra.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});external++;return r.abort()});
+ await page.goto('http://edu.test/geometri.html?demo='+token);
+ await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
+ await expect(page.locator('#progress')).toContainText('Nivå 2');
+ await page.goto('http://edu.test/algebra.html?demo='+token);
+ await expect(page.locator('#memory')).toContainText('Kunskapsminne aktivt');
+ expect(await page.evaluate(()=>typeof db==='object'&&db===null)).toBe(true);
+});
