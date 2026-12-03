@@ -1,0 +1,36 @@
+name: EDU isolated SQL
+on:
+  pull_request:
+    paths:
+      - 'review/**'
+      - '.github/workflows/edu-isolated.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: edu_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: synthetic-only
+      PGDATABASE: edu_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/bootstrap.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/dual-access.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/assert.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/dual-access-rollback.sql
