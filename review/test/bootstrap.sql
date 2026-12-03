@@ -10,3 +10,15 @@ CREATE TABLE hemma_private.edu_algebra_events(LIKE hemma_private.edu_geometry_ev
 INSERT INTO public.household_members VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000011','child'),('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000012','child');
 INSERT INTO public.profiles SELECT user_id,role,'green' FROM public.household_members;
 CREATE FUNCTION hemma_private.validate_child_access(p_token text) RETURNS TABLE(household_id uuid,user_id uuid) LANGUAGE plpgsql AS $$ BEGIN IF p_token <> 'synthetic-active' OR p_token IS NULL THEN RAISE EXCEPTION 'Invalid access' USING ERRCODE='42501'; END IF; RETURN QUERY SELECT m.household_id,m.user_id FROM public.household_members m WHERE m.user_id='00000000-0000-0000-0000-000000000011'; END $$;
+
+CREATE ROLE anon NOLOGIN;
+CREATE ROLE authenticated NOLOGIN;
+GRANT USAGE ON SCHEMA hemma_private TO anon,authenticated;
+CREATE FUNCTION hemma_private.child_get_tasks(p_token text) RETURNS jsonb LANGUAGE sql AS $$ SELECT '{}'::jsonb $$;
+CREATE FUNCTION hemma_private.child_set_done(p_token text,p_task_id uuid,p_done boolean) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+REVOKE EXECUTE ON FUNCTION hemma_private.child_get_tasks(text),hemma_private.child_set_done(text,uuid,boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION hemma_private.child_get_tasks(text),hemma_private.child_set_done(text,uuid,boolean) TO anon;
+CREATE FUNCTION public.child_get_tasks(p_token text) RETURNS jsonb LANGUAGE sql AS $$ SELECT hemma_private.child_get_tasks(p_token) $$;
+CREATE FUNCTION public.child_set_done(p_token text,p_task_id uuid,p_done boolean) RETURNS boolean LANGUAGE sql AS $$ SELECT hemma_private.child_set_done(p_token,p_task_id,p_done) $$;
+REVOKE EXECUTE ON FUNCTION public.child_get_tasks(text),public.child_set_done(text,uuid,boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.child_get_tasks(text),public.child_set_done(text,uuid,boolean) TO anon;
