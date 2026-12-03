@@ -20,11 +20,8 @@ BEGIN
 
     -- Validera personlig atkomstnyckel
 
-    IF p_token IS NOT NULL THEN
-SELECT a.household_id,a.user_id INTO STRICT v_household,v_child FROM hemma_private.validate_child_access(p_token) a;
-ELSE
+    IF p_token IS NOT NULL THEN RAISE EXCEPTION 'Invalid access' USING ERRCODE='42501'; END IF;
 SELECT m.household_id,m.user_id INTO STRICT v_household,v_child FROM public.household_members m WHERE m.user_id=auth.uid() AND m.role='child' FOR SHARE;
-END IF;
 
 
     -- Hamta barnets profil
@@ -132,11 +129,8 @@ BEGIN
 
     -- Validera personlig atkomstnyckel
 
-    IF p_token IS NOT NULL THEN
-SELECT a.household_id,a.user_id INTO STRICT v_household,v_child FROM hemma_private.validate_child_access(p_token) a;
-ELSE
+    IF p_token IS NOT NULL THEN RAISE EXCEPTION 'Invalid access' USING ERRCODE='42501'; END IF;
 SELECT m.household_id,m.user_id INTO STRICT v_household,v_child FROM public.household_members m WHERE m.user_id=auth.uid() AND m.role='child' FOR SHARE;
-END IF;
 
 
     -- Kontrollera parametrar
@@ -276,14 +270,14 @@ CREATE OR REPLACE FUNCTION hemma_private.edu_algebra(p_token text, p_id uuid, p_
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$ declare u uuid; begin if p_token is not null then select v.user_id into u from hemma_private.validate_child_access(p_token) v; else u:=auth.uid(); if not exists(select 1 from public.household_members m where m.user_id=u and m.role in ('adult','admin','child')) then raise exception 'Invalid access' using errcode='42501'; end if; end if; if u is null then raise exception 'Invalid access' using errcode='42501'; end if; if p_id is not null then if p_payload is null or jsonb_typeof(p_payload)<>'object' or octet_length(p_payload::text)>8192 or coalesce(p_payload->>'outcome','') not in ('independent','supported','incorrect') then raise exception 'Invalid payload'; end if; insert into hemma_private.edu_algebra_events(id,user_id,moment,payload) values(p_id,u,p_moment,p_payload) on conflict(id) do nothing; end if; return coalesce((select jsonb_object_agg(moment,stats) from (select moment,jsonb_build_object('independent',count(*) filter(where payload->>'outcome'='independent'),'supported',count(*) filter(where payload->>'outcome'='supported'),'incorrect',count(*) filter(where payload->>'outcome'='incorrect')) stats from hemma_private.edu_algebra_events where user_id=u group by moment)x),'{}'::jsonb); end $function$
+AS $function$ declare u uuid; begin if p_token is not null then raise exception 'Invalid access' using errcode='42501'; end if; u:=auth.uid(); if not exists(select 1 from public.household_members m where m.user_id=u and m.role in ('adult','admin','child')) then raise exception 'Invalid access' using errcode='42501'; end if; if u is null then raise exception 'Invalid access' using errcode='42501'; end if; if p_id is not null then if p_payload is null or jsonb_typeof(p_payload)<>'object' or octet_length(p_payload::text)>8192 or coalesce(p_payload->>'outcome','') not in ('independent','supported','incorrect') then raise exception 'Invalid payload'; end if; insert into hemma_private.edu_algebra_events(id,user_id,moment,payload) values(p_id,u,p_moment,p_payload) on conflict(id) do nothing; end if; return coalesce((select jsonb_object_agg(moment,stats) from (select moment,jsonb_build_object('independent',count(*) filter(where payload->>'outcome'='independent'),'supported',count(*) filter(where payload->>'outcome'='supported'),'incorrect',count(*) filter(where payload->>'outcome'='incorrect')) stats from hemma_private.edu_algebra_events where user_id=u group by moment)x),'{}'::jsonb); end $function$
 ;
 CREATE OR REPLACE FUNCTION hemma_private.edu_geometry(p_token text, p_id uuid, p_moment text, p_payload jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$ declare u uuid; result jsonb; stage integer; n integer; total integer; begin if p_token is not null then select v.user_id into u from hemma_private.validate_child_access(p_token) v; else u:=auth.uid(); if not exists(select 1 from public.household_members m where m.user_id=u and m.role in ('adult','admin','child')) then raise exception 'Invalid access' using errcode='42501'; end if; end if; if u is null then raise exception 'Invalid access' using errcode='42501'; end if; perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(u::text,0)); if p_id is not null then if p_payload is null or jsonb_typeof(p_payload)<>'object' or octet_length(p_payload::text)>8192 or coalesce(p_payload->>'outcome','') not in ('independent','supported') or p_moment is null or length(p_moment)>128 or p_moment='_progress' or (p_payload->>'progress_stage' is not null and p_payload->>'progress_stage' !~ '^[0-7]$') then raise exception 'Invalid payload'; end if; insert into hemma_private.edu_geometry_events(id,user_id,moment,payload) values(p_id,u,p_moment,p_payload) on conflict(id) do nothing; end if; result := coalesce((select jsonb_object_agg(moment,stats) from (select moment,jsonb_build_object('independent',count(*) filter(where payload->>'outcome'='independent'),'supported',count(*) filter(where payload->>'outcome'='supported')) stats from hemma_private.edu_geometry_events where user_id=u group by moment) x),'{}'::jsonb); select count(*) into total from hemma_private.edu_geometry_events where user_id=u and payload->>'outcome' in ('independent','supported');
+AS $function$ declare u uuid; result jsonb; stage integer; n integer; total integer; begin if p_token is not null then raise exception 'Invalid access' using errcode='42501'; end if; u:=auth.uid(); if not exists(select 1 from public.household_members m where m.user_id=u and m.role in ('adult','admin','child')) then raise exception 'Invalid access' using errcode='42501'; end if; if u is null then raise exception 'Invalid access' using errcode='42501'; end if; perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(u::text,0)); if p_id is not null then if p_payload is null or jsonb_typeof(p_payload)<>'object' or octet_length(p_payload::text)>8192 or coalesce(p_payload->>'outcome','') not in ('independent','supported') or p_moment is null or length(p_moment)>128 or p_moment='_progress' or (p_payload->>'progress_stage' is not null and p_payload->>'progress_stage' !~ '^[0-7]$') then raise exception 'Invalid payload'; end if; insert into hemma_private.edu_geometry_events(id,user_id,moment,payload) values(p_id,u,p_moment,p_payload) on conflict(id) do nothing; end if; result := coalesce((select jsonb_object_agg(moment,stats) from (select moment,jsonb_build_object('independent',count(*) filter(where payload->>'outcome'='independent'),'supported',count(*) filter(where payload->>'outcome'='supported')) stats from hemma_private.edu_geometry_events where user_id=u group by moment) x),'{}'::jsonb); select count(*) into total from hemma_private.edu_geometry_events where user_id=u and payload->>'outcome' in ('independent','supported');
 for stage in 0..6 loop
 select count(*) into n from hemma_private.edu_geometry_events where user_id=u and payload->>'outcome'='independent' and payload->>'progress_stage'=stage::text;
 if n<5 then return result || jsonb_build_object('_progress',jsonb_build_object('level',stage,'levelWins',n,'wins',total)); end if;
