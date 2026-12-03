@@ -1,0 +1,41 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs');
+test('geometry loads server progression without live network',async({page})=>{
+ await page.route('**/*',async route=>{
+ const url=route.request().url();
+ if(url==='http://edu.test/edu-outbox.js')return route.fulfill({contentType:'application/javascript',body:fs.readFileSync('edu-outbox.js','utf8')});
+ if(url==='http://edu.test/geometri.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync('geometri.html','utf8')});
+ if(url.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:`window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'synthetic-user'}}},error:null})},rpc:async(name,args)=>{window.testCalls.push(args);return {data:{_progress:{level:2,levelWins:1,wins:11}},error:null}}})};window.testCalls=[];`});
+ return route.abort();
+ });
+ await page.goto('http://edu.test/geometri.html');
+ await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
+ await expect(page.locator('#progress')).toContainText('Nivå 3');
+ expect(await page.evaluate(()=>window.testCalls.length)).toBe(1);
+});
+
+test('shared outbox persists offline events and isolates identities',async({page})=>{
+ await page.route('**/*',r=>r.request().url()==='http://edu.test/'?r.fulfill({contentType:'text/html',body:'<html></html>'}):r.abort());
+ await page.goto('http://edu.test/');
+ await page.addScriptTag({content:fs.readFileSync('edu-outbox.js','utf8')});
+ const result=await page.evaluate(async()=>{
+ let id='a',offline=true,seen=[],status='';
+ const options={subject:'test',identity:async()=>id,rpc:async e=>{if(offline)throw Error('offline');if(e)seen.push(e.p_id);return {}},onState:()=>{},onStatus:s=>status=s};
+ let o=EDUOutbox(options);await o.init();o.enqueue({p_id:'event-1'});await new Promise(r=>setTimeout(r,20));
+ id='b';offline=false;await o.sync();const isolated=seen.length===0;
+ id='a';o=EDUOutbox(options);await o.init();return {isolated,seen,status,remaining:Object.keys(localStorage).filter(k=>k.startsWith('edu-outbox:test:')).length};
+ });
+ expect(result).toEqual({isolated:true,seen:['event-1'],status:'✓ Kunskapsminne aktivt',remaining:0});
+});
+
+test('demo uses mock data without live client',async({page})=>{
+ const token=(Date.now()+3600000)+'.'+'a'.repeat(32);
+ let external=0;
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='edu.test'&&['/geometri.html','/algebra.html','/edu-outbox.js'].includes(u.pathname))return r.fulfill({contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html',body:fs.readFileSync(u.pathname.slice(1),'utf8')});external++;return r.abort()});
+ await page.goto('http://edu.test/geometri.html?demo='+token);
+ await expect(page.locator('#memoryStatus')).toContainText('Kunskapsminne aktivt');
+ await expect(page.locator('#progress')).toContainText('Nivå 2');
+ await page.goto('http://edu.test/algebra.html?demo='+token);
+ await expect(page.locator('#memory')).toContainText('Kunskapsminne aktivt');
+ expect(await page.evaluate(()=>typeof db==='object'&&db===null)).toBe(true);
+});

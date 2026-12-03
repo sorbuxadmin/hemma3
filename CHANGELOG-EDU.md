@@ -1,3 +1,8 @@
+# Geometri v0.21 / Algebra v0.17 – förslag 2026-12-03
+
+- Geometri läser progression från serverns händelser; gammal lokal progression ignoreras. Befintliga kunskapshändelser bevaras. Nya blandade självständiga svar märks med nivå.
+- Algebra behåller befintlig klientlogik; versionsmarkör för behörighetsleverans. SQL-förslag krävs. Ej integrationstestat.
+
 # Hotfix – Algebra v0.16 / Geometri v0.20 – 2026-12-02
 
 - Återställer HTML från merge #32 med nya versionsnummer efter regression i #33. Gemensamma experimentfiler ligger kvar men laddas inte. Ingen databasändring. Live-test krävs; #33 underkänd.

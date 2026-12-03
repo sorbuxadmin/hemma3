@@ -1,0 +1,24 @@
+CREATE SCHEMA auth;
+CREATE SCHEMA hemma_private;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+CREATE TABLE public.household_members(household_id uuid,user_id uuid,role text);
+CREATE TABLE public.profiles(id uuid PRIMARY KEY,display_name text,color text);
+CREATE TABLE public.tasks(id uuid PRIMARY KEY,household_id uuid,owner_id uuid,title text,visibility text,status text,due_date date,created_at timestamptz DEFAULT now(),completed_at timestamptz,recurrence_type text DEFAULT 'none',recurrence_start date,recurrence_days smallint[]);
+CREATE TABLE public.task_completions(task_id uuid,occurrence_date date,completed_by uuid,PRIMARY KEY(task_id,occurrence_date));
+CREATE TABLE hemma_private.edu_geometry_events(id uuid PRIMARY KEY,user_id uuid,moment text,payload jsonb);
+CREATE TABLE hemma_private.edu_algebra_events(LIKE hemma_private.edu_geometry_events INCLUDING ALL);
+INSERT INTO public.household_members VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000011','child'),('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000012','child');
+INSERT INTO public.profiles SELECT user_id,role,'green' FROM public.household_members;
+CREATE FUNCTION hemma_private.validate_child_access(p_token text) RETURNS TABLE(household_id uuid,user_id uuid) LANGUAGE plpgsql AS $$ BEGIN IF p_token <> 'synthetic-active' OR p_token IS NULL THEN RAISE EXCEPTION 'Invalid access' USING ERRCODE='42501'; END IF; RETURN QUERY SELECT m.household_id,m.user_id FROM public.household_members m WHERE m.user_id='00000000-0000-0000-0000-000000000011'; END $$;
+
+CREATE ROLE anon NOLOGIN;
+CREATE ROLE authenticated NOLOGIN;
+GRANT USAGE ON SCHEMA hemma_private TO anon,authenticated;
+CREATE FUNCTION hemma_private.child_get_tasks(p_token text) RETURNS jsonb LANGUAGE sql AS $$ SELECT '{}'::jsonb $$;
+CREATE FUNCTION hemma_private.child_set_done(p_token text,p_task_id uuid,p_done boolean) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+REVOKE EXECUTE ON FUNCTION hemma_private.child_get_tasks(text),hemma_private.child_set_done(text,uuid,boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION hemma_private.child_get_tasks(text),hemma_private.child_set_done(text,uuid,boolean) TO anon;
+CREATE FUNCTION public.child_get_tasks(p_token text) RETURNS jsonb LANGUAGE sql AS $$ SELECT hemma_private.child_get_tasks(p_token) $$;
+CREATE FUNCTION public.child_set_done(p_token text,p_task_id uuid,p_done boolean) RETURNS boolean LANGUAGE sql AS $$ SELECT hemma_private.child_set_done(p_token,p_task_id,p_done) $$;
+REVOKE EXECUTE ON FUNCTION public.child_get_tasks(text),public.child_set_done(text,uuid,boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.child_get_tasks(text),public.child_set_done(text,uuid,boolean) TO anon;
