@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'review/**'
+      - 'algebra.html'
+      - 'geometri.html'
+      - 'edu-*.js'
+      - 'edu-*.css'
+      - 'edu-lab/**'
       - '.github/workflows/edu-isolated.yml'
   workflow_dispatch:
 permissions:
