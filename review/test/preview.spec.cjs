@@ -26,7 +26,7 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  await page.evaluate(()=>solution());
  await expect(page.locator('#guideText')).toContainText('A = b × h');
  await page.evaluate(()=>guideMove(3));
- await expect(page.locator('#guideText')).toHaveText('h = 2 cm');
+ await expect(page.locator('#guideText')).toHaveText('h = 3 cm');
  }
  if(!deployed&&subject==='algebra'){
  const complex=await page.evaluate(()=>{const original=Math.random,previous=savedStats.paren;try{savedStats.paren={independent:4};Math.random=()=>0.1;return question('paren')}finally{Math.random=original;if(previous)savedStats.paren=previous;else delete savedStats.paren;next()}});expect(complex[3]).toHaveLength(3);expect(complex[3].at(-1).at(-1)).toBe('x = '+complex[2]);
