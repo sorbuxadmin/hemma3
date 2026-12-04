@@ -39,6 +39,19 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  expect(feedback[1]).toContain(subject==='geometri'?'en tredjedel':'koefficienterna');
  if(subject==='algebra')expect(feedback[2]).toContain('tecknet');
  }
+ if(!deployed){
+ await page.evaluate(subject=>{next();if(subject==='geometri'){document.getElementById('answer').value=String(q.result+100).replace('.',',');syncSubmit()}else{answer=String(q[2]+100);render()}},subject);
+ await page.locator('#check').click();
+ if(subject==='geometri'){await expect(page.locator('#retryOverlay')).toBeVisible();await page.locator('#retryConfirm').click();await expect(page.locator('#retryOverlay')).toBeHidden()}else await expect(page.locator('#feedback')).not.toBeEmpty();
+ await page.evaluate(subject=>{if(subject==='geometri'){document.getElementById('answer').value=String(q.result).replace('.',',');syncSubmit()}else{answer=String(q[2]);render()}},subject);
+ await page.locator('#check').click();
+ await expect(page.locator(subject==='geometri'?'#progress':'#score')).toContainText('1 lösta · 0 självständigt');
+ await page.locator(subject==='geometri'?'#nextButton':'#next').click();
+ await page.evaluate(subject=>{if(subject==='geometri'){document.getElementById('answer').value=String(q.result).replace('.',',');syncSubmit()}else{answer=String(q[2]);render()}},subject);
+ await page.locator('#check').click();
+ await expect(page.locator(subject==='geometri'?'#progress':'#score')).toContainText('2 lösta · 1 självständigt');
+ await page.locator(subject==='geometri'?'#nextButton':'#next').click();
+ }
  await page.setViewportSize({width:844,height:390});
  const q=page.locator(subject==='geometri'?'#question':'#prompt'), a=page.locator(subject==='geometri'?'#answerform':'.support-row');
  const qb=await q.boundingBox(),ab=await a.boundingBox();expect(qb).not.toBeNull();expect(ab).not.toBeNull();expect(qb.x+qb.width).toBeLessThanOrEqual(ab.x+1);
