@@ -14,6 +14,10 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  expect(await page.locator('meta[name=edu-version]').getAttribute('content')).toBe(subject==='geometri'?'0.25':'0.19'); await expect(page.locator(memory)).toContainText('Kunskapsminne aktivt');
  expect(await page.evaluate(()=>EDUDemo.active&&EDUDemo.valid&&!window.supabase)).toBe(true);
  expect(await page.evaluate(()=>typeof eduDb!=='undefined'?eduDb===null:db===null)).toBe(true);
+ if(!deployed&&subject==='algebra'){
+ const variants=await page.evaluate(()=>{const original=Math.random;try{Math.random=()=>0.1;return ['one','two'].map(mode=>{const q=question(mode);return {equation:q[1],answer:q[2],last:q[3].at(-1).at(-1)}})}finally{Math.random=original;next()}});
+ for(const v of variants){expect(v.equation).toContain(' − ');expect(v.last).toBe('x = '+v.answer)}
+ }
  if(!deployed){
  const feedback=await page.evaluate(subject=>subject==='geometri'?[geometryFeedback({d:['','tri'],m:['Area'],result:12},24),geometryFeedback({d:['','cone'],m:['Volym'],result:10},30)]:[algebraFeedback('two',2,5),algebraFeedback('expr',2,5),algebraFeedback('one',-5,5)],subject);
  expect(feedback[0]).toContain(subject==='geometri'?'dela med två':'termen med x');
