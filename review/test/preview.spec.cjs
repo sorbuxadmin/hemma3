@@ -16,6 +16,7 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  expect(await page.evaluate(()=>typeof eduDb!=='undefined'?eduDb===null:db===null)).toBe(true);
  if(!deployed&&subject==='geometri'){
  const cases=await page.evaluate(()=>[['rect','Area'],['rect','Omkrets'],['tri','Area'],['cube','Volym']].map(([shape,mode])=>{const d=data.find(d=>d[1]===shape),m=d[2].find(m=>m[0]===mode);return inverseGeometry({d,m,vals:[4,6,2],result:m[2](4,6,2)})}));
+ const combined=await page.evaluate(()=>combinedGeometry({d:['','rect'],m:['Area'],vals:[4,6]}));expect(combined.given).toBe(20);expect(combined.result).toBe(24);expect(combined.steps.at(-1)).toContain('24 cm²');
  expect(cases.map(c=>c.given)).toEqual([24,20,12,64]);expect(cases.map(c=>c.result)).toEqual([6,6,6,4]);
  await page.evaluate(()=>{const original=Math.random;try{document.getElementById('mixed').checked=false;document.getElementById('shape').value=data.findIndex(d=>d[1]==='rect');modes();document.getElementById('mode').value=0;document.getElementById('support').value='apply';Math.random=()=>0.1;next()}finally{Math.random=original}});
  await expect(page.locator('#question')).toContainText('Beräkna höjden');
@@ -28,6 +29,7 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  await expect(page.locator('#guideText')).toHaveText('h = 2 cm');
  }
  if(!deployed&&subject==='algebra'){
+ const complex=await page.evaluate(()=>{const original=Math.random,previous=savedStats.paren;try{savedStats.paren={independent:4};Math.random=()=>0.1;return question('paren')}finally{Math.random=original;if(previous)savedStats.paren=previous;else delete savedStats.paren;next()}});expect(complex[3]).toHaveLength(3);expect(complex[3].at(-1).at(-1)).toBe('x = '+complex[2]);
  const variants=await page.evaluate(()=>{const original=Math.random;try{Math.random=()=>0.1;return ['one','two'].map(mode=>{const q=question(mode);return {equation:q[1],answer:q[2],last:q[3].at(-1).at(-1)}})}finally{Math.random=original;next()}});
  for(const v of variants){expect(v.equation).toContain(' − ');expect(v.last).toBe('x = '+v.answer)}
  }
