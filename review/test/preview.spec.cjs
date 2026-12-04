@@ -14,6 +14,12 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  expect(await page.locator('meta[name=edu-version]').getAttribute('content')).toBe(subject==='geometri'?'0.25':'0.19'); await expect(page.locator(memory)).toContainText('Kunskapsminne aktivt');
  expect(await page.evaluate(()=>EDUDemo.active&&EDUDemo.valid&&!window.supabase)).toBe(true);
  expect(await page.evaluate(()=>typeof eduDb!=='undefined'?eduDb===null:db===null)).toBe(true);
+ if(!deployed){
+ const feedback=await page.evaluate(subject=>subject==='geometri'?[geometryFeedback({d:['','tri'],m:['Area'],result:12},24),geometryFeedback({d:['','cone'],m:['Volym'],result:10},30)]:[algebraFeedback('two',2,5),algebraFeedback('expr',2,5),algebraFeedback('one',-5,5)],subject);
+ expect(feedback[0]).toContain(subject==='geometri'?'dela med två':'termen med x');
+ expect(feedback[1]).toContain(subject==='geometri'?'en tredjedel':'koefficienterna');
+ if(subject==='algebra')expect(feedback[2]).toContain('tecknet');
+ }
  await page.setViewportSize({width:844,height:390});
  const q=page.locator(subject==='geometri'?'#question':'#prompt'), a=page.locator(subject==='geometri'?'#answerform':'.support-row');
  const qb=await q.boundingBox(),ab=await a.boundingBox();expect(qb).not.toBeNull();expect(ab).not.toBeNull();expect(qb.x+qb.width).toBeLessThanOrEqual(ab.x+1);
