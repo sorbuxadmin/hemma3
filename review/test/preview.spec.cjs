@@ -14,6 +14,19 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  expect(await page.locator('meta[name=edu-version]').getAttribute('content')).toBe(subject==='geometri'?'0.25':'0.19'); await expect(page.locator(memory)).toContainText('Kunskapsminne aktivt');
  expect(await page.evaluate(()=>EDUDemo.active&&EDUDemo.valid&&!window.supabase)).toBe(true);
  expect(await page.evaluate(()=>typeof eduDb!=='undefined'?eduDb===null:db===null)).toBe(true);
+ if(!deployed&&subject==='geometri'){
+ const cases=await page.evaluate(()=>[['rect','Area'],['rect','Omkrets'],['tri','Area'],['cube','Volym']].map(([shape,mode])=>{const d=data.find(d=>d[1]===shape),m=d[2].find(m=>m[0]===mode);return inverseGeometry({d,m,vals:[4,6,2],result:m[2](4,6,2)})}));
+ expect(cases.map(c=>c.given)).toEqual([24,20,12,64]);expect(cases.map(c=>c.result)).toEqual([6,6,6,4]);
+ await page.evaluate(()=>{const original=Math.random;try{document.getElementById('mixed').checked=false;document.getElementById('shape').value=data.findIndex(d=>d[1]==='rect');modes();document.getElementById('mode').value=0;document.getElementById('support').value='apply';Math.random=()=>0.1;next()}finally{Math.random=original}});
+ await expect(page.locator('#question')).toContainText('Beräkna höjden');
+ await expect(page.locator('#dims')).toContainText('h = ?');
+ await expect(page.locator('#measureOverlay')).toContainText('h = ?');
+ await expect(page.locator('#unit')).toHaveText('cm');
+ await page.evaluate(()=>solution());
+ await expect(page.locator('#guideText')).toContainText('A = b × h');
+ await page.evaluate(()=>guideMove(3));
+ await expect(page.locator('#guideText')).toHaveText('h = 2 cm');
+ }
  if(!deployed&&subject==='algebra'){
  const variants=await page.evaluate(()=>{const original=Math.random;try{Math.random=()=>0.1;return ['one','two'].map(mode=>{const q=question(mode);return {equation:q[1],answer:q[2],last:q[3].at(-1).at(-1)}})}finally{Math.random=original;next()}});
  for(const v of variants){expect(v.equation).toContain(' − ');expect(v.last).toBe('x = '+v.answer)}
