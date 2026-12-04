@@ -21,6 +21,9 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  await page.getByRole('button',{name:'Formler ⓘ'}).click();const area=page.getByLabel('Formelområde',{exact:true}),rule=page.getByLabel('Formel',{exact:true});let count=0;
  for(let i=0;i<await area.locator('option').count();i++){await page.locator('.edu-picker-list').nth(0).locator('button').nth(i).click();for(let j=0;j<await rule.locator('option').count();j++){await page.locator('.edu-picker-list').nth(1).locator('button').nth(j).click();const dots=page.locator('.edu-bank-lessons .dots button');await dots.last().click();await expect(dots.last()).toHaveAttribute('aria-current','step');count++}}
  expect(count).toBe(total);
+ await page.getByRole('button',{name:'Stäng formelbanken'}).click();
+ await page.locator('#eduHome').click();
+ await expect(page.locator('h1')).toContainText('separat DEMO');
  await page.goto(base+'/'+subject+'.html');expect(await page.evaluate(()=>EDUDemo.active&&!EDUDemo.valid)).toBe(true);
  }
  expect(external).toEqual([]);expect(errors).toEqual([]);
