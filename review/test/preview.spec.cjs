@@ -52,6 +52,18 @@ for(const deployed of [false,true])test((deployed?'deployed':'built')+' demo iso
  await expect(page.locator(subject==='geometri'?'#progress':'#score')).toContainText('2 lösta · 1 självständigt');
  await page.locator(subject==='geometri'?'#nextButton':'#next').click();
  }
+ if(!deployed){
+ const before=await page.evaluate(subject=>EDUDemo.rpc(subject==='geometri'?'geometry':'algebra'),subject);
+ await page.getByRole('button',{name:'Formler ⓘ'}).click();
+ await page.getByRole('button',{name:'Stäng formelbanken'}).click();
+ const expected=await page.evaluate(subject=>{const m=subject==='geometri'?moment():actualMode;if(subject==='geometri'){document.getElementById('answer').value=String(q.result).replace('.',',');syncSubmit()}else{answer=String(q[2]);render()}return m},subject);
+ await page.locator('#check').click();
+ await expect(page.locator(subject==='geometri'?'#progress':'#score')).toContainText('3 lösta · 1 självständigt');
+ await expect.poll(()=>page.evaluate(({subject,expected})=>EDUDemo.rpc(subject==='geometri'?'geometry':'algebra').then(s=>s[expected]?.supported||0),{subject,expected})).toBe((before[expected]?.supported||0)+1);
+ await page.reload();
+ await expect(page.locator(memory)).toContainText('Kunskapsminne aktivt');
+ expect(await page.evaluate(({subject,expected})=>EDUDemo.rpc(subject==='geometri'?'geometry':'algebra').then(s=>s[expected]?.supported||0),{subject,expected})).toBe((before[expected]?.supported||0)+1);
+ }
  await page.setViewportSize({width:844,height:390});
  const q=page.locator(subject==='geometri'?'#question':'#prompt'), a=page.locator(subject==='geometri'?'#answerform':'.support-row');
  const qb=await q.boundingBox(),ab=await a.boundingBox();expect(qb).not.toBeNull();expect(ab).not.toBeNull();expect(qb.x+qb.width).toBeLessThanOrEqual(ab.x+1);
