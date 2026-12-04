@@ -77,3 +77,6 @@ header.edu-head button.edu-brand{border:0;background:transparent;padding:4px;mar
 #training:not([hidden])>.key-actions:not(.edu-tools):not(#areaPicker){grid-area:actions}
 #training:not([hidden])>#feedback:not(.edu-tools):not(#areaPicker){grid-area:feedback}
 }
+
+/* Keep formula selectors vertical; prevent horizontal scroll chaining. */
+.edu-bank-nav,.edu-picker-col{min-width:0;max-width:100%;overflow-x:clip}.edu-picker-list{overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior-x:none}.edu-picker-list button{box-sizing:border-box;min-width:0;max-width:100%;touch-action:pan-y}
