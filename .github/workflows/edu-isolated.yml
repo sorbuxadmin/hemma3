@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'review/**'
+      - 'index.html'
       - 'algebra.html'
       - 'geometri.html'
       - 'edu-*.js'
@@ -46,4 +47,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test review/test/browser.spec.cjs --workers=1
+      - run: npx playwright test review/test/browser.spec.cjs review/test/hemma.spec.cjs --workers=1
