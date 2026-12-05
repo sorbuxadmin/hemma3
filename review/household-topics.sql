@@ -16,7 +16,14 @@ CREATE POLICY topics_rename ON public.categories FOR UPDATE TO authenticated
         WHERE m.household_id = categories.household_id
           AND m.user_id = (SELECT auth.uid()) AND m.role IN ('adult', 'admin')
     ))
-    WITH CHECK (name = btrim(name) AND length(name) BETWEEN 1 AND 80);
+    WITH CHECK (
+        name = btrim(name) AND length(name) BETWEEN 1 AND 80
+        AND EXISTS (
+            SELECT 1 FROM public.household_members m
+            WHERE m.household_id = categories.household_id
+              AND m.user_id = (SELECT auth.uid()) AND m.role IN ('adult', 'admin')
+        )
+    );
 
 GRANT INSERT (description), UPDATE (description) ON public.tasks TO authenticated;
 
