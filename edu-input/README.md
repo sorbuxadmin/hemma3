@@ -1,4 +1,4 @@
-# EDU INPUT 0.2.0
+# EDU INPUT 0.3.0
 
 Motorn läser avsnitt ur `content/catalog.json`. Piloten om det amerikanska inbördeskriget är ett granskningsutkast för åk 8, märkt allmänkunskap. Öppna `edu-input.html?preview=1` i testmiljön och använd Hemmas vanliga session. Vanlig navigation visar bara godkända avsnitt. Förhandsgranskning och publicering är två skilda steg.
 
@@ -32,3 +32,11 @@ Startsidan visar aktivitet som faktiskt sparats i demofliken. Matematikens synte
 Det valfria fältet `visual` anger introduktion, lokal SVG-illustration, orsakskedja och jämförelse med källspårning. SVG-originalen är skapade i repo och hämtas lokalt. Flashcards använder knapptryck, piltangenter, swipe eller pricknavigation. Osäkra begrepp kan repeteras separat. Quiz saknar tidsgräns och visar förklaring direkt.
 
 GitHub-jobbet **EDU preview verification** sparar skärmbilder som artefakten `edu-lx-screenshots`. Matematikvyerna och databasmigrationerna ändras inte av LX-arbetet.
+
+## Fokuserade lärvyer
+
+Avsnittsmenyn öppnar en aktivitet i taget. Berättelsen använder kapitelbläddring med pilar, prickar och svep, plus en separat komplett läsvy. Förstå visar en visualisering i taget med valfri förstoring. Resultat och kunskap per moment har egna vyer. Byte av aktivitet bevarar öppna quiz och flashcards i sida. Demofliken sparar även kapitel, visualisering, vald händelse och quizutkast efter omladdning för samma innehållsrevision.
+
+`navigation.mjs` delar svep, tangentbordssteg och sekvensnavigering mellan kapitel, tidslinje och pedagogiska visualiseringar. Datafältet `timeline` visas i källans ordning. Händelsens etikett visas på den horisontella skenan, medan titel, fördjupning och källor ligger i en separat yta. Formatet fungerar för kronologi i exempelvis historia och religion utan ämnesregler i komponenten.
+
+För samhällskunskap fungerar samma stegkomponent redan för linjära processer såsom från förslag till beslut, med etikett, fördjupning och källa per steg. Grenade flöden behöver ett separat kantkontrakt med stabila steg-ID:n och villkor när ett konkret underlag finns. En övning i kronologisk ordning, kartor och övriga visualiseringstyper ligger kvar som idéer. SSR inväntar skolmaterial och ingår ännu inte i katalogen.

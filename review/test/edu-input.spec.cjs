@@ -27,7 +27,9 @@ test('pilot preview is gated, mobile layout works, and quiz and cards survive re
   await page.goto(url + '?preview=1&demo=' + demo);
   await expect(page.locator('#title')).toHaveText('Amerikanska inbördeskriget');
   await expect(page.locator('#basis')).toContainText('Allmänkunskap');
-  await expect(page.locator('#timeline > li')).toHaveCount(4);
+  await expect(page.locator('.actions a')).toHaveCount(6);
+  expect((await page.locator('#menu').boundingBox()).height).toBeLessThan(700);
+  await expect(page.locator('#study')).toBeHidden();
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   expect(await noOverflow()).toBe(true);
   await page.locator('#cards').click();
@@ -36,6 +38,7 @@ test('pilot preview is gated, mobile layout works, and quiz and cards survive re
   await expect(page.locator('#progress')).toContainText('Flashcards: 1');
   for (const size of [10, 30]) {
     await page.setViewportSize(size === 10 ? { width: 390, height: 844 } : { width: 844, height: 390 });
+    await page.locator('#section-back').click();
     await page.locator(size === 10 ? '#short' : '#long').click();
     expect(await noOverflow()).toBe(true);
     for (let i = 1; i <= size; i++) {
@@ -44,7 +47,8 @@ test('pilot preview is gated, mobile layout works, and quiz and cards survive re
       await expect(page.locator('[aria-live="polite"] p').first()).not.toBeEmpty();
       await page.getByRole('button', { name: i === size ? 'Visa resultat' : 'Nästa fråga' }).click();
     }
-    await expect(page.locator('#activity h4')).toHaveText('Quiz klart');
+    await expect(page.locator('#outcome h4')).toHaveText('Quiz klart');
+    await expect(page.locator('#practice')).toBeHidden();
   }
   await expect(page.locator('#progress')).toContainText('Sparade quiz: 2');
   await page.reload();
@@ -94,8 +98,6 @@ test('flashcards support swipe, accessible navigation and practice of uncertain 
   await fixture(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url + '?preview=1&demo=' + demo);
-  await expect(page.locator('#overview .causes > li')).toHaveCount(3);
-  await expect(page.locator('#overview .comparison > article')).toHaveCount(2);
   await page.locator('#cards').click();
   const face = page.locator('.flash-card');
   const bounds = await face.boundingBox();
@@ -126,8 +128,75 @@ test('demo resumes a quiz after reload and gives immediate accessible feedback',
   await page.locator('.choices button').first().click();
   await expect(page.getByRole('progressbar', { name: 'Besvarade frågor' })).toHaveAttribute('value', '1');
   await expect(page.locator('.feedback p').first()).not.toBeEmpty();
-  await page.reload();
+  await page.locator('#section-back').click();
+  await page.getByRole('link', { name: /^Läs/ }).click();
+  await expect(page.locator('#practice')).toBeHidden();
+  await page.locator('#section-back').click();
   await expect(page.locator('#short')).toContainText('Fortsätt Quick 10');
   await page.locator('#short').click();
+  await expect(page.locator('.feedback p').first()).not.toBeEmpty();
+  await page.reload();
   await expect(page.locator('#activity h4')).toHaveText('Fråga 2 av 10');
+});
+
+test('chapters, visualizations and results are focused views with retained state', async ({ page }) => {
+  await fixture(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url + '?preview=1&demo=' + demo);
+  await page.getByRole('link', { name: /^Läs/ }).click();
+  await expect(page.locator('[data-view]:visible')).toHaveCount(1);
+  await expect(page.locator('#chapters .story')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Kapitel 2' }).click();
+  await expect(page.locator('#chapters [role=status]')).toContainText('Kapitel 2');
+  await page.getByRole('link', { name: /Läs hela A4/ }).click();
+  await expect(page.locator('#full-story .story')).toHaveCount(5);
+  await page.getByRole('link', { name: /Läs kapitelvis/ }).click();
+  await expect(page.locator('#chapters [role=status]')).toContainText('Kapitel 2');
+  await page.reload();
+  await expect(page.locator('#chapters [role=status]')).toContainText('Kapitel 2');
+
+  await page.locator('#section-back').click();
+  await page.getByRole('link', { name: /^Förstå/ }).click();
+  const rail = page.getByRole('group', { name: 'Händelse' });
+  await expect(rail.getByRole('button')).toHaveCount(4);
+  await rail.getByRole('button', { name: '1861' }).click();
+  await expect(page.locator('.visual-card')).toContainText('Kriget börjar');
+  const box = await page.locator('.visual-card').boundingBox();
+  await page.mouse.move(box.x + box.width * .78, box.y + box.height * .6);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .23, box.y + box.height * .6, {steps: 6});
+  await page.mouse.up();
+  await expect(rail.getByRole('button', { name: '1863' })).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('button', { name: 'Förstora' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog').locator('.visual-card')).toContainText('Frigörelse och vändpunkter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('button', { name: 'Orsaker och samband' }).click();
+  await expect(page.locator('.visual-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Nästa →' }).click();
+  await expect(page.locator('.visual-card')).toContainText('Valet och utträdena');
+  await page.getByRole('button', { name: 'Tidslinje', exact: true }).click();
+  await expect(rail.getByRole('button', { name: '1863' })).toHaveAttribute('aria-current', 'true');
+  await page.reload();
+  await expect(rail.getByRole('button', { name: '1863' })).toHaveAttribute('aria-current', 'true');
+  const touch = await page.context().newCDPSession(page);
+  await touch.send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await page.locator('.visual-card').scrollIntoViewIfNeeded();
+  const target = await page.locator('.visual-card').boundingBox();
+  const point = fraction => ({x: target.x + target.width * fraction, y: target.y + target.height / 2});
+  await touch.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[point(.75)]});
+  for (const fraction of [.65, .55, .45, .35, .25]) {
+    await touch.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[point(fraction)]});
+  }
+  await touch.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  await expect(rail.getByRole('button', { name: '1865' })).toHaveAttribute('aria-current', 'true');
+  await page.setViewportSize({ width: 844, height: 390 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#section-back').click();
+  await page.getByRole('link', { name: 'Mina resultat', exact: true }).click();
+  await expect(page.locator('#overview')).toBeHidden();
+  await page.getByRole('link', { name: /Visa kunskap/ }).click();
+  await expect(page.locator('#knowledge li')).toHaveCount(4);
+  await expect(page.locator('#results')).toBeHidden();
 });

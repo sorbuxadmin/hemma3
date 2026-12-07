@@ -59,8 +59,10 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
     if (name === 'EDU INPUT') {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('.section-hero').screenshot({path: testInfo.outputPath('lx-study-intro.png')});
+      await page.getByRole('link', { name: /^Förstå/ }).click();
       await page.locator('#overview').screenshot({path: testInfo.outputPath('lx-infographic.png')});
-      await page.getByRole('button', { name: /Flashcards/ }).click();
+      await page.locator('#section-back').click();
+      await page.locator('#cards').click();
       await page.getByRole('button', { name: /^Visa svar/ }).click();
       await page.locator('#activity').screenshot({path: testInfo.outputPath('lx-flashcards.png')});
       await page.getByRole('button', { name: 'Jag kom ihåg' }).click();
@@ -69,7 +71,7 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
       await expect(page.locator('#progress')).toContainText('Flashcards: 1');
       await page.locator('#home').click();
       await expect(page.locator('.progress-note').last()).toHaveText('Flashcards övade: 1');
-      await expect(page.getByRole('link', { name: 'Fortsätt med EDU INPUT' })).toHaveAttribute('href', /#practice$/);
+      await expect(page.getByRole('link', { name: 'Fortsätt med EDU INPUT' })).toHaveAttribute('href', /#train$/);
     } else await page.locator('#eduHome').click();
     await expect(page.getByRole('heading', { name: 'Välj ett ämne' })).toBeVisible();
   }
