@@ -1,0 +1,965 @@
+{
+  "schemaVersion": 1,
+  "id": "usa-inbordeskrig",
+  "revision": 1,
+  "title": "Amerikanska inbördeskriget",
+  "subject": "Historia",
+  "grade": 8,
+  "basis": "general-knowledge",
+  "review": "draft",
+  "sources": [
+    {
+      "id": "nps",
+      "title": "National Park Service – Civil War Facts",
+      "url": "https://www.nps.gov/civilwar/facts.htm"
+    },
+    {
+      "id": "emancipation",
+      "title": "National Archives – Emancipation Proclamation",
+      "url": "https://www.archives.gov/milestone-documents/emancipation-proclamation"
+    },
+    {
+      "id": "amendment",
+      "title": "National Archives – 13th Amendment",
+      "url": "https://www.archives.gov/milestone-documents/13th-amendment"
+    },
+    {
+      "id": "decl",
+      "title": "Mississippi secession declaration – Yale Avalon Project",
+      "url": "https://avalon.law.yale.edu/19th_century/csa_missec.asp"
+    },
+    {
+      "id": "reconstruction",
+      "title": "National Park Service – Reconstruction",
+      "url": "https://www.nps.gov/subjects/reconstruction/index.htm"
+    },
+    {
+      "id": "vicksburg",
+      "title": "National Park Service – Vicksburg",
+      "url": "https://www.nps.gov/vick/learn/historyculture/index.htm"
+    },
+    {
+      "id": "appomattox",
+      "title": "National Park Service – Appomattox Court House",
+      "url": "https://www.nps.gov/apco/learn/historyculture/index.htm"
+    }
+  ],
+  "moments": [
+    {
+      "id": "orsaker",
+      "title": "Orsaker och slaveri"
+    },
+    {
+      "id": "krig",
+      "title": "Krigets förlopp"
+    },
+    {
+      "id": "frigorelse",
+      "title": "Frigörelse och medborgarskap"
+    },
+    {
+      "id": "foljder",
+      "title": "Följder och historiska samband"
+    }
+  ],
+  "study": [
+    {
+      "title": "Landet delades",
+      "text": "Under 1800-talet växte USA västerut. Varje gång ett område skulle bli delstat uppstod en fråga som påverkade maktbalansen: skulle slaveri tillåtas där? Många jordägare i Södern tjänade pengar på bomullsodling som byggde på förslavat arbete. Motståndet mot att sprida slaveriet ökade, även bland människor som ännu inte krävde att det genast skulle avskaffas överallt. Konflikten gällde både människors frihet och vem som skulle bestämma över USA:s framtid.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ],
+      "origin": "ai-synthesis"
+    },
+    {
+      "title": "Från politisk konflikt till krig",
+      "text": "När Abraham Lincoln vann presidentvalet 1860 valde South Carolina att lämna USA. Fler sydstater följde. Elva stater gick samman i konfederationen. När de försvarade sitt utträde tog de upp delstaternas makt, och utträdesförklaringar som Mississippis visar att rätten att behålla slaveriet var central. Alla slavstater gjorde dock inte utträde. Staterna som blev kvar i USA kallades unionen. I april 1861 besköt konfederationen Fort Sumter och kriget började.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ],
+      "origin": "ai-synthesis"
+    },
+    {
+      "title": "Hur kriget förändrades",
+      "text": "Unionen hade större befolkning och fler industriella resurser. Det hjälpte den att utrusta soldater och hålla ett långt krig igång. I juli 1863 stoppade unionens seger vid Gettysburg en konfedererad offensiv i norr. Nästan samtidigt föll Vicksburg. Därmed kunde unionen kontrollera Mississippifloden och försvåra förbindelserna mellan konfederationens olika delar. I april 1865 kapitulerade general Robert E. Lee till Ulysses S. Grant vid Appomattox Court House. Fler konfedererade förband lade ned vapnen senare.",
+      "sourceIds": [
+        "nps",
+        "vicksburg",
+        "appomattox"
+      ],
+      "origin": "ai-synthesis"
+    },
+    {
+      "title": "Frigörelse i flera steg",
+      "text": "Lincolns emancipationsproklamation trädde i kraft den 1 januari 1863. Den förklarade de förslavade i utpekade områden som fortfarande gjorde uppror fria och öppnade uttryckligen för svarta mäns tjänst i unionens styrkor. Proklamationen gällde inte i alla slavstater. Där unionen saknade kontroll kunde ett beslut på papper inte heller ensamt ge faktisk frihet. Många förslavade människor flydde eller sökte skydd hos unionen. I december 1865 ratificerades det trettonde grundlagstillägget. Det förbjöd slaveri nationellt, med ett undantag för straff efter fällande dom.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ],
+      "origin": "ai-synthesis"
+    },
+    {
+      "title": "En återförening med svåra frågor",
+      "text": "Unionens seger höll samman landet. Perioden efter kriget kallas rekonstruktionen. Då skulle sydstaterna återinträda politiskt och tidigare förslavade människor få möjligheter och rättigheter som de nekats. Lagar kunde förbättra människors ställning, men våld och diskriminering hindrade ofta människor från att använda sina rättigheter i praktiken. Den amerikanska revolutionen och inbördeskriget hör till olika tider: revolutionen handlade om koloniernas självständighet från Storbritannien på 1700-talet, medan inbördeskriget handlade om en konflikt inom det redan självständiga USA.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ],
+      "origin": "ai-synthesis"
+    }
+  ],
+  "timeline": [
+    {
+      "label": "1860",
+      "title": "Utträdena börjar",
+      "text": "Lincoln väljs; South Carolina lämnar unionen.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "label": "1861",
+      "title": "Kriget börjar",
+      "text": "Konfederationen beskjuter Fort Sumter.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "label": "1863",
+      "title": "Frigörelse och vändpunkter",
+      "text": "Proklamationen träder i kraft. Unionen segrar vid Gettysburg och Vicksburg.",
+      "sourceIds": [
+        "nps",
+        "emancipation",
+        "vicksburg"
+      ]
+    },
+    {
+      "label": "1865",
+      "title": "Kapitulation och grundlagsändring",
+      "text": "Lee kapitulerar. Det trettonde tillägget ratificeras i december.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "appomattox"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "kort-01",
+      "moment": "orsaker",
+      "front": "Vad betyder secession?",
+      "back": "En delstat förklarar att den lämnar unionen.",
+      "sourceIds": [
+        "decl"
+      ]
+    },
+    {
+      "id": "kort-02",
+      "moment": "orsaker",
+      "front": "Varför var nya delstater viktiga?",
+      "back": "De kunde utvidga eller begränsa slaveriet och ändra maktbalansen.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "kort-03",
+      "moment": "krig",
+      "front": "Vad hände vid Fort Sumter?",
+      "back": "Konfederationen öppnade eld i april 1861 och kriget tog sin början.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "id": "kort-04",
+      "moment": "krig",
+      "front": "Varför var Vicksburg viktigt?",
+      "back": "Unionen fick kontroll över Mississippifloden och delade konfederationens territorium.",
+      "sourceIds": [
+        "nps",
+        "vicksburg"
+      ]
+    },
+    {
+      "id": "kort-05",
+      "moment": "frigorelse",
+      "front": "Vad skilde proklamationen från det trettonde tillägget?",
+      "back": "Proklamationen hade geografiska undantag. Det trettonde tillägget förbjöd slaveriet i hela landet, med undantag för straff efter fällande dom.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "kort-06",
+      "moment": "foljder",
+      "front": "Vad var rekonstruktionen?",
+      "back": "Återuppbyggnad och politisk återförening efter kriget, med konflikter om frigivnas rättigheter.",
+      "sourceIds": [
+        "reconstruction"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "fraga-01",
+      "moment": "orsaker",
+      "prompt": "Vilken konflikt låg i centrum när sydstater lämnade unionen?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Slaveriets fortlevnad och utbredning"
+        },
+        {
+          "id": "b",
+          "text": "Införandet av allmän skolplikt"
+        },
+        {
+          "id": "c",
+          "text": "Handeln med Kanada"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Sydstaternas utträdesförklaringar visar att skyddet av slaveriet var centralt.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-02",
+      "moment": "orsaker",
+      "prompt": "Vad handlade 1800-talets konflikter om nya delstater ofta om?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Om slaveri skulle tillåtas där"
+        },
+        {
+          "id": "b",
+          "text": "Om delstaterna skulle konkurrera om samma flagga"
+        },
+        {
+          "id": "c",
+          "text": "Om de skulle bli brittiska kolonier"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Nya delstater kunde förändra både slavsystemets utbredning och den politiska maktbalansen.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-03",
+      "moment": "orsaker",
+      "prompt": "Vad hände efter att Abraham Lincoln valdes 1860?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Flera sydstater började lämna unionen"
+        },
+        {
+          "id": "b",
+          "text": "Slaveriet avskaffades omedelbart i hela landet"
+        },
+        {
+          "id": "c",
+          "text": "Unionen började styras från Richmond"
+        }
+      ],
+      "correct": "a",
+      "feedback": "South Carolina utträdde i december 1860. Andra följde innan kriget började.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-04",
+      "moment": "orsaker",
+      "prompt": "Vad betyder utträde i det här sammanhanget?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Att en delstat förklarar att den lämnar USA"
+        },
+        {
+          "id": "b",
+          "text": "Att en person lämnar en armé"
+        },
+        {
+          "id": "c",
+          "text": "Att unionen delar upp en delstat i kommuner"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Utträde, eller secession, var den handling som sydstaterna gjorde anspråk på.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-05",
+      "moment": "orsaker",
+      "prompt": "Vilka bildade konfederationen?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Sydstater som gjorde utträde"
+        },
+        {
+          "id": "b",
+          "text": "Alla slavstater utan undantag"
+        },
+        {
+          "id": "c",
+          "text": "Endast de delstater som nyligen antagits"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Elva delstater gick med. Flera andra slavstater stannade i unionen.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-06",
+      "moment": "orsaker",
+      "prompt": "Vilken näring bidrog starkt till efterfrågan på förslavad arbetskraft i Södern?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Bomullsodling för försäljning"
+        },
+        {
+          "id": "b",
+          "text": "Fiske i Stilla havet"
+        },
+        {
+          "id": "c",
+          "text": "Kolbrytning i Kanada"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Stora plantager producerade bomull genom förslavat arbete. Exportintäkterna förstärkte systemet.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-07",
+      "moment": "orsaker",
+      "prompt": "Hur kan linjen ”delstaternas rättigheter” förklaras mer precist?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Fråga vilka rättigheter som avsågs, bland annat att skydda slaveriet"
+        },
+        {
+          "id": "b",
+          "text": "Anta att alla delstater ville förbjuda slaveriet"
+        },
+        {
+          "id": "c",
+          "text": "Bortse från vad utträdesförklaringarna säger"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Att namnge rättigheterna förklarar vad den politiska konflikten gällde i praktiken.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-08",
+      "moment": "orsaker",
+      "prompt": "Vilken händelse var en utlösande faktor före kriget?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Lincolns valseger 1860"
+        },
+        {
+          "id": "b",
+          "text": "Det trettonde tilläggets ratificering"
+        },
+        {
+          "id": "c",
+          "text": "Lees kapitulation"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Valet föregick utträdena. Ratificeringen och kapitulationen inträffade 1865.",
+      "sourceIds": [
+        "nps",
+        "decl"
+      ]
+    },
+    {
+      "id": "fraga-09",
+      "moment": "krig",
+      "prompt": "Var inleddes öppna strider i april 1861?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Fort Sumter"
+        },
+        {
+          "id": "b",
+          "text": "Gettysburg"
+        },
+        {
+          "id": "c",
+          "text": "Appomattox Court House"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Konfederationen besköt Fort Sumter utanför Charleston.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "id": "fraga-10",
+      "moment": "krig",
+      "prompt": "Vad kallades den sida som kämpade för att hålla USA samman?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Unionen"
+        },
+        {
+          "id": "b",
+          "text": "Konfederationen"
+        },
+        {
+          "id": "c",
+          "text": "Kontinentalkongressen"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Unionen bestod av delstater som stannade i USA.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "id": "fraga-11",
+      "moment": "krig",
+      "prompt": "Vilken resurs gav unionen större uthållighet?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Större befolkning och industriell kapacitet"
+        },
+        {
+          "id": "b",
+          "text": "En enda gemensam plantageekonomi"
+        },
+        {
+          "id": "c",
+          "text": "En större andel förslavade soldater"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Unionen kunde dra nytta av större tillgång på soldater, järnvägar och industri.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "id": "fraga-12",
+      "moment": "krig",
+      "prompt": "Vilket resultat fick slaget vid Gettysburg 1863?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Lees armé tvingades ge upp sitt fälttåg i norr"
+        },
+        {
+          "id": "b",
+          "text": "USA blev självständigt från Storbritannien"
+        },
+        {
+          "id": "c",
+          "text": "Hela konfederationen kapitulerade omedelbart"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Unionens seger stoppade Lees invasion. Kriget fortsatte till 1865.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "id": "fraga-13",
+      "moment": "krig",
+      "prompt": "Varför var unionens seger vid Vicksburg strategisk?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Den gav unionen kontroll över Mississippifloden"
+        },
+        {
+          "id": "b",
+          "text": "Den gav konfederationen en ny huvudstad"
+        },
+        {
+          "id": "c",
+          "text": "Den öppnade en landväg till Storbritannien"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Floden var en transportled. Kontrollen delade konfederationen geografiskt.",
+      "sourceIds": [
+        "nps",
+        "vicksburg"
+      ]
+    },
+    {
+      "id": "fraga-14",
+      "moment": "krig",
+      "prompt": "Vad hände vid Appomattox Court House i april 1865?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Robert E. Lee kapitulerade till Ulysses S. Grant"
+        },
+        {
+          "id": "b",
+          "text": "Fort Sumter besköts för första gången"
+        },
+        {
+          "id": "c",
+          "text": "Lincoln valdes till president"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Lees kapitulation var ett avgörande steg mot krigets slut. Andra styrkor gav upp senare.",
+      "sourceIds": [
+        "nps",
+        "appomattox"
+      ]
+    },
+    {
+      "id": "fraga-15",
+      "moment": "krig",
+      "prompt": "I vilken ordning kom händelserna?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Fort Sumter, Gettysburg, Appomattox"
+        },
+        {
+          "id": "b",
+          "text": "Gettysburg, Appomattox, Fort Sumter"
+        },
+        {
+          "id": "c",
+          "text": "Appomattox, Fort Sumter, Gettysburg"
+        }
+      ],
+      "correct": "a",
+      "feedback": "De inträffade 1861, 1863 respektive 1865.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "id": "fraga-16",
+      "moment": "krig",
+      "prompt": "Vilket halvår visar bäst hur unionen vann på både östra och västra fronten?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Andra halvåret 1863 inleddes med Gettysburg och Vicksburg"
+        },
+        {
+          "id": "b",
+          "text": "Första halvåret 1861 inleddes med Lees kapitulation"
+        },
+        {
+          "id": "c",
+          "text": "Andra halvåret 1865 inleddes med beskjutningen av Fort Sumter"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Unionens segrar i Pennsylvania och Mississippi kom båda i början av juli 1863.",
+      "sourceIds": [
+        "nps"
+      ]
+    },
+    {
+      "id": "fraga-17",
+      "moment": "frigorelse",
+      "prompt": "När började emancipationsproklamationen gälla?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "1 januari 1863"
+        },
+        {
+          "id": "b",
+          "text": "4 juli 1776"
+        },
+        {
+          "id": "c",
+          "text": "9 april 1865"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Lincoln utfärdade proklamationen som en krigsåtgärd från början av 1863.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "fraga-18",
+      "moment": "frigorelse",
+      "prompt": "Var gällde frigörelsen enligt emancipationsproklamationen?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "I de utpekade områden som var i uppror"
+        },
+        {
+          "id": "b",
+          "text": "I alla delstater utan undantag"
+        },
+        {
+          "id": "c",
+          "text": "Enbart i unionslojala slavstater"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Proklamationen hade uttryckliga undantag, bland annat för unionslojala slavstater.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "fraga-19",
+      "moment": "frigorelse",
+      "prompt": "Varför behövdes ett grundlagstillägg också?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Proklamationen omfattade inte hela landet"
+        },
+        {
+          "id": "b",
+          "text": "Proklamationen gjorde varje förslavad person till soldat"
+        },
+        {
+          "id": "c",
+          "text": "Proklamationen var samma sak som ett fredsavtal"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Det trettonde tillägget förbjöd slaveri nationellt, med ett undantag för straff efter fällande dom.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "fraga-20",
+      "moment": "frigorelse",
+      "prompt": "Vilket tillägg förbjöd slaveri nationellt 1865?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Det trettonde"
+        },
+        {
+          "id": "b",
+          "text": "Det första"
+        },
+        {
+          "id": "c",
+          "text": "Det tionde"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Det trettonde ratificerades i december 1865.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "fraga-21",
+      "moment": "frigorelse",
+      "prompt": "Hur bidrog svarta amerikaner till unionens seger?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Många tjänstgjorde i unionens armé eller flotta"
+        },
+        {
+          "id": "b",
+          "text": "De förbjöds att delta under hela kriget"
+        },
+        {
+          "id": "c",
+          "text": "De arbetade bara som observatörer utanför landet"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Proklamationen öppnade uttryckligen för värvning av svarta män i unionens styrkor.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "fraga-22",
+      "moment": "frigorelse",
+      "prompt": "Vad krävdes ofta för att proklamationen skulle få genomslag på plats?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Att unionens framryckning gjorde frigörelsen möjlig i praktiken"
+        },
+        {
+          "id": "b",
+          "text": "Att alla berörda genast erbjöds rösträtt av konfederationen"
+        },
+        {
+          "id": "c",
+          "text": "Att Storbritannien först godkände varje frigörelse"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Ett beslut på papper räckte inte där unionen saknade kontroll. Förslavade människors eget agerande spelade också roll.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "fraga-23",
+      "moment": "frigorelse",
+      "prompt": "Vilket undantag står i det trettonde tillägget?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Straffarbete efter fällande dom"
+        },
+        {
+          "id": "b",
+          "text": "Bomullsplantager med få anställda"
+        },
+        {
+          "id": "c",
+          "text": "Slaveri som redan pågick i nordstaterna"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Tilläggets lydelse gör undantag för straff för brott efter en fällande dom.",
+      "sourceIds": [
+        "emancipation",
+        "amendment"
+      ]
+    },
+    {
+      "id": "fraga-24",
+      "moment": "foljder",
+      "prompt": "Vad kallas perioden då USA hanterade återuppbyggnaden efter kriget?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Rekonstruktionen"
+        },
+        {
+          "id": "b",
+          "text": "Självständighetskriget"
+        },
+        {
+          "id": "c",
+          "text": "Den industriella revolutionen"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Rekonstruktionen handlade om återinträde, nya lagar och frigivnas rättigheter.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ]
+    },
+    {
+      "id": "fraga-25",
+      "moment": "foljder",
+      "prompt": "Vilket blev ett direkt politiskt resultat av unionens seger?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "USA hölls samman"
+        },
+        {
+          "id": "b",
+          "text": "Konfederationen erkändes som eget land"
+        },
+        {
+          "id": "c",
+          "text": "USA återgick till brittiskt styre"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Unionens seger innebar att de utträdande staterna inte bildade ett varaktigt separat land.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ]
+    },
+    {
+      "id": "fraga-26",
+      "moment": "foljder",
+      "prompt": "Varför upphörde inte rasismen när slaveriet avskaffades?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Lagar och våld kunde fortfarande hindra människors faktiska frihet"
+        },
+        {
+          "id": "b",
+          "text": "Avskaffandet gällde bara ett dygn"
+        },
+        {
+          "id": "c",
+          "text": "Unionen återinförde slaveriet året efter"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Rättigheter i lag måste genomdrivas. Motstånd och diskriminering fortsatte efter kriget.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ]
+    },
+    {
+      "id": "fraga-27",
+      "moment": "foljder",
+      "prompt": "Hur skiljer sig amerikanska revolutionen från inbördeskriget?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Revolutionen handlade om självständighet från Storbritannien; inbördeskriget stod inom USA"
+        },
+        {
+          "id": "b",
+          "text": "Båda krigen började när Fort Sumter besköts"
+        },
+        {
+          "id": "c",
+          "text": "Inbördeskriget föregick den amerikanska revolutionen"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Revolutionen hör till slutet av 1700-talet. Inbördeskriget ägde rum 1861–1865.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ]
+    },
+    {
+      "id": "fraga-28",
+      "moment": "foljder",
+      "prompt": "Vilket exempel skiljer lagändring från praktisk följd?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Slaveri förbjöds, men frigivna kunde fortfarande möta våld och diskriminering"
+        },
+        {
+          "id": "b",
+          "text": "En lag träder i kraft och alla samhällsproblem försvinner"
+        },
+        {
+          "id": "c",
+          "text": "Våld gör alltid att en lag automatiskt försvinner"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Förbudet förändrade lagen. Det garanterade inte att alla genast kunde utöva sina rättigheter.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ]
+    },
+    {
+      "id": "fraga-29",
+      "moment": "foljder",
+      "prompt": "Vilken fråga hör till rekonstruktionen?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Hur frigivna och återinträdda delstater skulle få plats i det återförenade landet"
+        },
+        {
+          "id": "b",
+          "text": "Hur 13 kolonier skulle förklara självständighet"
+        },
+        {
+          "id": "c",
+          "text": "Hur Lincoln kunde delta i valet 1860"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Efter kriget skulle landet återförenas politiskt och det gamla slavsystemet ersättas.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ]
+    },
+    {
+      "id": "fraga-30",
+      "moment": "foljder",
+      "prompt": "Vad visar jämförelsen av proklamationen 1863 och tillägget 1865?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Frigörelse skedde i flera steg under och efter kriget"
+        },
+        {
+          "id": "b",
+          "text": "Båda dokumenten hade exakt samma räckvidd"
+        },
+        {
+          "id": "c",
+          "text": "Inget av dokumenten hade med slaveri att göra"
+        }
+      ],
+      "correct": "a",
+      "feedback": "Proklamationen var en begränsad krigsåtgärd; tillägget ändrade författningen nationellt.",
+      "sourceIds": [
+        "nps",
+        "amendment",
+        "reconstruction"
+      ]
+    }
+  ]
+}

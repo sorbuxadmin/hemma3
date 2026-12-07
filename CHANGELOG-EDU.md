@@ -1,3 +1,9 @@
+## EDU INPUT v0.1.0 – 2026-12-07
+
+- Gemensamt importformat, studietext, källmärkt infografik, flashcards och quiz med 10 eller 30 frågor från samma bank.
+- Pilot för åk 8 om det amerikanska inbördeskriget, märkt allmänkunskap och tillgänglig för förhandsgranskning.
+- Individuell SQL-lagring för studieaktivitet, separat från befintlig matematikprogression. Aktivering kräver separat produktionsgodkännande.
+
 # Geometri v0.21 / Algebra v0.17 – förslag 2026-12-03
 
 - Geometri läser progression från serverns händelser; gammal lokal progression ignoreras. Befintliga kunskapshändelser bevaras. Nya blandade självständiga svar märks med nivå.

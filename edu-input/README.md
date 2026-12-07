@@ -1,0 +1,26 @@
+# EDU INPUT 0.1.0
+
+Motorn läser avsnitt ur `content/catalog.json`. Piloten om det amerikanska inbördeskriget är ett granskningsutkast för åk 8, märkt allmänkunskap. Öppna `edu-input.html?preview=1` i testmiljön och använd Hemmas vanliga session. Vanlig navigation visar bara godkända avsnitt. Förhandsgranskning och publicering är två skilda steg.
+
+## Importera och granska ett avsnitt
+
+1. Ge ChatGPT det skolunderlag du har rätt att använda, till exempel instuderingsfrågor, PDF, PPT, foto eller text. Be om JSON motsvarande strukturen i [pilotfilen](content/usa-inbordeskrig.json). Utelämna elevuppgifter och annat innehåll som inte hör hemma i detta publika repo.
+2. Ange källor och spårbara käll-ID:n för studietext, tidslinje, flashcards och frågor. Märk respektive studieblock som `source-summary` eller `ai-synthesis` och ange `school-material` enbart när sådant underlag faktiskt använts. Använd stabila avsnitts-, moment-, kort-, fråge- och svars-ID:n. Ändra revision vid rättelser som påverkar bedömningen.
+3. Validera kandidatfilen med `node edu-input/validate.mjs kandidat.json`. Spara den som `content/<id>.json` bredvid katalogen och lägg till ID:t i katalogen på en branch. Ange `review: "draft"`. Ingen ändring av ämnesspecifik kod behövs.
+4. Granska fakta, källkopplingar, infografik, distraktorer, facit och återkoppling i förhandsgranskningen. Dokumentera godkännandet i review eller issue. Sätt `review: "reviewed"` och `reviewReference` till godkännandet först när innehållet är granskat. Publicering sker via separat godkänd merge och release.
+
+## Resultat och återställning
+
+Hemma-sessionen och EDU:s befintliga synkkö återanvänds. [Migrationen](../review/edu-input.sql) använder en separat privattabell för aktivitet. PostgREST-RPC:n härleder alltid användaren från Auth, kräver medlemskap och deduplicerar på användare och händelse-ID. Servern returnerar högst 200 senaste händelser för aktuell användare. Befintliga resultat för Geometri och Algebra påverkas inte.
+
+Klienten sparar avslutade quiz med val, facitutfall, moment, fråge-ID, avsnitts-ID och innehållsrevision. Flashcards sparar separat självskattning. Det här är övningsresultat för individen. Facit ligger i det publika avsnittet och övningsutfallet rapporteras av klienten, så resultaten kan inte användas som verifierade provbetyg.
+
+Korttestet varierar frågor över moment och prioriterar tidigare missade frågor när det finns historik. Status visas för aktuell innehållsrevision. Självständig kräver tre olika rätt besvarade frågor inom momentet. Befäst kräver dessutom minst två av dem rätt vid senare repetition på annan dag. Trösklarna är ett testbart arbetsantagande och behöver pedagogisk kalibrering. Befintlig matematikprogression visas separat.
+
+Efter ägarens produktionsgodkännande appliceras migrationen före webbpublicering. Kör därefter ett inloggat test med syntetisk användare. Vid rollback återställs webbkoden och [rollback-SQL](../review/edu-input-rollback.sql) stänger resultat-RPC:n med tabellen och sparade händelser bevarade.
+
+## Inventerade studieavsnitt
+
+Hinduismen, USA:s grundande/amerikanska revolutionen och övrigt äldre Studiekompis-innehåll hittades inte i `main` för `sorbux`, `sorbux-core` eller `hemma3`, i de lokalt tillgängliga Hemma3-refarnas filhistorik eller bland uppladdade arbetsfiler. Core #4 nämner tidigare material utan att länka en källa som kunde läsas. Import kräver originalunderlaget. Den här piloten ersätter inget äldre studieavsnitt.
+
+V1 använder ChatGPT separat för att ta fram JSON. Integrerad dokumentuppladdning, AI-generering och publiceringskö i appen återstår. V3 med provdatum och studieplan är parkerat i [Core #27](https://github.com/sorbuxadmin/sorbux-core/issues/27).
