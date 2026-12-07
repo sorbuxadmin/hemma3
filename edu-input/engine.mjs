@@ -21,6 +21,14 @@ export function validate(data) {
   const moments = new Set(data.moments.map(m => m.id));
   requireValid(array(data.study, 1, 20) && data.study.every(s => s && string(s.title, 160) && string(s.text) && ['source-summary', 'ai-synthesis'].includes(s.origin) && traceable(s)), 'study');
   requireValid(array(data.timeline, 2, 20) && data.timeline.every(t => t && string(t.label, 48) && string(t.title, 160) && string(t.text, 500) && traceable(t)), 'timeline');
+  if (data.visual !== undefined) {
+    const visual = data.visual;
+    const blocks = entries => array(entries, 2, 6)
+      && entries.every(entry => entry && string(entry.title, 160) && string(entry.text, 500) && traceable(entry));
+    requireValid(visual && string(visual.intro, 500)
+      && typeof visual.illustration === 'string' && /^[a-z0-9-]+\.svg$/.test(visual.illustration)
+      && blocks(visual.causes) && blocks(visual.comparison), 'visual');
+  }
   const item = x => x && string(x.id, 80) && identifier.test(x.id) && moments.has(x.moment) && traceable(x);
   requireValid(array(data.cards, 1, 100) && data.cards.every(c => item(c) && string(c.front, 500) && string(c.back, 1000)) && unique(data.cards.map(c => c.id)), 'cards');
   requireValid(array(data.questions, 30, 200), 'questions');

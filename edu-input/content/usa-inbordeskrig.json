@@ -961,5 +961,52 @@
         "reconstruction"
       ]
     }
-  ]
+  ],
+  "visual": {
+    "intro": "Hur ledde striden om slaveriet till att USA delades? Följ utvecklingen från utträdena 1860 till frigörelsen och återuppbyggnaden.",
+    "illustration": "history.svg",
+    "causes": [
+      {
+        "title": "Slaveriet och makten",
+        "text": "När nya delstater bildades kunde de förändra var slaveriet var tillåtet och hur den politiska makten fördelades.",
+        "sourceIds": [
+          "decl",
+          "nps"
+        ]
+      },
+      {
+        "title": "Valet och utträdena",
+        "text": "Efter Lincolns valseger förklarade elva sydstater successivt att de lämnade unionen. De bildade konfederationen.",
+        "sourceIds": [
+          "decl",
+          "nps"
+        ]
+      },
+      {
+        "title": "Från utträde till krig",
+        "text": "Konfederationen besköt Fort Sumter. Kriget förändrade villkoren för slaveriet och slutade med unionens seger.",
+        "sourceIds": [
+          "nps",
+          "emancipation",
+          "amendment"
+        ]
+      }
+    ],
+    "comparison": [
+      {
+        "title": "1863 · Emancipationsproklamationen",
+        "text": "En krigsåtgärd som förklarade förslavade människor fria i utpekade upprorsområden. Den hade geografiska undantag.",
+        "sourceIds": [
+          "emancipation"
+        ]
+      },
+      {
+        "title": "1865 · Trettonde tillägget",
+        "text": "En nationell grundlagsändring som förbjöd slaveri, med undantag för straff efter fällande dom.",
+        "sourceIds": [
+          "amendment"
+        ]
+      }
+    ]
+  }
 }

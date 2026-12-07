@@ -5,6 +5,7 @@ on:
       - 'review/**'
       - 'edu-input/**'
       - 'edu-input.html'
+      - 'edu-lx/**'
       - 'geometri.html'
       - 'algebra.html'
       - 'edu-outbox.js'
@@ -23,3 +24,8 @@ jobs:
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test review/test/edu-preview.spec.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edu-lx-screenshots
+          path: test-results/**/lx-*.png
+          retention-days: 14
