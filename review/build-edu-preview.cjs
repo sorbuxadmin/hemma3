@@ -25,9 +25,9 @@ if (![source, revision].every(value => /^[a-f0-9]{40}$/.test(value))) throw Erro
 
 const live = JSON.parse(read('review/edu-preview/live.json'));
 const subjects = [
-  { id: 'geometri', name: 'Geometri', description: 'Öva mått, area, omkrets och volym.' },
-  { id: 'algebra', name: 'Algebra', description: 'Träna på uttryck, ekvationer och samband.' },
-  { id: 'edu-input', name: 'EDU INPUT', description: 'Läs och testa dina kunskaper om det amerikanska inbördeskriget.' },
+  { id: 'geometri', illustration: 'edu-lx/geometri.svg', name: 'Geometri', description: 'Öva mått, area, omkrets och volym.' },
+  { id: 'algebra', illustration: 'edu-lx/algebra.svg', name: 'Algebra', description: 'Träna på uttryck, ekvationer och samband.' },
+  { id: 'edu-input', illustration: 'edu-lx/history.svg', name: 'EDU INPUT', description: 'Läs och testa dina kunskaper om det amerikanska inbördeskriget.' },
 ].map(subject => {
   const file = subject.id + '.html';
   const version = read(file).match(/<meta name="edu-version" content="([\d.]+)">/)?.[1];
@@ -37,14 +37,21 @@ const subjects = [
 
 fs.rmSync(out, { recursive: true, force: true });
 for (const file of ['index.html', 'preview.css', 'preview.js']) write(file, read('review/edu-preview/' + file));
-for (const file of ['edu-live.css', 'edu-live-bank.js', 'edu-lab/engine.js', 'edu-lab/visuals.js',
+for (const file of ['edu-lx/theme.css', ...subjects.map(subject => subject.illustration), 'edu-live.css', 'edu-live-bank.js', 'edu-lab/engine.js', 'edu-lab/visuals.js',
   'edu-lab/topic-geometry.js', 'edu-input.css', 'edu-input/engine.mjs', 'edu-input/content/catalog.json']) {
   write(file, read(file));
 }
 for (const id of JSON.parse(read('edu-input/content/catalog.json'))) {
   if (typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw Error('Invalid catalog ID');
   const file = 'edu-input/content/' + id + '.json';
-  write(file, read(file));
+  const content = read(file);
+  write(file, content);
+  const illustration = JSON.parse(content).visual?.illustration;
+  if (illustration !== undefined) {
+    if (typeof illustration !== 'string' || !/^[a-z0-9-]+\.svg$/.test(illustration)) throw Error('Invalid illustration');
+    const art = 'edu-lx/' + illustration;
+    write(art, read(art));
+  }
 }
 for (const [file, variable] of [['geometri.html', 'eduDb'], ['algebra.html', 'db']]) {
   const noScript = replaceOnce(read(file), /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/[^"]+"><\/script>/g, '', file + ' external client');

@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const base = process.env.EDU_PREVIEW_URL || 'http://localhost';
 const deployed = Boolean(process.env.EDU_PREVIEW_URL);
 
-test('acceptance site identifies its revision and opens all subjects in demo isolation', async ({ page }) => {
+test('acceptance site identifies its revision and opens all subjects in demo isolation', async ({ page }, testInfo) => {
   const unexpected = [];
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -16,7 +16,7 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
     }
     if (deployed) return route.continue();
     const file = url.pathname === '/' ? '/index.html' : url.pathname;
-    const type = { html: 'text/html', js: 'application/javascript', mjs: 'application/javascript', css: 'text/css', json: 'application/json' }[file.split('.').pop()];
+    const type = { html: 'text/html', js: 'application/javascript', mjs: 'application/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' }[file.split('.').pop()];
     try {
       return route.fulfill({ contentType: type, body: readFileSync('edu-preview-dist' + file) });
     } catch {
@@ -33,13 +33,18 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
   }
   await expect(page.getByRole('heading', { name: 'Välj ett ämne' })).toBeVisible();
   await expect(page.locator('.subject')).toHaveCount(3);
+  await expect.poll(() => page.locator('.subject img').evaluateAll(images => images.every(image => image.naturalWidth > 0))).toBe(true);
+  await expect(page.locator('.progress-note')).toHaveText(Array(3).fill('Ingen demoaktivitet än'));
   const manifest = await page.evaluate(() => fetch('/revision.json', { cache: 'no-store' }).then(r => r.json()));
   expect(manifest.source).toMatch(/^[a-f0-9]{40}$/);
   if (process.env.EDU_PREVIEW_SOURCE) expect(manifest.source).toBe(process.env.EDU_PREVIEW_SOURCE);
   await expect(page.locator('footer')).toContainText(manifest.source.slice(0, 12));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({path: testInfo.outputPath('lx-home-mobile.png'), fullPage: true});
   await page.setViewportSize({ width: 844, height: 390 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.screenshot({path: testInfo.outputPath('lx-home-landscape.png')});
 
   for (const [name, badge, ready] of [
     ['Geometri', 'LIVE', '#memoryStatus'],
@@ -52,13 +57,19 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
     await expect(page.locator(ready)).toContainText(name === 'EDU INPUT' ? 'Amerikanska inbördeskriget' : 'Kunskapsminne aktivt');
     expect(await page.evaluate(() => window.EDUDemo.active && window.EDUDemo.valid && !window.supabase)).toBe(true);
     if (name === 'EDU INPUT') {
-      await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
-      await page.getByRole('button', { name: 'Visa svar' }).click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('.section-hero').screenshot({path: testInfo.outputPath('lx-study-intro.png')});
+      await page.locator('#overview').screenshot({path: testInfo.outputPath('lx-infographic.png')});
+      await page.getByRole('button', { name: /Flashcards/ }).click();
+      await page.getByRole('button', { name: /^Visa svar/ }).click();
+      await page.locator('#activity').screenshot({path: testInfo.outputPath('lx-flashcards.png')});
       await page.getByRole('button', { name: 'Jag kom ihåg' }).click();
       await expect(page.locator('#progress')).toContainText('Flashcards: 1');
       await page.reload();
       await expect(page.locator('#progress')).toContainText('Flashcards: 1');
       await page.locator('#home').click();
+      await expect(page.locator('.progress-note').last()).toHaveText('Flashcards övade: 1');
+      await expect(page.getByRole('link', { name: 'Fortsätt med EDU INPUT' })).toHaveAttribute('href', /#practice$/);
     } else await page.locator('#eduHome').click();
     await expect(page.getByRole('heading', { name: 'Välj ett ämne' })).toBeVisible();
   }

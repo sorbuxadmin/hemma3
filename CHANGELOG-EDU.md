@@ -1,3 +1,9 @@
+## EDU INPUT v0.2.0 – 2026-12-07
+
+- Illustrerad acceptansstart med återupptagning och faktisk demoaktivitet.
+- Pilotens berättelse, källmärkta tidslinje, orsakskedja och jämförelse har en gemensam responsiv layout.
+- Vänd- och svepbara flashcards med repetition och quiz med tydlig progression, direkt återkoppling och återupptagning i demofliken.
+
 ## EDU INPUT v0.1.0 – 2026-12-07
 
 - Gemensamt importformat, studietext, källmärkt infografik, flashcards och quiz med 10 eller 30 frågor från samma bank.

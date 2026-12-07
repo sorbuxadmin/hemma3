@@ -1,4 +1,4 @@
-# EDU INPUT 0.1.0
+# EDU INPUT 0.2.0
 
 Motorn läser avsnitt ur `content/catalog.json`. Piloten om det amerikanska inbördeskriget är ett granskningsutkast för åk 8, märkt allmänkunskap. Öppna `edu-input.html?preview=1` i testmiljön och använd Hemmas vanliga session. Vanlig navigation visar bara godkända avsnitt. Förhandsgranskning och publicering är två skilda steg.
 
@@ -24,3 +24,11 @@ Efter ägarens produktionsgodkännande appliceras migrationen före webbpublicer
 Hinduismen, USA:s grundande/amerikanska revolutionen och övrigt äldre Studiekompis-innehåll hittades inte i `main` för `sorbux`, `sorbux-core` eller `hemma3`, i de lokalt tillgängliga Hemma3-refarnas filhistorik eller bland uppladdade arbetsfiler. Core #4 nämner tidigare material utan att länka en källa som kunde läsas. Import kräver originalunderlaget. Den här piloten ersätter inget äldre studieavsnitt.
 
 V1 använder ChatGPT separat för att ta fram JSON. Integrerad dokumentuppladdning, AI-generering och publiceringskö i appen återstår. V3 med provdatum och studieplan är parkerat i [Core #27](https://github.com/sorbuxadmin/sorbux-core/issues/27).
+
+## Learning Experience i acceptansmiljön
+
+Startsidan visar aktivitet som faktiskt sparats i demofliken. Matematikens syntetiska startvärden ligger utanför aktivitetsräkningen. Fortsätt länkar till senast öppnade ämne och senast valda del i studieavsnittet. Ett avbrutet quiz i demon kan återupptas efter omladdning med kvarvarande frågor i samma ordning. Tillståndet sparas i samma flik och innehållsrevision; det migreras inte mellan enheter.
+
+Det valfria fältet `visual` anger introduktion, lokal SVG-illustration, orsakskedja och jämförelse med källspårning. SVG-originalen är skapade i repo och hämtas lokalt. Flashcards använder knapptryck, piltangenter, swipe eller pricknavigation. Osäkra begrepp kan repeteras separat. Quiz saknar tidsgräns och visar förklaring direkt.
+
+GitHub-jobbet **EDU preview verification** sparar skärmbilder som artefakten `edu-lx-screenshots`. Matematikvyerna och databasmigrationerna ändras inte av LX-arbetet.

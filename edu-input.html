@@ -5,33 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Studieavsnitt · Sorbux EDU</title>
-  <meta name="edu-version" content="0.1.0">
+  <meta name="edu-version" content="0.2.0">
+  <link rel="stylesheet" href="./edu-lx/theme.css">
   <link rel="stylesheet" href="./edu-input.css">
   <script defer src="./edu-outbox.js"></script>
   <script type="module" src="./edu-input/app.mjs"></script>
 </head>
 <body>
-  <header><nav aria-label="EDU"><a id="home" href="./">Hemma</a><a href="./edu-guide.html">EDU-guide</a></nav></header>
-  <main>
-    <h1>Studieavsnitt</h1>
+  <header class="site-header"><nav class="shell" aria-label="EDU"><a class="target" id="home" href="./">← Sorbux EDU</a><a href="./edu-guide.html">EDU-guide</a></nav></header>
+  <main class="shell">
+    <h1 class="visually-hidden">Studieavsnitt</h1>
     <p id="status" role="status">Laddar inloggning och studieavsnitt …</p>
     <div id="catalog"></div>
     <article id="section" hidden>
-      <h2 id="title"></h2>
-      <p id="basis"></p>
+      <div class="section-hero">
+        <div><p id="basis"></p><h2 class="display" id="title"></h2><p id="intro"></p></div>
+        <img id="illustration" alt="" width="640" height="320" hidden>
+      </div>
       <nav class="section-nav" aria-label="I avsnittet">
-        <a href="#study">Läs</a><a href="#timeline-heading">Tidslinje</a><a href="#practice">Öva</a><a href="#results">Mina resultat</a>
+        <a href="#study">Berättelsen</a><a href="#timeline-heading">Den stora bilden</a><a href="#practice">Öva</a><a href="#results">Mina resultat</a>
       </nav>
       <section id="study"></section>
-      <section aria-labelledby="timeline-heading"><h3 id="timeline-heading">Tidslinje</h3><ol id="timeline" class="timeline"></ol></section>
+      <section id="overview" aria-labelledby="timeline-heading">
+        <h3 id="timeline-heading">Den stora bilden</h3>
+        <h4>Tidslinje</h4>
+        <ol id="timeline" class="timeline"></ol>
+        <div id="connections"></div>
+      </section>
       <section id="practice">
         <h3>Öva</h3>
         <div class="actions">
-          <button type="button" id="cards">Flashcards</button>
-          <button type="button" id="short">Quiz · 10 frågor</button>
-          <button type="button" id="long">Quiz · 30 frågor</button>
+          <button type="button" id="cards"><strong>Flashcards</strong><span>Vänd och repetera begreppen</span></button>
+          <button type="button" id="short"><strong>Quick 10</strong><span>Quiz · 10 frågor</span></button>
+          <button type="button" id="long"><strong>Challenge 30</strong><span>Quiz · 30 frågor</span></button>
         </div>
-        <div id="activity" aria-labelledby="practice" hidden></div>
+        <div id="activity" aria-label="Pågående övning" hidden></div>
       </section>
       <section id="results"><h3>Mina resultat</h3><div id="progress"></div></section>
       <section><h3>Källor</h3><ol id="sources"></ol></section>
