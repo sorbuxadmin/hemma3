@@ -24,7 +24,11 @@ test('schema validates the pilot and rejects invalid imports', () => {
   const candidate = structuredClone(data);
   candidate.id = 'second-section';
   candidate.title = 'Syntetiskt avsnitt';
+  delete candidate.timeline;
+  delete candidate.visual.comparison;
   assert.equal(validate(candidate).id, 'second-section');
+  delete candidate.visual.causes;
+  assert.throws(() => validate(candidate), /visualizations/);
 });
 
 test('both quiz sizes cover all moments without repetition', () => {

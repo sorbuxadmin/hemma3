@@ -200,3 +200,17 @@ test('chapters, visualizations and results are focused views with retained state
   await expect(page.locator('#knowledge li')).toHaveCount(4);
   await expect(page.locator('#results')).toBeHidden();
 });
+
+test('a topic can use a step sequence without inventing a timeline', async ({ page }) => {
+  await fixture(page);
+  const section = JSON.parse(readFileSync('edu-input/content/usa-inbordeskrig.json', 'utf8'));
+  delete section.timeline;
+  delete section.visual.comparison;
+  await page.route('**/usa-inbordeskrig.json', route => route.fulfill({ json: section }));
+  await page.goto(url + '?preview=1&demo=' + demo);
+  await page.getByRole('link', { name: /Förstå Samband/ }).click();
+  await expect(page.getByRole('button', { name: 'Tidslinje', exact: true })).toHaveCount(0);
+  await expect(page.locator('.visual-card')).toContainText('Slaveriet och makten');
+  await page.getByRole('button', { name: 'Nästa →' }).click();
+  await expect(page.locator('.visual-card')).toContainText('Valet och utträdena');
+});
