@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Studieavsnitt · Sorbux EDU</title>
-  <meta name="edu-version" content="0.2.0">
+  <meta name="edu-version" content="0.3.0">
   <link rel="stylesheet" href="./edu-lx/theme.css">
   <link rel="stylesheet" href="./edu-input.css">
   <script defer src="./edu-outbox.js"></script>
@@ -18,31 +18,62 @@
     <p id="status" role="status">Laddar inloggning och studieavsnitt …</p>
     <div id="catalog"></div>
     <article id="section" hidden>
-      <div class="section-hero">
-        <div><p id="basis"></p><h2 class="display" id="title"></h2><p id="intro"></p></div>
-        <img id="illustration" alt="" width="640" height="320" hidden>
-      </div>
-      <nav class="section-nav" aria-label="I avsnittet">
-        <a href="#study">Berättelsen</a><a href="#timeline-heading">Den stora bilden</a><a href="#practice">Öva</a><a href="#results">Mina resultat</a>
+      <nav class="section-nav" id="section-nav" aria-label="I avsnittet" hidden>
+        <a href="#menu" id="section-back">← Avsnittsmeny</a>
+        <span id="current-view"></span>
       </nav>
-      <section id="study"></section>
-      <section id="overview" aria-labelledby="timeline-heading">
-        <h3 id="timeline-heading">Den stora bilden</h3>
-        <h4>Tidslinje</h4>
-        <ol id="timeline" class="timeline"></ol>
-        <div id="connections"></div>
-      </section>
-      <section id="practice">
-        <h3>Öva</h3>
-        <div class="actions">
-          <button type="button" id="cards"><strong>Flashcards</strong><span>Vänd och repetera begreppen</span></button>
-          <button type="button" id="short"><strong>Quick 10</strong><span>Quiz · 10 frågor</span></button>
-          <button type="button" id="long"><strong>Challenge 30</strong><span>Quiz · 30 frågor</span></button>
+      <section id="menu" data-view="menu">
+        <div class="section-hero">
+          <div><p id="basis"></p><h2 class="display" id="title" tabindex="-1"></h2></div>
+          <img id="illustration" alt="" width="640" height="320" hidden>
+          <p id="intro"></p>
         </div>
-        <div id="activity" aria-label="Pågående övning" hidden></div>
+        <nav class="actions" aria-label="Aktiviteter">
+          <a href="#read"><strong>Läs</strong><span>Berättelsen i kapitel</span></a>
+          <a href="#understand"><strong>Förstå</strong><span>Tidslinje och samband</span></a>
+          <a href="#train" id="cards"><strong>Träna</strong><span>Vänd flashcards</span></a>
+          <a href="#repeat"><strong>Repetera</strong><span>Öva osäkra begrepp</span></a>
+          <a href="#quick" id="short"><strong>Quick 10</strong><span>Quiz · 10 frågor</span></a>
+          <a href="#challenge" id="long"><strong>Challenge 30</strong><span>Quiz · 30 frågor</span></a>
+        </nav>
+        <div class="secondary-links"><a href="#results">Mina resultat</a><a href="#progression">Min progression</a></div>
       </section>
-      <section id="results"><h3>Mina resultat</h3><div id="progress"></div></section>
-      <section><h3>Källor</h3><ol id="sources"></ol></section>
+      <section id="study" data-view="read" hidden>
+        <h3 tabindex="-1">Berättelsen</h3>
+        <a href="#full" class="view-link">Läs hela A4-texten →</a>
+        <div id="chapters"></div>
+      </section>
+      <section id="full" data-view="full" hidden>
+        <h3 tabindex="-1">Hela A4-texten</h3>
+        <a href="#read" class="view-link">← Läs kapitelvis</a>
+        <div id="full-story"></div>
+      </section>
+      <section id="overview" data-view="understand" hidden>
+        <h3 id="timeline-heading" tabindex="-1">Den stora bilden</h3>
+        <div class="visual-actions">
+          <div id="visual-options" role="group" aria-label="Välj visualisering"></div>
+          <button type="button" id="zoom">Förstora</button>
+        </div>
+        <div id="visual-content"></div>
+        <dialog id="visual-dialog" aria-label="Förstorad visualisering">
+          <div class="dialog-header"><button type="button" id="close-zoom">Stäng förstoring</button></div>
+          <div id="visual-zoom-content"></div>
+        </dialog>
+      </section>
+      <section id="practice" data-view="exercise" hidden>
+        <div id="activity" aria-label="Pågående övning"></div>
+      </section>
+      <section id="results" data-view="results" hidden>
+        <h3 tabindex="-1">Mina resultat</h3>
+        <div id="outcome"></div><div id="progress"></div>
+        <a href="#progression" class="view-link">Visa kunskap per moment →</a>
+      </section>
+      <section id="progression" data-view="progression" hidden>
+        <h3 tabindex="-1">Min progression</h3>
+        <div id="knowledge"></div>
+        <a href="#results" class="view-link">← Mina resultat</a>
+      </section>
+      <section id="references" data-view="references" hidden><h3 tabindex="-1">Källor</h3><ol id="sources"></ol></section>
     </article>
   </main>
 </body>

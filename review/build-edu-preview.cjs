@@ -38,7 +38,7 @@ const subjects = [
 fs.rmSync(out, { recursive: true, force: true });
 for (const file of ['index.html', 'preview.css', 'preview.js']) write(file, read('review/edu-preview/' + file));
 for (const file of ['edu-lx/theme.css', ...subjects.map(subject => subject.illustration), 'edu-live.css', 'edu-live-bank.js', 'edu-lab/engine.js', 'edu-lab/visuals.js',
-  'edu-lab/topic-geometry.js', 'edu-input.css', 'edu-input/engine.mjs', 'edu-input/content/catalog.json']) {
+  'edu-lab/topic-geometry.js', 'edu-input.css', 'edu-input/engine.mjs', 'edu-input/navigation.mjs', 'edu-input/content/catalog.json']) {
   write(file, read(file));
 }
 for (const id of JSON.parse(read('edu-input/content/catalog.json'))) {

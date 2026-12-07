@@ -1,4 +1,5 @@
 import { validate, selectQuestions, shuffle, knowledge } from './engine.mjs';
+import { arrows, pager, swipe } from './navigation.mjs';
 
 const SUPABASE_URL='https://fbqcknanztysoekuragn.supabase.co';
 const KEY='sb_publishable_Qc6zgUrUShbJ5hcy7UF9Dg_v5q7WD48';
@@ -28,6 +29,61 @@ function remember(fragment) {
 
 const draftKey = size => 'edu-lx-quiz:' + demoToken + ':' + active.id + ':' + active.revision + ':' + size;
 let active, outbox, generation = 0;
+const exercises = new Map();
+const modes = { train: 'Träna', repeat: 'Repetera', quick: 'Quick 10', challenge: 'Challenge 30' };
+const viewNames = { read: 'Läs', full: 'Hela A4-texten', understand: 'Förstå', results: 'Mina resultat', progression: 'Min progression', references: 'Källor' };
+let selectedView = 'menu';
+let finishedExercise = false;
+
+function navigate(view) {
+  if (location.hash === '#' + view) openView(view);
+  else location.hash = view;
+}
+
+function openView(request, focus = true) {
+  if (!active) return;
+  const aliases = { study: 'read', 'timeline-heading': 'understand', practice: 'train' };
+  const view = Object.hasOwn(aliases, request) ? aliases[request] : request.startsWith('source-') ? 'references' : request;
+  const target = Object.hasOwn(viewNames, view) || Object.hasOwn(modes, view) ? view : 'menu';
+  if (target !== selectedView && Object.hasOwn(modes, selectedView)) {
+    if (!finishedExercise) exercises.set(selectedView, [...$('activity').childNodes]);
+    else exercises.delete(selectedView);
+    $('activity').replaceChildren();
+    finishedExercise = false;
+  }
+  if ($('visual-dialog').open) closeZoom();
+  selectedView = target;
+  const exercise = Object.hasOwn(modes, target);
+  const panel = exercise ? 'exercise' : target;
+  document.querySelectorAll('[data-view]').forEach(node => { node.hidden = node.dataset.view !== panel; });
+  $('section-nav').hidden = target === 'menu';
+  if (target === 'menu') refreshQuizButtons();
+  $('catalog').hidden = target !== 'menu' || library.size < 2;
+  $('current-view').textContent = modes[target] || viewNames[target] || '';
+  if (target !== 'references') remember('#' + target);
+  if (exercise && !$('activity').hasChildNodes()) {
+    if (exercises.has(target)) $('activity').replaceChildren(...exercises.get(target));
+    else if (target === 'quick' || target === 'challenge') startQuiz(target === 'quick' ? 10 : 30);
+    else if (target === 'repeat') startRepetition();
+    else startCards();
+  }
+  const visible = document.querySelector('[data-view="' + panel + '"]');
+  const source = request.startsWith('source-') && document.getElementById(request);
+  if (source) {
+    source.tabIndex = -1;
+    source.focus();
+  } else {
+    if (focus) visible.querySelector('h2, h3, h4')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+function closeZoom() {
+  const dialog = $('visual-dialog');
+  if (dialog.open) dialog.close();
+  $('visual-content').append(...$('visual-zoom-content').childNodes);
+}
+
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -59,15 +115,27 @@ function cite(node, ids, data) {
   node.append(p);
 }
 
+function storyBlock(part, data) {
+  const block = element('div');
+  block.className = 'story';
+  block.append(element('h4', part.title), element('p', part.text),
+    element('small', part.origin === 'ai-synthesis' ? 'AI-sammanställning' : 'Sammanfattat källinnehåll'));
+  cite(block, part.sourceIds, data);
+  return block;
+}
+
 function show(data) {
   active = data;
   generation++;
-  $('section').hidden = false;
-  $('activity').hidden = true;
+  selectedView = 'menu';
+  finishedExercise = false;
+  exercises.clear();
   $('activity').replaceChildren();
+  $('outcome').replaceChildren();
+  $('section').hidden = false;
   $('title').textContent = data.title;
   $('basis').textContent = data.subject + ' · Åk ' + data.grade
-    + (data.basis === 'general-knowledge' ? ' · Allmänkunskap. Skolans provkrav kan skilja sig.' : ' · Baserat på skolunderlag.')
+    + (data.basis === 'general-knowledge' ? ' · Allmänkunskap' : ' · Skolunderlag')
     + (data.review === 'draft' ? ' · Förhandsgranskning' : '');
   $('intro').textContent = data.visual?.intro || '';
   $('intro').hidden = !data.visual;
@@ -75,39 +143,16 @@ function show(data) {
   illustration.hidden = !data.visual;
   if (data.visual) illustration.src = './edu-lx/' + data.visual.illustration;
   else illustration.removeAttribute('src');
-  $('study').replaceChildren(element('h3', 'Berättelsen'));
-  for (const part of data.study) {
-    const block = element('div');
-    block.className = 'story';
-    block.append(element('h4', part.title), element('p', part.text), element('small', part.origin === 'ai-synthesis' ? 'AI-sammanställning' : 'Sammanfattat källinnehåll'));
-    cite(block, part.sourceIds, data);
-    $('study').append(block);
-  }
-  $('timeline').replaceChildren(...data.timeline.map(item => {
-    const li = element('li');
-    li.append(element('strong', item.label), element('h4', item.title), element('p', item.text));
-    cite(li, item.sourceIds, data);
-    return li;
-  }));
-  const connections = $('connections');
-  connections.replaceChildren();
-  if (data.visual) {
-    const blocks = (entries, tag) => entries.map(entry => {
-      const node = element(tag);
-      node.append(element('h4', entry.title), element('p', entry.text));
-      cite(node, entry.sourceIds, data);
-      return node;
-    });
-    const causes = element('ol');
-    causes.className = 'causes';
-    causes.append(...blocks(data.visual.causes, 'li'));
-    const comparison = element('div');
-    comparison.className = 'comparison';
-    comparison.append(...blocks(data.visual.comparison, 'article'));
-    connections.append(element('h4', 'Så hänger orsakerna ihop'), causes,
-      element('h4', 'Frigörelse i två steg'), comparison);
-  }
-  refreshQuizButtons();
+
+  const positionKey = 'edu-lx-reader:' + demoToken + ':' + data.id + ':' + data.revision;
+  const positions = demo.valid ? readLocal(positionKey) || {} : {};
+  const save = (key, value) => {
+    positions[key] = value;
+    if (demo.valid) writeLocal(positionKey, positions);
+  };
+  pager($('chapters'), { count: data.study.length, label: 'Kapitel', render: index => storyBlock(data.study[index], data),
+    initial: positions.chapter, onSelect: index => save('chapter', index) });
+  $('full-story').replaceChildren(...data.study.map(part => storyBlock(part, data)));
   $('sources').replaceChildren(...data.sources.map(source => {
     const li = element('li');
     li.id = 'source-' + source.id;
@@ -116,7 +161,57 @@ function show(data) {
     li.append(a);
     return li;
   }));
+
+  const visuals = [
+    { title: 'Tidslinje', choice: 'Tidslinje', entries: data.timeline, label: 'Händelse', railLabels: data.timeline.map(entry => entry.label) },
+    ...(data.visual ? [
+      { title: 'Orsaker och samband', choice: 'Samband', entries: data.visual.causes, label: 'Steg' },
+      { title: 'Jämför frigörelsen', choice: 'Jämför', entries: data.visual.comparison, label: 'Perspektiv' },
+    ] : []),
+  ];
+  const visualButtons = visuals.map(({ title, choice }, index) => {
+    const item = button(choice, () => draw(index));
+    item.setAttribute('aria-label', title);
+    return item;
+  });
+  const visualPanels = visuals.map((visual, index) => {
+    const panel = element('div');
+    const sequence = element('div');
+    panel.append(element('h4', visual.title), sequence);
+    pager(sequence, { count: visual.entries.length, railLabels: visual.railLabels, label: visual.label,
+      initial: positions['visual-' + index], onSelect: step => save('visual-' + index, step), render: step => {
+      const entry = visual.entries[step];
+      const card = element('article');
+      card.className = 'visual-card';
+      if (entry.label) card.append(element('strong', entry.label));
+      card.append(element('h5', entry.title), element('p', entry.text));
+      cite(card, entry.sourceIds, data);
+      return card;
+    }});
+    return panel;
+  });
+  function draw(index) {
+    save('visual', index);
+    visualButtons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+    $('visual-content').replaceChildren(visualPanels[index]);
+  }
+  $('visual-options').replaceChildren(...visualButtons);
+  draw(visualPanels[positions.visual] ? Number(positions.visual) : 0);
+  refreshQuizButtons();
   renderResults();
+}
+
+function startRepetition() {
+  const latest = new Map();
+  for (const event of events) {
+    if (event.section !== active.id || event.payload.revision !== active.revision || event.payload.mode !== 'card') continue;
+    const answer = event.payload.answers[0];
+    if (!latest.has(answer.question)) latest.set(answer.question, answer.rating);
+  }
+  const deck = active.cards.filter(card => latest.get(card.id) === 'repeat');
+  if (deck.length) startCards(deck);
+  else activity(element('h4', 'Inga kort väntar på repetition'), element('p', 'Markera ett osäkert kort när du tränar så visas det här.'),
+    button('Till träningen', () => navigate('train')));
 }
 
 let events = [];
@@ -130,17 +225,18 @@ function renderResults() {
   $('progress').replaceChildren(
     element('p', 'Sparade quiz: ' + counts + ' · Flashcards: ' + (history.length - counts)),
     element('p', latest ? 'Senaste sparade quiz: ' + latest.payload.answers.filter(a => a.correct).length + ' av ' + latest.payload.answers.length + ' rätt' : 'Inget quizresultat sparat ännu.'),
-    element('h4', 'Kunskap per moment'), list
   );
+  $('knowledge').replaceChildren(list);
 }
 
 function record(mode, answers) {
-  return outbox.enqueue({ p_id: crypto.randomUUID(), p_moment: active.id, p_payload: { mode, revision: active.revision, answers } });
+  const queued = outbox.enqueue({ p_id: crypto.randomUUID(), p_moment: active.id, p_payload: { mode, revision: active.revision, answers } });
+  if (queued && mode === 'card' && selectedView !== 'repeat') exercises.delete('repeat');
+  return queued;
 }
 
 function activity(...nodes) {
   const area = $('activity');
-  area.hidden = false;
   area.replaceChildren(...nodes);
   const title = area.querySelector('h4');
   title.tabIndex = -1;
@@ -156,8 +252,7 @@ function refreshQuizButtons() {
 }
 
 function startQuiz(size) {
-  remember('#practice');
-  const current = ++generation;
+  const current = generation;
   const history = events.filter(e => e.section === active.id && e.payload.revision === active.revision);
   const key = draftKey(size);
   const saved = demo.valid && readLocal(key);
@@ -177,10 +272,11 @@ function startQuiz(size) {
       const queued = record(size === 10 ? 'short' : 'long', answers);
       if (queued && demo.valid) writeLocal(key, null);
       refreshQuizButtons();
-      const review = button('Öva begreppen med flashcards', startCards);
-      activity(element('h4', 'Quiz klart'), element('p', correct + ' av ' + size + ' rätt.'),
-        element('p', queued ? 'Resultatet köades för synkronisering.' : 'Resultatet kunde inte sparas.'),
-        review, button('Visa mina resultat', () => { location.hash = 'results'; }));
+      const review = button('Öva begreppen med flashcards', () => navigate('train'));
+      $('outcome').replaceChildren(element('h4', 'Quiz klart'), element('p', correct + ' av ' + size + ' rätt.'),
+        element('p', queued ? 'Resultatet köades för synkronisering.' : 'Resultatet kunde inte sparas.'), review);
+      finishedExercise = true;
+      navigate('results');
       return;
     }
     const question = questions[answers.length];
@@ -222,8 +318,7 @@ function startQuiz(size) {
 }
 
 function startCards(repeatDeck) {
-  remember('#practice');
-  const current = ++generation;
+  const current = generation;
   const history = events.filter(event => event.section === active.id && event.payload.revision === active.revision);
   const latest = new Map();
   for (const event of history) {
@@ -236,7 +331,6 @@ function startCards(repeatDeck) {
   const feedback = element('p', '');
   feedback.setAttribute('role', 'status');
   let position = 0;
-  let startX, startY;
   const counter = element('h4');
   const face = button('', flip);
   face.className = 'flash-card';
@@ -286,6 +380,7 @@ function startCards(repeatDeck) {
       assessed.set(card.id, rating);
       feedback.textContent = rating === 'repeat' ? 'Markerat för repetition.' : 'Självskattning sparad.';
       if (assessed.size === cards.length) {
+        if (selectedView === 'repeat') finishedExercise = true;
         const repeat = cards.filter(entry => assessed.get(entry.id) === 'repeat');
         const summary = element('p', assessed.size + ' kort bedömda. ' + repeat.length + ' markerade för repetition.');
         activity(element('h4', 'Flashcards klara'), summary,
@@ -302,22 +397,8 @@ function startCards(repeatDeck) {
     details.append(rating);
   }
 
-  let swiped = false;
-  face.addEventListener('pointerdown', event => { startX = event.clientX; startY = event.clientY; swiped = false; });
-  face.addEventListener('pointerup', event => {
-    const dx = event.clientX - startX;
-    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(event.clientY - startY)) return;
-    swiped = true;
-    move(position + (dx < 0 ? 1 : -1));
-  });
-  face.addEventListener('click', event => {
-    if (swiped && event.detail) { event.stopImmediatePropagation(); swiped = false; }
-  }, true);
-  face.addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    move(position + (event.key === 'ArrowLeft' ? -1 : 1));
-  });
+  swipe(face, delta => move(position + delta));
+  arrows(face, delta => move(position + delta));
   move(0);
   activity(counter, face, details, controls, dots, feedback);
 }
@@ -353,8 +434,8 @@ async function connect() {
     active = null;
     generation++;
     $('section').hidden = true;
-    $('section').querySelector('#progress').replaceChildren();
-    $('activity').replaceChildren();
+    for (const id of ['progress', 'outcome', 'knowledge', 'activity']) $(id).replaceChildren();
+    exercises.clear();
     $('catalog').replaceChildren();
     $('status').textContent = 'Sessionen har ändrats. Öppna sidan igen via Hemma.';
   });
@@ -386,13 +467,25 @@ async function init() {
   });
   if (!await outbox.init() || !await options.identity()) return;
   const selected = library.get(query.get('section')) ?? library.values().next().value;
-  for (const data of library.values()) $('catalog').append(button(data.title, () => show(data)));
-  $('short').onclick = () => startQuiz(10);
-  $('long').onclick = () => startQuiz(30);
-  $('cards').onclick = () => startCards();
+  for (const data of library.values()) $('catalog').append(button(data.title, () => { show(data); navigate('menu'); }));
+  $('zoom').onclick = () => {
+    $('visual-zoom-content').append(...$('visual-content').childNodes);
+    $('visual-dialog').showModal();
+  };
+  $('close-zoom').onclick = closeZoom;
+  $('visual-dialog').addEventListener('close', () => {
+    if ($('visual-dialog').open) return;
+    $('visual-content').append(...$('visual-zoom-content').childNodes);
+  });
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || link.hash !== location.hash) return;
+    event.preventDefault();
+    openView(link.hash.slice(1));
+  });
+  window.addEventListener('hashchange', () => openView(location.hash.slice(1)));
   show(selected);
-  document.querySelectorAll('.section-nav a').forEach(link => link.addEventListener('click', () => remember(link.hash)));
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  openView(location.hash.slice(1), Boolean(location.hash));
   window.addEventListener('online', outbox.sync);
   window.addEventListener('focus', outbox.sync);
   setInterval(outbox.sync, 15000);

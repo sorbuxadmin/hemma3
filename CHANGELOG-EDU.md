@@ -1,3 +1,9 @@
+## EDU INPUT v0.3.0 – 2026-12-07
+
+- Fokuserade aktivitetsvyer med en kompakt avsnittsmeny, kapitelbläddring och separat A4-läge.
+- Horisontell interaktiv tidslinje och gemensam komponent för visualiseringar med stegvis fördjupning och förstoring.
+- Bevarar aktivitetsläge vid navigation och demoflikens kapitel, tidslinjesteg och quizutkast efter omladdning.
+
 ## EDU INPUT v0.2.0 – 2026-12-07
 
 - Illustrerad acceptansstart med återupptagning och faktisk demoaktivitet.
