@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Studieavsnitt · Sorbux EDU</title>
+  <meta name="edu-version" content="0.1.0">
+  <link rel="stylesheet" href="./edu-input.css">
+  <script defer src="./edu-outbox.js"></script>
+  <script type="module" src="./edu-input/app.mjs"></script>
+</head>
+<body>
+  <header><nav aria-label="EDU"><a id="home" href="./">Hemma</a><a href="./edu-guide.html">EDU-guide</a></nav></header>
+  <main>
+    <h1>Studieavsnitt</h1>
+    <p id="status" role="status">Laddar inloggning och studieavsnitt …</p>
+    <div id="catalog"></div>
+    <article id="section" hidden>
+      <h2 id="title"></h2>
+      <p id="basis"></p>
+      <nav class="section-nav" aria-label="I avsnittet">
+        <a href="#study">Läs</a><a href="#timeline-heading">Tidslinje</a><a href="#practice">Öva</a><a href="#results">Mina resultat</a>
+      </nav>
+      <section id="study"></section>
+      <section aria-labelledby="timeline-heading"><h3 id="timeline-heading">Tidslinje</h3><ol id="timeline" class="timeline"></ol></section>
+      <section id="practice">
+        <h3>Öva</h3>
+        <div class="actions">
+          <button type="button" id="cards">Flashcards</button>
+          <button type="button" id="short">Quiz · 10 frågor</button>
+          <button type="button" id="long">Quiz · 30 frågor</button>
+        </div>
+        <div id="activity" aria-labelledby="practice" hidden></div>
+      </section>
+      <section id="results"><h3>Mina resultat</h3><div id="progress"></div></section>
+      <section><h3>Källor</h3><ol id="sources"></ol></section>
+    </article>
+  </main>
+</body>
+</html>

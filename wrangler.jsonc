@@ -1,6 +1,7 @@
 {
   "name": "edu-preview",
   "compatibility_date": "2026-12-03",
+  "build": { "command": "node review/build-edu-preview.cjs" },
   "assets": {
     "directory": "./edu-preview-dist"
   },

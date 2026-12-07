@@ -1,3 +1,9 @@
+# v0.8.0 – Anteckningar och Topic per hushåll
+
+- Vuxna kan lägga till, ändra och rensa anteckningar för vanliga och återkommande uppgifter. Barn kan läsa anteckningar på sina tilldelade gemensamma uppgifter.
+- Vuxna kan skapa och byta namn på Topic i sitt hushåll. Befintliga ID:n och uppgiftsreferenser bevaras.
+- Databasoperatören kan skapa ett isolerat hushåll efter att dess första administratör har ett Supabase Auth-konto. Standarduppsättningen kan ersättas med egna Topic.
+
 # V0.7 – Dubbel barnåtkomst (förslag, 2026-12-03)
 
 - Samma barnvy via personlig länk eller Auth-session; befintliga roller och UUID behålls.
