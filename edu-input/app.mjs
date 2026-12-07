@@ -162,13 +162,12 @@ function show(data) {
     return li;
   }));
 
-  const visuals = [
-    { title: 'Tidslinje', choice: 'Tidslinje', entries: data.timeline, label: 'Händelse', railLabels: data.timeline.map(entry => entry.label) },
-    ...(data.visual ? [
-      { title: 'Orsaker och samband', choice: 'Samband', entries: data.visual.causes, label: 'Steg' },
-      { title: 'Jämför frigörelsen', choice: 'Jämför', entries: data.visual.comparison, label: 'Perspektiv' },
-    ] : []),
-  ];
+  const visuals = [];
+  if (data.timeline) visuals.push({ title: 'Tidslinje', choice: 'Tidslinje', entries: data.timeline,
+    label: 'Händelse', railLabels: data.timeline.map(entry => entry.label) });
+  if (data.visual?.causes) visuals.push({ title: 'Orsaker och samband', choice: 'Samband', entries: data.visual.causes, label: 'Steg' });
+  if (data.visual?.comparison) visuals.push({ title: 'Jämför', choice: 'Jämför', entries: data.visual.comparison, label: 'Perspektiv' });
+  $('understand-summary').textContent = data.timeline ? 'Tidslinje och fördjupning' : 'Samband och fördjupning';
   const visualButtons = visuals.map(({ title, choice }, index) => {
     const item = button(choice, () => draw(index));
     item.setAttribute('aria-label', title);
