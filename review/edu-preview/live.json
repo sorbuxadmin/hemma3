@@ -1,0 +1,9 @@
+{
+  "revision": "37e6e45d1cfd65a597cd6a905da4a4da26acca9f",
+  "checked": "2026-12-07",
+  "subjects": {
+    "geometri": { "version": "0.26", "url": "https://sorbuxadmin.github.io/hemma3/geometri.html" },
+    "algebra": { "version": "0.20", "url": "https://sorbuxadmin.github.io/hemma3/algebra.html" },
+    "edu-input": null
+  }
+}
