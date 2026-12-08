@@ -68,7 +68,7 @@ test('child can read notes without editing or completing the task', async ({ pag
             onAuthStateChange: () => {},
             signOut: async () => ({})
           },
-          from: () => ({ select: () => ({ eq: () => ({ single: async () => member }) }) }),
+          from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => member }) }) }),
           rpc: async (name, args) => {
             window.calls.push({ name, args });
             return { data: { display_name: 'Barn', tasks: [{ id: 'test', title: 'Läsläxa', description: '<b>Läs sida 5</b>' }] } };

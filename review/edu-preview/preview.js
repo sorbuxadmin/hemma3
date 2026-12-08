@@ -23,6 +23,7 @@ function stored(key) {
 }
 
 const resumeKey = 'edu-lx-resume:' + token;
+$('demo-home').href = './edu.html?demo=' + encodeURIComponent(token);
 if (!valid) {
   const local = new URL(location.href);
   local.searchParams.set('demo', token);

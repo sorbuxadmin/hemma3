@@ -66,6 +66,12 @@ let input = replaceOnce(read('edu-input/app.mjs'), /^const SUPABASE_URL=[^;]+;\n
 input = replaceOnce(input, /^  await new Promise\(\(resolve, reject\) => \{[\s\S]+?(?=^\}\n\nasync function init)/gm,
   "  throw Error('Acceptansmiljön stöder endast demo.');\n", 'INPUT Auth');
 write('edu-input/app.mjs', input);
+write('edu.html', read('edu.html'));
+let home = replaceOnce(read('edu-home.js'), /^const SUPABASE_URL=[^;]+;\nconst KEY=[^;]+;\n/gm, '', 'EDU home configuration');
+home = replaceOnce(home, /^  await new Promise\(\(resolve, reject\) => \{[\s\S]+?(?=^\}\n\nstart\(\))/gm,
+  "  throw Error('Öppna Min EDU från acceptanssidans demolänk.');\n", 'EDU home Auth');
+write('edu-home.js', home);
+
 
 write('_headers', [
   '/*',
