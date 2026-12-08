@@ -29,8 +29,17 @@ export function validate(data) {
       && typeof visual.illustration === 'string' && /^[a-z0-9-]+\.svg$/.test(visual.illustration)
       && (visual.causes === undefined || blocks(visual.causes))
       && (visual.comparison === undefined || blocks(visual.comparison)), 'visual');
+    if (visual.overview !== undefined) {
+      const overview = visual.overview;
+      requireValid(overview && string(overview.title, 160)
+        && typeof overview.asset === 'string' && /^[a-z0-9-]+\.svg$/.test(overview.asset)
+        && string(overview.alt, 500) && string(overview.caption, 500)
+        && array(overview.sections, 1, 8)
+        && overview.sections.every(section => section && string(section.title, 160)
+          && string(section.text, 2000) && traceable(section)), 'visual.overview');
+    }
   }
-  requireValid(data.timeline || data.visual?.causes || data.visual?.comparison, 'visualizations');
+  requireValid(data.timeline || data.visual?.causes || data.visual?.comparison || data.visual?.overview, 'visualizations');
   const item = x => x && string(x.id, 80) && identifier.test(x.id) && moments.has(x.moment) && traceable(x);
   requireValid(array(data.cards, 1, 100) && data.cards.every(c => item(c) && string(c.front, 500) && string(c.back, 1000)) && unique(data.cards.map(c => c.id)), 'cards');
   requireValid(array(data.questions, 30, 200), 'questions');

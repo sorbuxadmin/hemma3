@@ -10,6 +10,9 @@ test('schema validates the pilot and rejects invalid imports', () => {
   const mutations = [
     x => x.schemaVersion++,
     x => x.sources[0].url = 'javascript:alert(1)',
+    x => x.visual.overview.asset = '../external.svg',
+    x => x.visual.overview.alt = '',
+    x => x.visual.overview.sections[0].sourceIds = ['missing'],
     x => x.study[0].sourceIds = ['missing'],
     x => x.questions[0].moment = 'missing',
     x => x.questions[0].correct = 'missing',
@@ -26,6 +29,7 @@ test('schema validates the pilot and rejects invalid imports', () => {
   candidate.title = 'Syntetiskt avsnitt';
   delete candidate.timeline;
   delete candidate.visual.comparison;
+  delete candidate.visual.overview;
   assert.equal(validate(candidate).id, 'second-section');
   delete candidate.visual.causes;
   assert.throws(() => validate(candidate), /visualizations/);

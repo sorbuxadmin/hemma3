@@ -1,4 +1,4 @@
-# EDU INPUT 0.3.0
+# EDU INPUT 0.4.0
 
 Motorn läser avsnitt ur `content/catalog.json`. Piloten om det amerikanska inbördeskriget är ett granskningsutkast för åk 8, märkt allmänkunskap. Öppna `edu-input.html?preview=1` i testmiljön och använd Hemmas vanliga session. Vanlig navigation visar bara godkända avsnitt. Förhandsgranskning och publicering är två skilda steg.
 
@@ -40,3 +40,7 @@ Avsnittsmenyn öppnar en aktivitet i taget. Berättelsen använder kapitelblädd
 `navigation.mjs` delar svep, tangentbordssteg och sekvensnavigering mellan kapitel, tidslinje och pedagogiska visualiseringar. Det valfria datafältet `timeline` visas i källans ordning. Ett avsnitt kan använda enbart steg eller jämförelser. Händelsens etikett visas på den horisontella skenan, medan titel, fördjupning och källor ligger i en separat yta. Formatet fungerar för kronologi i exempelvis historia och religion utan ämnesregler i komponenten.
 
 För samhällskunskap fungerar samma stegkomponent redan för linjära processer såsom från förslag till beslut, med etikett, fördjupning och källa per steg. Grenade flöden behöver ett separat kantkontrakt med stabila steg-ID:n och villkor när ett konkret underlag finns. En övning i kronologisk ordning, kartor och övriga visualiseringstyper ligger kvar som idéer. SSR inväntar skolmaterial och ingår ännu inte i katalogen.
+
+## Illustrerad kunskapsöversikt
+
+Avsnitt med `visual.overview` får en separat atlas i Förstå-vyn. Ange lokal SVG-fil i `edu-lx/`, en kort alt-text, bildtext och ett källspårat textalternativ i flera delar. I den förstorade vyn kan läsaren växla mellan helbild och en rullningsbar detaljbild. Den horisontella tidslinjen är fortsatt en separat visualisering. Se [atlasens källor och bildrättigheter](../edu-lx/atlas-kallor.md).

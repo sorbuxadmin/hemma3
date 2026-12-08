@@ -42,6 +42,46 @@
       "id": "appomattox",
       "title": "National Park Service – Appomattox Court House",
       "url": "https://www.nps.gov/apco/learn/historyculture/index.htm"
+    },
+    {
+      "id": "west-virginia",
+      "title": "National Archives – West Virginia Statehood",
+      "url": "https://www.archives.gov/legislative/features/west-virginia"
+    },
+    {
+      "id": "border-states",
+      "title": "Encyclopaedia Britannica – American Civil War",
+      "url": "https://www.britannica.com/event/American-Civil-War"
+    },
+    {
+      "id": "fort-sumter",
+      "title": "National Park Service – Fort Sumter",
+      "url": "https://www.nps.gov/fosu/learn/historyculture/fort_sumter.htm"
+    },
+    {
+      "id": "gettysburg",
+      "title": "National Park Service – Gettysburg Military Park",
+      "url": "https://www.nps.gov/gett/learn/historyculture/index.htm"
+    },
+    {
+      "id": "douglass",
+      "title": "National Park Service – Frederick Douglass",
+      "url": "https://www.nps.gov/frdo/learn/historyculture/frederickdouglass.htm"
+    },
+    {
+      "id": "map-data",
+      "title": "US Atlas – delstatsgeometri från U.S. Census Bureau",
+      "url": "https://github.com/topojson/us-atlas"
+    },
+    {
+      "id": "port-hudson",
+      "title": "American Battlefield Trust – Port Hudson",
+      "url": "https://www.battlefields.org/learn/civil-war/battles/port-hudson"
+    },
+    {
+      "id": "bald-eagle",
+      "title": "U.S. Fish & Wildlife Service – Bald Eagle",
+      "url": "https://www.fws.gov/species/bald-eagle-haliaeetus-leucocephalus"
     }
   ],
   "moments": [
@@ -1007,6 +1047,53 @@
           "amendment"
         ]
       }
-    ]
+    ],
+    "overview": {
+      "title": "Illustrerad kunskapsöversikt",
+      "asset": "civil-war-atlas.svg",
+      "alt": "Atlas över östra USA i juli 1863 med delstater och fyra historiska platser, fem porträtt, två frigörelsedokument och en vithövdad havsörn.",
+      "caption": "Östra USA i juli 1863. Kartan visar delstaternas tillhörighet, medan de markerade händelserna sträcker sig från 1861 till 1865.",
+      "sections": [
+        {
+          "title": "Vad kartan visar",
+          "text": "Brunrött markerar de elva konfedererade delstaterna. Grönt markerar övriga unionsstater. Ockra visar Delaware, Maryland, Kentucky och Missouri, fyra slavstater som stannade i unionen. Det skrafferade West Virginia blev unionsdelstat den 20 juni 1863. Kentucky och Missouri hade konkurrerande konfederationsvänliga regeringar; kartan visar den unionstrogna tillhörigheten. Kartan visar inte krigets frontlinjer eller de västra territorierna.",
+          "sourceIds": [
+            "border-states",
+            "west-virginia",
+            "map-data"
+          ]
+        },
+        {
+          "title": "Fyra platser",
+          "text": "1. Fort Sumter i South Carolina besköts i april 1861. 2. Vid Gettysburg i Pennsylvania stoppades Lees fälttåg i norr i juli 1863. 3. Vicksburg i Mississippi kapitulerade den 4 juli 1863. Med Port Hudsons fall fem dagar senare fick unionen kontroll över Mississippifloden. 4. Vid Appomattox Court House i Virginia kapitulerade Lee till Grant den 9 april 1865.",
+          "sourceIds": [
+            "fort-sumter",
+            "gettysburg",
+            "vicksburg",
+            "appomattox",
+            "port-hudson"
+          ]
+        },
+        {
+          "title": "Fem personer och en symbol",
+          "text": "Abraham Lincoln ledde USA, och Jefferson Davis var konfederationens president. Ulysses S. Grant och Robert E. Lee var generaler på var sin sida. Abolitionisten Frederick Douglass arbetade för frigörelse och rekrytering av svarta soldater till unionen. Den vithövdade havsörnen är en symbol för USA i bilden. Porträttens fotodatum framgår av planschen; två togs efter kriget.",
+          "sourceIds": [
+            "nps",
+            "douglass",
+            "bald-eagle"
+          ]
+        },
+        {
+          "title": "Från utträde till frigörelse",
+          "text": "Konflikten om slaveriets utbredning och skydd låg bakom sydstaternas utträde. Emancipationsproklamationen trädde i kraft den 1 januari 1863 för angivna upprorsområden. Det trettonde tillägget ratificerades i december 1865 och förbjöd slaveri nationellt med ett undantag för straff efter fällande dom. Unionen bestod. Rekonstruktionen aktualiserade frågan om de frigivnas faktiska frihet och rättigheter.",
+          "sourceIds": [
+            "decl",
+            "emancipation",
+            "amendment",
+            "reconstruction"
+          ]
+        }
+      ]
+    }
   }
 }

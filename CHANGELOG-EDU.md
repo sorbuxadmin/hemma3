@@ -1,3 +1,8 @@
+## EDU INPUT v0.4.0 – 2026-12-07
+
+- Källmärkt atlasöversikt med karta, gränsstater, historiska porträtt, symbolisk havsörn och frigörelsedokument.
+- Zoom med utökad detaljvy och textalternativ. Den fristående tidslinjen finns kvar.
+
 ## EDU INPUT v0.3.0 – 2026-12-07
 
 - Fokuserade aktivitetsvyer med en kompakt avsnittsmeny, kapitelbläddring och separat A4-läge.
