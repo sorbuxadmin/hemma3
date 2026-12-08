@@ -157,6 +157,7 @@ test('chapters, visualizations and results are focused views with retained state
 
   await page.locator('#section-back').click();
   await page.getByRole('link', { name: /^Förstå/ }).click();
+  await page.getByRole('button', { name: 'Tidslinje', exact: true }).click();
   const rail = page.getByRole('group', { name: 'Händelse' });
   await expect(rail.getByRole('button')).toHaveCount(4);
   await rail.getByRole('button', { name: '1861' }).click();
@@ -206,6 +207,7 @@ test('a topic can use a step sequence without inventing a timeline', async ({ pa
   const section = JSON.parse(readFileSync('edu-input/content/usa-inbordeskrig.json', 'utf8'));
   delete section.timeline;
   delete section.visual.comparison;
+  delete section.visual.overview;
   await page.route('**/usa-inbordeskrig.json', route => route.fulfill({ json: section }));
   await page.goto(url + '?preview=1&demo=' + demo);
   await page.getByRole('link', { name: /Förstå Samband/ }).click();

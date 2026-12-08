@@ -46,11 +46,13 @@ for (const id of JSON.parse(read('edu-input/content/catalog.json'))) {
   const file = 'edu-input/content/' + id + '.json';
   const content = read(file);
   write(file, content);
-  const illustration = JSON.parse(content).visual?.illustration;
-  if (illustration !== undefined) {
+  const visual = JSON.parse(content).visual;
+  for (const illustration of [visual?.illustration, visual?.overview?.asset].filter(file => file !== undefined)) {
     if (typeof illustration !== 'string' || !/^[a-z0-9-]+\.svg$/.test(illustration)) throw Error('Invalid illustration');
     const art = 'edu-lx/' + illustration;
-    write(art, read(art));
+    const svg = read(art);
+    if (/<script\b|(?:href|src)\s*=\s*['"](?:https?:|\/\/)/i.test(svg)) throw Error('External or executable SVG: ' + art);
+    write(art, svg);
   }
 }
 for (const [file, variable] of [['geometri.html', 'eduDb'], ['algebra.html', 'db']]) {

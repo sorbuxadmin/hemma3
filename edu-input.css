@@ -78,3 +78,26 @@ button:disabled { cursor: default; opacity: .65; }
   .section-hero img { grid-area: 1 / 2 / span 2 / 3; }
   .section-hero #intro { grid-column: 1; }
 }
+
+.atlas-overview figure { margin: .55rem 0 0; }
+.atlas-scroll { overflow: auto; background: #f0dfc8; border: 1px solid #aa8769; border-radius: .75rem; }
+.atlas-scroll img { display: block; width: 100%; max-width: 62rem; height: auto; margin-inline: auto; }
+.atlas-overview figcaption { margin-top: .55rem; font-size: .9rem; color: var(--muted); }
+.atlas-alternative { padding: .3rem .8rem; margin-block: .8rem; background: #fffaf0; border: 1px solid var(--line); border-radius: .55rem; }
+.atlas-alternative summary { min-height: 44px; padding-block: .6rem; font-weight: 650; color: var(--green); cursor: pointer; }
+.atlas-alternative section { margin-block: .85rem 1rem; }
+.atlas-alternative h5 { margin: .6rem 0 0; font-size: 1.03rem; }
+.atlas-alternative p { margin: .35rem 0; }
+dialog:has(.atlas-overview) { width: min(96vw, 75rem); }
+.dialog-header { gap: .5rem; flex-wrap: wrap; }
+#visual-zoom-content .atlas-scroll { max-height: 68dvh; }
+#visual-zoom-content.magnified .atlas-scroll img { min-width: max(100%, 56rem); max-width: none; }
+@media (max-width: 42rem) {
+  dialog:has(.atlas-overview) {
+    width: 100%; max-width: none; height: 100dvh; max-height: 100dvh;
+    margin: 0; border: 0; border-radius: 0;
+  }
+  dialog:has(.atlas-overview) .dialog-header {
+    position: sticky; top: 0; z-index: 1; background: var(--paper); padding-block: .35rem;
+  }
+}

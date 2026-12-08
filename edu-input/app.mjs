@@ -163,41 +163,78 @@ function show(data) {
   }));
 
   const visuals = [];
-  if (data.timeline) visuals.push({ title: 'Tidslinje', choice: 'Tidslinje', entries: data.timeline,
+  if (data.visual?.overview) visuals.push({ id: 'atlas', title: data.visual.overview.title, choice: 'Atlas', overview: data.visual.overview });
+  if (data.timeline) visuals.push({ id: 'timeline', title: 'Tidslinje', choice: 'Tidslinje', entries: data.timeline,
     label: 'Händelse', railLabels: data.timeline.map(entry => entry.label) });
-  if (data.visual?.causes) visuals.push({ title: 'Orsaker och samband', choice: 'Samband', entries: data.visual.causes, label: 'Steg' });
-  if (data.visual?.comparison) visuals.push({ title: 'Jämför', choice: 'Jämför', entries: data.visual.comparison, label: 'Perspektiv' });
-  $('understand-summary').textContent = data.timeline ? 'Tidslinje och fördjupning' : 'Samband och fördjupning';
+  if (data.visual?.causes) visuals.push({ id: 'causes', title: 'Orsaker och samband', choice: 'Samband', entries: data.visual.causes, label: 'Steg' });
+  if (data.visual?.comparison) visuals.push({ id: 'compare', title: 'Jämför', choice: 'Jämför', entries: data.visual.comparison, label: 'Perspektiv' });
+  $('understand-summary').textContent = data.visual?.overview ? 'Illustrerad översikt och tidslinje'
+    : data.timeline ? 'Tidslinje och fördjupning' : 'Samband och fördjupning';
   const visualButtons = visuals.map(({ title, choice }, index) => {
     const item = button(choice, () => draw(index));
     item.setAttribute('aria-label', title);
     return item;
   });
-  const visualPanels = visuals.map((visual, index) => {
+  const sequenceIds = visuals.filter(visual => !visual.overview).map(visual => visual.id);
+  const visualPanels = visuals.map(visual => {
     const panel = element('div');
+    if (visual.overview) {
+      panel.append(renderOverview(visual.overview, data));
+      return panel;
+    }
     const sequence = element('div');
+    const position = 'visual-' + visual.id;
     panel.append(element('h4', visual.title), sequence);
     pager(sequence, { count: visual.entries.length, railLabels: visual.railLabels, label: visual.label,
-      initial: positions['visual-' + index], onSelect: step => save('visual-' + index, step), render: step => {
-      const entry = visual.entries[step];
-      const card = element('article');
-      card.className = 'visual-card';
-      if (entry.label) card.append(element('strong', entry.label));
-      card.append(element('h5', entry.title), element('p', entry.text));
-      cite(card, entry.sourceIds, data);
-      return card;
-    }});
+      initial: positions[position] ?? positions['visual-' + sequenceIds.indexOf(visual.id)],
+      onSelect: step => save(position, step), render: step => {
+        const entry = visual.entries[step];
+        const card = element('article');
+        card.className = 'visual-card';
+        if (entry.label) card.append(element('strong', entry.label));
+        card.append(element('h5', entry.title), element('p', entry.text));
+        cite(card, entry.sourceIds, data);
+        return card;
+      }});
     return panel;
   });
   function draw(index) {
-    save('visual', index);
+    save('visual', visuals[index].id);
     visualButtons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
     $('visual-content').replaceChildren(visualPanels[index]);
   }
   $('visual-options').replaceChildren(...visualButtons);
-  draw(visualPanels[positions.visual] ? Number(positions.visual) : 0);
+  const remembered = Number.isInteger(positions.visual) ? sequenceIds[positions.visual] : positions.visual;
+  draw(Math.max(0, visuals.findIndex(visual => visual.id === remembered)));
   refreshQuizButtons();
   renderResults();
+}
+
+function renderOverview(overview, data) {
+  const block = element('div');
+  block.className = 'atlas-overview';
+  const figure = element('figure');
+  const scroll = element('div');
+  scroll.className = 'atlas-scroll';
+  scroll.setAttribute('role', 'region');
+  scroll.setAttribute('aria-label', 'Illustrerad atlas');
+  scroll.tabIndex = 0;
+  const image = element('img');
+  image.src = './edu-lx/' + overview.asset;
+  image.alt = overview.alt;
+  scroll.append(image);
+  figure.append(scroll, element('figcaption', overview.caption));
+  const alternative = element('details');
+  alternative.className = 'atlas-alternative';
+  alternative.append(element('summary', 'Läs textalternativ och källor'));
+  for (const section of overview.sections) {
+    const detail = element('section');
+    detail.append(element('h5', section.title), element('p', section.text));
+    cite(detail, section.sourceIds, data);
+    alternative.append(detail);
+  }
+  block.append(element('h4', overview.title), figure, alternative);
+  return block;
 }
 
 function startRepetition() {
@@ -468,8 +505,18 @@ async function init() {
   const selected = library.get(query.get('section')) ?? library.values().next().value;
   for (const data of library.values()) $('catalog').append(button(data.title, () => { show(data); navigate('menu'); }));
   $('zoom').onclick = () => {
-    $('visual-zoom-content').append(...$('visual-content').childNodes);
+    const zoom = $('visual-zoom-content');
+    zoom.append(...$('visual-content').childNodes);
+    $('zoom-scale').hidden = !zoom.querySelector('.atlas-overview');
+    zoom.classList.remove('magnified');
+    $('zoom-scale').setAttribute('aria-pressed', 'false');
+    $('zoom-scale').textContent = 'Förstora detaljer';
     $('visual-dialog').showModal();
+  };
+  $('zoom-scale').onclick = () => {
+    const expanded = $('visual-zoom-content').classList.toggle('magnified');
+    $('zoom-scale').setAttribute('aria-pressed', String(expanded));
+    $('zoom-scale').textContent = expanded ? 'Visa hela bilden' : 'Förstora detaljer';
   };
   $('close-zoom').onclick = closeZoom;
   $('visual-dialog').addEventListener('close', () => {
