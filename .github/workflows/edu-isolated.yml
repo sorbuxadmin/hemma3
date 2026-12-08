@@ -47,6 +47,9 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-input.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/edu-access.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-access.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-progress.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-progress.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-progress-rollback.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/edu-access-rollback.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-access-rollback.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/dual-access-rollback.sql
