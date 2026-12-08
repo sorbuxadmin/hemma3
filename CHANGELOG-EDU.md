@@ -2,6 +2,7 @@
 
 - Källmärkt atlasöversikt med karta, gränsstater, historiska porträtt, symbolisk havsörn och frigörelsedokument.
 - Zoom med utökad detaljvy och textalternativ. Den fristående tidslinjen finns kvar.
+- Min EDU från Hemmas vuxen- och barnvy med gemensam session, egen aktivitet och separat EDU-only-behörighet.
 
 ## EDU INPUT v0.3.0 – 2026-12-07
 

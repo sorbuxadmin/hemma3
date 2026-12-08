@@ -98,6 +98,12 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
     await page.goto(base + '/' + subject + '.html');
     expect(await page.evaluate(() => window.EDUDemo.active && !window.EDUDemo.valid && !window.supabase)).toBe(true);
   }
+  await page.goto(base + '/');
+  await page.getByRole('link',{name:'Min EDU · demo'}).click();
+  await expect(page.getByRole('heading',{name:'Min EDU'})).toBeVisible();
+  await expect(page.getByRole('link',{name:/Studieavsnitt/})).toBeVisible();
+  await page.getByRole('link',{name:/Till Hemma/}).click();
+  await expect(page.getByRole('heading',{name:'Välj ett ämne'})).toBeVisible();
   expect(unexpected).toEqual([]);
   expect(errors).toEqual([]);
 });
