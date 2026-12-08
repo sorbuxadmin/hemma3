@@ -30,6 +30,8 @@ SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000011'
 DO $$ DECLARE result jsonb := public.edu_progress(); BEGIN
   IF result->>'count' IS DISTINCT FROM '3' OR result->>'admin' IS DISTINCT FROM 'false'
     OR result->'items'->1->'knowledge'->>'consolidated' IS DISTINCT FROM '1'
+    OR result->'items'->1->'knowledge'->'moments'->0->>'level' IS DISTINCT FROM 'consolidated'
+    OR result->'items'->1->'latestQuiz'->>'correct' IS DISTINCT FROM '3'
     OR result::text ~ 'secret-choice|annan|q1'
   THEN RAISE EXCEPTION 'Incorrect personal progress or data leak: %', result; END IF;
 END $$;

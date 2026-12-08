@@ -25,9 +25,13 @@ AS $$
     SELECT 'input', section, created_at, payload->>'mode'
     FROM hemma_private.edu_input_events WHERE user_id = account
   ), input_events AS (
-    SELECT section, payload, created_at,
+    SELECT id, section, payload, created_at,
       max((payload->>'revision')::int) OVER (PARTITION BY section) AS latest_revision
     FROM hemma_private.edu_input_events WHERE user_id = account
+  ), latest_quizzes AS (
+    SELECT DISTINCT ON (section) section, payload->'answers' AS answers
+    FROM input_events WHERE payload->>'mode' IN ('short', 'long')
+    ORDER BY section, created_at DESC, id DESC
   ), evidence AS (
     SELECT section, answer->>'moment' AS moment, answer->>'question' AS question,
       bool_or(payload->>'mode' IN ('short', 'long')) AS quizzed,
@@ -38,7 +42,7 @@ AS $$
     WHERE (payload->>'revision')::int = latest_revision
     GROUP BY section, answer->>'moment', answer->>'question'
   ), levels AS (
-    SELECT section, CASE
+    SELECT section, moment, CASE
       WHEN count(*) FILTER (WHERE correct_days >= 2) >= 2
         AND count(*) FILTER (WHERE correct_days > 0) >= 3 THEN 'consolidated'
       WHEN count(*) FILTER (WHERE correct_days > 0) >= 3 THEN 'independent'
@@ -50,7 +54,8 @@ AS $$
       'consolidated', count(*) FILTER (WHERE level = 'consolidated'),
       'independent', count(*) FILTER (WHERE level = 'independent'),
       'learning', count(*) FILTER (WHERE level = 'learning'),
-      'introduced', count(*) FILTER (WHERE level = 'introduced')
+      'introduced', count(*) FILTER (WHERE level = 'introduced'),
+      'moments', jsonb_agg(jsonb_build_object('id', moment, 'level', level) ORDER BY moment)
     ) AS levels FROM levels GROUP BY section
   ), items AS (
     SELECT subject, item, count(*) AS attempts, max(created_at) AS latest,
@@ -63,8 +68,16 @@ AS $$
   SELECT jsonb_build_object(
     'count', coalesce(sum(attempts), 0),
     'latest', max(latest),
-    'items', coalesce(jsonb_agg(to_jsonb(items) || jsonb_build_object('knowledge', knowledge.levels) ORDER BY subject, item), '[]'::jsonb)
-  ) FROM items LEFT JOIN knowledge ON items.subject = 'input' AND knowledge.section = items.item;
+    'items', coalesce(jsonb_agg(to_jsonb(items) || jsonb_build_object(
+      'knowledge', knowledge.levels,
+      'latestQuiz', CASE WHEN latest_quizzes.answers IS NOT NULL THEN jsonb_build_object(
+        'correct', (SELECT count(*) FROM jsonb_array_elements(latest_quizzes.answers) answer WHERE answer->>'correct' = 'true'),
+        'total', jsonb_array_length(latest_quizzes.answers)
+      ) END
+    ) ORDER BY subject, item), '[]'::jsonb)
+  ) FROM items
+  LEFT JOIN knowledge ON items.subject = 'input' AND knowledge.section = items.item
+  LEFT JOIN latest_quizzes ON items.subject = 'input' AND latest_quizzes.section = items.item;
 $$;
 
 CREATE FUNCTION hemma_private.edu_progress()

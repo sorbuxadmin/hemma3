@@ -100,6 +100,8 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
   await page.getByRole('button', {name:'Min progression'}).click();
   await expect(page.getByRole('heading', {name:'Min progression'})).toBeVisible();
   await expect(page.getByText(/usa inbordeskrig.*1 kort/)).toBeVisible();
+  await expect(page.getByRole('link', {name:'Fortsätt träna'})).toHaveAttribute('href', /section=usa-inbordeskrig.*#train$/);
+  await expect(page.getByRole('link', {name:'Repetera'})).toHaveAttribute('href', /section=usa-inbordeskrig.*#repeat$/);
   await page.getByRole('button', {name:'EDU Admin'}).click();
   await page.getByRole('button', {name:'Exempelanvändare (demo)'}).click();
   await expect(page.getByRole('heading', {name:'Exempelanvändare (demo)'})).toBeVisible();

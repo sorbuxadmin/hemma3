@@ -1,6 +1,6 @@
 # EDU från Hemma 3.0
 
-**Öppna Min EDU** visas i vuxenvyn och barnvyn. Min EDU använder samma origin, Supabase-projekt och sessionsnyckel `hemma3-auth`. **Min progression** visar den inloggades egen aktivitet per delmoment i matematik och per studieavsnitt i EDU INPUT.
+**Öppna Min EDU** visas i vuxenvyn och barnvyn. Min EDU använder samma origin, Supabase-projekt och sessionsnyckel `hemma3-auth`. **Min progression** visar den inloggades egen aktivitet per delmoment i matematik och per studieavsnitt i EDU INPUT, med senaste quizresultat, kunskapsmoment och länkar för att fortsätta träna eller repetera.
 
 EDU-only använder ett befintligt Auth-konto. En databasoperatör kan tilldela EDU via `hemma_private.edu_members` med ett verifierat Auth-ID. Efter den vanliga inloggningen skickas kontot till Min EDU. Hemmas tabeller, barn-RPC och retur följer hushållsbehörigheten.
 

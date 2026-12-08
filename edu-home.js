@@ -47,7 +47,7 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('sv-SE', {dateStyle: 'medium'}).format(new Date(value));
 }
 
-function showViews(loadProgress, loadAdmin) {
+function showViews(loadProgress, loadAdmin, demo) {
   const body = $('edu-detail-body');
   let request = 0;
   const select = (id, title) => {
@@ -79,9 +79,9 @@ function showViews(loadProgress, loadAdmin) {
       if (current === request) body.replaceChildren(element('p', 'Aktiviteten kunde inte hämtas.'));
     }
   };
-  function renderProgress(data) {
+  function renderProgress(data, personal = false) {
     body.append(element('p', data.count ? data.count + ' sparade aktiviteter' : 'Ingen sparad aktivitet ännu.'));
-    for (const [subject, title] of topics) {
+    for (const [subject, title, page] of topics) {
       const items = data.items.filter(item => item.subject === subject);
       if (!items.length) continue;
       const list = document.createElement('ul');
@@ -91,12 +91,38 @@ function showViews(loadProgress, loadAdmin) {
           ? item.cards + ' kort · ' + item.quizzes + ' quiz'
           : item.attempts + ' övningar · ' + item.independent + ' självständiga · ' + item.supported + ' med stöd';
         const row = element('li', name + ' · ' + facts + ' · Senast ' + formatDate(item.latest));
+        if (item.latestQuiz) {
+          row.append(element('div', 'Senaste quiz: ' + item.latestQuiz.correct + ' av ' + item.latestQuiz.total + ' rätt'));
+        }
         if (item.knowledge) {
           const labels = [['introduced', 'introducerade'], ['learning', 'under inlärning'],
             ['independent', 'självständiga'], ['consolidated', 'befästa']];
           const levels = labels.filter(([key]) => item.knowledge[key])
             .map(([key, label]) => item.knowledge[key] + ' ' + label);
-          row.append(element('div', 'Moment (senast övade revision): ' + levels.join(' · ')));
+          const details = document.createElement('details');
+          const moments = document.createElement('ul');
+          const status = {introduced: 'Introducerad', learning: 'Under inlärning', independent: 'Självständig', consolidated: 'Befäst'};
+          for (const moment of item.knowledge.moments) {
+            moments.append(element('li', moment.id.replace(/[-_:]+/g, ' ') + ' · ' + status[moment.level]));
+          }
+          details.append(element('summary', 'Kunskapsmoment: ' + levels.join(' · ')), moments);
+          row.append(details);
+        }
+        if (personal && subject === 'input') {
+          const links = document.createElement('div');
+          for (const [view, label] of [['train', 'Fortsätt träna'], ['repeat', 'Repetera']]) {
+            const url = new URL(page, location.href);
+            url.searchParams.set('section', item.item);
+            if (demo) {
+              url.searchParams.set('demo', demo);
+              url.searchParams.set('preview', '1');
+            }
+            url.hash = view;
+            const link = element('a', label);
+            link.href = url.href;
+            links.append(link, document.createTextNode(' '));
+          }
+          row.append(links);
         }
         list.append(row);
       }
@@ -131,7 +157,7 @@ function showViews(loadProgress, loadAdmin) {
   $('edu-subjects').onclick = () => select('edu-subjects', '');
   $('edu-progress').onclick = () => {
     select('edu-progress', 'Min progression');
-    display(loadProgress, renderProgress);
+    display(loadProgress, data => renderProgress(data, true));
   };
   $('edu-admin').onclick = () => showAdmin();
   $('edu-views').hidden = false;
@@ -170,14 +196,18 @@ async function start() {
       demoProgress('algebra', 'Algebra', stats.algebra.count || 0),
       ...Array.from(new Set(input.map(event => event.section))).filter(Boolean).map(section => {
         const events = input.filter(event => event.section === section);
-        return demoProgress('input', section, events.length, events.filter(event => event.payload.mode === 'card').length);
+        const activity = demoProgress('input', section, events.length, events.filter(event => event.payload.mode === 'card').length);
+        const latest = events.find(event => event.payload.mode !== 'card')?.payload.answers;
+        activity.latest = events[0].at;
+        if (latest) activity.latestQuiz = {correct: latest.filter(answer => answer.correct).length, total: latest.length};
+        return activity;
       }),
     ].filter(item => item.attempts);
     const example = demoProgress('geometry', 'Omkrets', 2);
     showViews(() => ({count: demoItems.reduce((sum, item) => sum + item.attempts, 0), items: demoItems}),
       ({account}) => account ? {count: 2, items: [example]} : {
         users: [{user_id: 'demo', name: 'Exempelanvändare (demo)', count: 2, latest: example.latest}],
-      });
+      }, demo);
     $('edu-admin').hidden = !acceptDemo;
     return;
   }
