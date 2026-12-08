@@ -2,6 +2,7 @@
 
 const SUPABASE_URL='https://fbqcknanztysoekuragn.supabase.co';
 const KEY='sb_publishable_Qc6zgUrUShbJ5hcy7UF9Dg_v5q7WD48';
+const acceptDemo = false;
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const topics = [
@@ -36,6 +37,113 @@ function render(data, demo) {
   $('return').hidden = !data.hemma;
 }
 
+function element(tag, label) {
+  const node = document.createElement(tag);
+  node.textContent = label;
+  return node;
+}
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat('sv-SE', {dateStyle: 'medium'}).format(new Date(value));
+}
+
+function showViews(loadProgress, loadAdmin) {
+  const body = $('edu-detail-body');
+  let request = 0;
+  const select = (id, title) => {
+    request++;
+    $('subjects').hidden = id !== 'edu-subjects';
+    $('edu-detail').hidden = id === 'edu-subjects';
+    $('edu-detail-title').textContent = title;
+    body.replaceChildren();
+    for (const tab of $('edu-views').querySelectorAll('button')) {
+      tab.setAttribute('aria-pressed', String(tab.id === id));
+    }
+  };
+  const button = (label, action) => {
+    const node = element('button', label);
+    node.type = 'button';
+    node.onclick = action;
+    return node;
+  };
+  const display = async (load, render) => {
+    const current = ++request;
+    body.replaceChildren(element('p', 'Hämtar aktivitet …'));
+    try {
+      const result = await load();
+      if (current === request) {
+        body.replaceChildren();
+        render(result);
+      }
+    } catch {
+      if (current === request) body.replaceChildren(element('p', 'Aktiviteten kunde inte hämtas.'));
+    }
+  };
+  function renderProgress(data) {
+    body.append(element('p', data.count ? data.count + ' sparade aktiviteter' : 'Ingen sparad aktivitet ännu.'));
+    for (const [subject, title] of topics) {
+      const items = data.items.filter(item => item.subject === subject);
+      if (!items.length) continue;
+      const list = document.createElement('ul');
+      for (const item of items) {
+        const name = item.item.replace(/[-_:]+/g, ' ');
+        const facts = subject === 'input'
+          ? item.cards + ' kort · ' + item.quizzes + ' quiz'
+          : item.attempts + ' övningar · ' + item.independent + ' självständiga · ' + item.supported + ' med stöd';
+        const row = element('li', name + ' · ' + facts + ' · Senast ' + formatDate(item.latest));
+        if (item.knowledge) {
+          const labels = [['introduced', 'introducerade'], ['learning', 'under inlärning'],
+            ['independent', 'självständiga'], ['consolidated', 'befästa']];
+          const levels = labels.filter(([key]) => item.knowledge[key])
+            .map(([key, label]) => item.knowledge[key] + ' ' + label);
+          row.append(element('div', 'Moment (senast övade revision): ' + levels.join(' · ')));
+        }
+        list.append(row);
+      }
+      body.append(element('h3', title), list);
+    }
+  }
+  function showAdmin(after) {
+    select('edu-admin', 'EDU Admin');
+    display(() => loadAdmin({after_id: after}), page => {
+      const list = document.createElement('ul');
+      for (const account of page.users) {
+        const row = document.createElement('li');
+        const name = account.name || 'EDU-konto ' + account.user_id;
+        const open = button(name, () => {
+          select('edu-admin', name);
+          display(() => loadAdmin({account: account.user_id}), data => {
+            renderProgress(data);
+            body.append(button('Till användarlistan', () => showAdmin(after)));
+          });
+        });
+        row.append(open, document.createTextNode(account.count
+          ? ' · ' + account.count + ' aktiviteter · Senast ' + formatDate(account.latest)
+          : ' · Ingen sparad aktivitet'));
+        list.append(row);
+      }
+      body.append(list);
+      if (!page.users.length) body.append(element('p', 'Inga EDU-konton på den här sidan.'));
+      if (after) body.append(button('Första sidan', () => showAdmin()));
+      if (page.next) body.append(button('Nästa sida', () => showAdmin(page.next)));
+    });
+  }
+  $('edu-subjects').onclick = () => select('edu-subjects', '');
+  $('edu-progress').onclick = () => {
+    select('edu-progress', 'Min progression');
+    display(loadProgress, renderProgress);
+  };
+  $('edu-admin').onclick = () => showAdmin();
+  $('edu-views').hidden = false;
+  select('edu-subjects', '');
+  return () => {
+    request++;
+    body.replaceChildren();
+    $('edu-detail-title').textContent = '';
+    $('edu-detail').hidden = $('edu-views').hidden = $('edu-admin').hidden = true;
+  };
+}
+
 async function start() {
   const demo = query.get('demo');
   if (query.has('demo')) {
@@ -53,6 +161,24 @@ async function start() {
     $('return').href = './?demo=' + encodeURIComponent(demo);
     $('status').textContent = 'Demo · aktivitet i den här fliken';
     render(stats, demo);
+    const demoProgress = (subject, item, count, cards = 0) => ({
+      subject, item, attempts: count, independent: 0, supported: 0, cards,
+      quizzes: subject === 'input' ? count - cards : 0, latest: new Date().toISOString(),
+    });
+    const demoItems = [
+      demoProgress('geometry', 'Geometri', stats.geometry.count || 0),
+      demoProgress('algebra', 'Algebra', stats.algebra.count || 0),
+      ...Array.from(new Set(input.map(event => event.section))).filter(Boolean).map(section => {
+        const events = input.filter(event => event.section === section);
+        return demoProgress('input', section, events.length, events.filter(event => event.payload.mode === 'card').length);
+      }),
+    ].filter(item => item.attempts);
+    const example = demoProgress('geometry', 'Omkrets', 2);
+    showViews(() => ({count: demoItems.reduce((sum, item) => sum + item.attempts, 0), items: demoItems}),
+      ({account}) => account ? {count: 2, items: [example]} : {
+        users: [{user_id: 'demo', name: 'Exempelanvändare (demo)', count: 2, latest: example.latest}],
+      });
+    $('edu-admin').hidden = !acceptDemo;
     return;
   }
   await new Promise((resolve, reject) => {
@@ -72,9 +198,11 @@ async function start() {
     return;
   }
   let active = true;
+  let clearViews;
   db.auth.onAuthStateChange((_, current) => {
     if (current?.user.id === user) return;
     active = false;
+    clearViews?.();
     $('subjects').replaceChildren();
     $('subjects').hidden = $('return').hidden = $('edu-logout').hidden = true;
     $('status').textContent = 'Sessionen ändrades. Öppna EDU igen.';
@@ -90,6 +218,19 @@ async function start() {
   if (error) throw Error(error.code === '42501' ? 'Kontot har inte tillgång till EDU.' : 'EDU-aktiviteten kunde inte hämtas.');
   $('status').textContent = 'Din sparade aktivitet';
   render(data);
+  const rpc = async (name, args) => {
+    const result = await db.rpc(name, args);
+    if (!active || result.error) throw Error('EDU-aktiviteten kunde inte hämtas.');
+    return result.data;
+  };
+  const loadProgress = () => rpc('edu_progress');
+  clearViews = showViews(loadProgress, args => rpc('edu_admin', args));
+  try {
+    const progress = await loadProgress();
+    if (active) $('edu-admin').hidden = progress?.admin !== true;
+  } catch {
+    // The subject links remain usable if the progress request fails.
+  }
 }
 
 start().catch(error => { $('status').textContent = error.message || 'EDU kunde inte öppnas.'; });

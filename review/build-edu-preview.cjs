@@ -70,6 +70,7 @@ write('edu.html', read('edu.html'));
 let home = replaceOnce(read('edu-home.js'), /^const SUPABASE_URL=[^;]+;\nconst KEY=[^;]+;\n/gm, '', 'EDU home configuration');
 home = replaceOnce(home, /^  await new Promise\(\(resolve, reject\) => \{[\s\S]+?(?=^\}\n\nstart\(\))/gm,
   "  throw Error('Öppna Min EDU från acceptanssidans demolänk.');\n", 'EDU home Auth');
+home = replaceOnce(home, /^const acceptDemo = false;$/gm, 'const acceptDemo = true;', 'EDU admin demo');
 write('edu-home.js', home);
 
 

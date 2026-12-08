@@ -94,16 +94,23 @@ test('acceptance site identifies its revision and opens all subjects in demo iso
     await expect(page.getByRole('heading', { name: 'Välj ett ämne' })).toBeVisible();
   }
 
+  await page.getByRole('link',{name:'Min EDU · demo'}).click();
+  await expect(page.getByRole('heading',{name:'Min EDU'})).toBeVisible();
+  await expect(page.getByRole('link',{name:/Studieavsnitt/})).toBeVisible();
+  await page.getByRole('button', {name:'Min progression'}).click();
+  await expect(page.getByRole('heading', {name:'Min progression'})).toBeVisible();
+  await expect(page.getByText(/usa inbordeskrig.*1 kort/)).toBeVisible();
+  await page.getByRole('button', {name:'EDU Admin'}).click();
+  await page.getByRole('button', {name:'Exempelanvändare (demo)'}).click();
+  await expect(page.getByRole('heading', {name:'Exempelanvändare (demo)'})).toBeVisible();
+  await expect(page.getByText(/Omkrets.*2 övningar/)).toBeVisible();
+  await page.getByRole('link',{name:/Till Hemma/}).click();
+  await expect(page.getByRole('heading',{name:'Välj ett ämne'})).toBeVisible();
   for (const subject of ['geometri', 'algebra', 'edu-input']) {
     await page.goto(base + '/' + subject + '.html');
     expect(await page.evaluate(() => window.EDUDemo.active && !window.EDUDemo.valid && !window.supabase)).toBe(true);
   }
-  await page.goto(base + '/');
-  await page.getByRole('link',{name:'Min EDU · demo'}).click();
-  await expect(page.getByRole('heading',{name:'Min EDU'})).toBeVisible();
-  await expect(page.getByRole('link',{name:/Studieavsnitt/})).toBeVisible();
-  await page.getByRole('link',{name:/Till Hemma/}).click();
-  await expect(page.getByRole('heading',{name:'Välj ett ämne'})).toBeVisible();
+
   expect(unexpected).toEqual([]);
   expect(errors).toEqual([]);
 });
