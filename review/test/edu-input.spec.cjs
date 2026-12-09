@@ -19,12 +19,20 @@ async function fixture(page, authScript) {
   });
 }
 
-test('pilot preview is gated, mobile layout works, and quiz and cards survive reload', async ({ page }) => {
+test('drafts are gated and the reviewed pilot shuffles quiz choices and saves progress', async ({ page }) => {
   await fixture(page);
+  const draft = '**/content/usa-inbordeskrig.json';
+  await page.route(draft, route => {
+    const data = JSON.parse(readFileSync('edu-input/content/usa-inbordeskrig.json', 'utf8'));
+    return route.fulfill({ json: { ...data, review: 'draft' } });
+  });
   await page.goto(url + '?demo=' + demo);
   await expect(page.locator('#status')).toContainText('Inga granskade');
+  await page.unroute(draft);
+  // A fixed draw makes the shuffled order and score reproducible in both quiz sizes.
+  await page.addInitScript(() => { Math.random = () => 0; });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(url + '?preview=1&demo=' + demo);
+  await page.goto(url + '?demo=' + demo);
   await expect(page.locator('#title')).toHaveText('Amerikanska inbördeskriget');
   await expect(page.locator('#basis')).toContainText('Allmänkunskap');
   await expect(page.locator('.actions a')).toHaveCount(6);
@@ -43,11 +51,15 @@ test('pilot preview is gated, mobile layout works, and quiz and cards survive re
     expect(await noOverflow()).toBe(true);
     for (let i = 1; i <= size; i++) {
       await expect(page.locator('#activity h4')).toHaveText('Fråga ' + i + ' av ' + size);
-      await page.locator('.choices button').first().click();
+      const options = page.locator('.choices button');
+      expect(await options.evaluateAll(buttons => buttons.map(button => button.dataset.choice))).toEqual(['b', 'c', 'a']);
+      await options.last().click();
+      await expect(page.locator('.choices .correct')).toHaveAttribute('data-choice', 'a');
       await expect(page.locator('[aria-live="polite"] p').first()).not.toBeEmpty();
       await page.getByRole('button', { name: i === size ? 'Visa resultat' : 'Nästa fråga' }).click();
     }
     await expect(page.locator('#outcome h4')).toHaveText('Quiz klart');
+    await expect(page.locator('#outcome')).toContainText(size + ' av ' + size + ' rätt.');
     await expect(page.locator('#practice')).toBeHidden();
   }
   await expect(page.locator('#progress')).toContainText('Sparade quiz: 2');

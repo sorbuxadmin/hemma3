@@ -1,3 +1,9 @@
+## EDU INPUT – innehållsrevision 2, 2026-12-09
+
+- Förtydligar unionens krigsmål och att segrarna vid Vicksburg och Port Hudson tillsammans gav unionen full kontroll över Mississippifloden.
+- Byter kunskapsmomentets visningsnamn till Frigörelse. Stabilt avsnitts-ID och stabila moment-, kort-, fråge- och svars-ID:n behålls.
+- Märker pilotavsnittet som granskad allmänkunskap enligt [ämnesgranskningen](https://github.com/sorbuxadmin/sorbux-core/issues/27#issuecomment-7560076524).
+
 ## EDU INPUT v0.4.0 – 2026-12-07
 
 - Källmärkt atlasöversikt med karta, gränsstater, historiska porträtt, symbolisk havsörn och frigörelsedokument.
