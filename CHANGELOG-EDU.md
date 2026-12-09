@@ -1,3 +1,33 @@
+## EDU INPUT – innehållsrevision 2, 2026-12-09
+
+- Förtydligar unionens krigsmål och att segrarna vid Vicksburg och Port Hudson tillsammans gav unionen full kontroll över Mississippifloden.
+- Byter kunskapsmomentets visningsnamn till Frigörelse. Stabilt avsnitts-ID och stabila moment-, kort-, fråge- och svars-ID:n behålls.
+- Märker pilotavsnittet som granskad allmänkunskap enligt [ämnesgranskningen](https://github.com/sorbuxadmin/sorbux-core/issues/27#issuecomment-7560076524).
+
+## EDU INPUT v0.4.0 – 2026-12-07
+
+- Källmärkt atlasöversikt med karta, gränsstater, historiska porträtt, symbolisk havsörn och frigörelsedokument.
+- Zoom med utökad detaljvy och textalternativ. Den fristående tidslinjen finns kvar.
+- Min EDU från Hemmas vuxen- och barnvy med gemensam session, egen aktivitet och separat EDU-only-behörighet.
+
+## EDU INPUT v0.3.0 – 2026-12-07
+
+- Fokuserade aktivitetsvyer med en kompakt avsnittsmeny, kapitelbläddring och separat A4-läge.
+- Horisontell interaktiv tidslinje och gemensam komponent för visualiseringar med stegvis fördjupning och förstoring.
+- Bevarar aktivitetsläge vid navigation och demoflikens kapitel, tidslinjesteg och quizutkast efter omladdning.
+
+## EDU INPUT v0.2.0 – 2026-12-07
+
+- Illustrerad acceptansstart med återupptagning och faktisk demoaktivitet.
+- Pilotens berättelse, källmärkta tidslinje, orsakskedja och jämförelse har en gemensam responsiv layout.
+- Vänd- och svepbara flashcards med repetition och quiz med tydlig progression, direkt återkoppling och återupptagning i demofliken.
+
+## EDU INPUT v0.1.0 – 2026-12-07
+
+- Gemensamt importformat, studietext, källmärkt infografik, flashcards och quiz med 10 eller 30 frågor från samma bank.
+- Pilot för åk 8 om det amerikanska inbördeskriget, märkt allmänkunskap och tillgänglig för förhandsgranskning.
+- Individuell SQL-lagring för studieaktivitet, separat från befintlig matematikprogression. Aktivering kräver separat produktionsgodkännande.
+
 # Geometri v0.21 / Algebra v0.17 – förslag 2026-12-03
 
 - Geometri läser progression från serverns händelser; gammal lokal progression ignoreras. Befintliga kunskapshändelser bevaras. Nya blandade självständiga svar märks med nivå.

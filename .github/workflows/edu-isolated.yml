@@ -4,11 +4,14 @@ on:
     paths:
       - 'review/**'
       - 'index.html'
+      - 'edu.html'
       - 'algebra.html'
       - 'geometri.html'
       - 'edu-*.js'
       - 'edu-*.css'
       - 'edu-lab/**'
+      - 'edu-input.html'
+      - 'edu-input/**'
       - '.github/workflows/edu-isolated.yml'
   workflow_dispatch:
 permissions:
@@ -40,11 +43,23 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f review/dual-access.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/test/assert.sql
       - run: bash review/test/concurrent.sh
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-input.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-input.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-access.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-access.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-progress.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-progress.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-progress-rollback.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-access-rollback.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-access-rollback.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/dual-access-rollback.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/edu-input-rollback.sql
+      - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-input-rollback.sql
   browser:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - run: node edu-input/validate.mjs && node --test review/test/edu-input-engine.test.mjs
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test review/test/browser.spec.cjs review/test/hemma.spec.cjs --workers=1
+      - run: npx playwright test review/test/browser.spec.cjs review/test/hemma.spec.cjs review/test/edu-input.spec.cjs review/test/edu-home.spec.cjs --workers=1

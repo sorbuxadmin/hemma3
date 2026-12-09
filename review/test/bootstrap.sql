@@ -1,11 +1,12 @@
 CREATE SCHEMA auth;
+CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE SCHEMA hemma_private;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 CREATE TABLE public.household_members(household_id uuid,user_id uuid,role text);
 CREATE TABLE public.profiles(id uuid PRIMARY KEY,display_name text,color text);
 CREATE TABLE public.tasks(id uuid PRIMARY KEY,household_id uuid,owner_id uuid,title text,visibility text,status text,due_date date,created_at timestamptz DEFAULT now(),completed_at timestamptz,recurrence_type text DEFAULT 'none',recurrence_start date,recurrence_days smallint[]);
 CREATE TABLE public.task_completions(task_id uuid,occurrence_date date,completed_by uuid,PRIMARY KEY(task_id,occurrence_date));
-CREATE TABLE hemma_private.edu_geometry_events(id uuid PRIMARY KEY,user_id uuid,moment text,payload jsonb);
+CREATE TABLE hemma_private.edu_geometry_events(id uuid PRIMARY KEY,user_id uuid,moment text,payload jsonb,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE hemma_private.edu_algebra_events(LIKE hemma_private.edu_geometry_events INCLUDING ALL);
 INSERT INTO public.household_members VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000011','child'),('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000012','child');
 INSERT INTO public.profiles SELECT user_id,role,'green' FROM public.household_members;

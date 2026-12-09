@@ -1,0 +1,31 @@
+name: EDU preview verification
+on:
+  pull_request:
+    paths:
+      - 'review/**'
+      - 'edu-input/**'
+      - 'edu-input.html'
+      - 'edu-lx/**'
+      - 'geometri.html'
+      - 'algebra.html'
+      - 'edu-outbox.js'
+      - 'wrangler.jsonc'
+      - '.github/workflows/edu-preview-check.yml'
+  push:
+    branches: [edu-preview]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node review/build-edu-preview.cjs
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test review/test/edu-preview.spec.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edu-lx-screenshots
+          path: test-results/**/lx-*.png
+          retention-days: 14
