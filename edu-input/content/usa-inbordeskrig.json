@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "usa-inbordeskrig",
-  "revision": 1,
+  "revision": 2,
   "title": "Amerikanska inbördeskriget",
   "subject": "Historia",
   "grade": 8,
   "basis": "general-knowledge",
-  "review": "draft",
+  "review": "reviewed",
+  "reviewReference": "https://github.com/sorbuxadmin/sorbux-core/issues/27#issuecomment-7560076524",
   "sources": [
     {
       "id": "nps",
@@ -95,7 +96,7 @@
     },
     {
       "id": "frigorelse",
-      "title": "Frigörelse och medborgarskap"
+      "title": "Frigörelse"
     },
     {
       "id": "foljder",
@@ -123,17 +124,18 @@
     },
     {
       "title": "Hur kriget förändrades",
-      "text": "Unionen hade större befolkning och fler industriella resurser. Det hjälpte den att utrusta soldater och hålla ett långt krig igång. I juli 1863 stoppade unionens seger vid Gettysburg en konfedererad offensiv i norr. Nästan samtidigt föll Vicksburg. Därmed kunde unionen kontrollera Mississippifloden och försvåra förbindelserna mellan konfederationens olika delar. I april 1865 kapitulerade general Robert E. Lee till Ulysses S. Grant vid Appomattox Court House. Fler konfedererade förband lade ned vapnen senare.",
+      "text": "Unionen hade större befolkning och fler industriella resurser. Det hjälpte den att utrusta soldater och hålla ett långt krig igång. I juli 1863 stoppade unionens seger vid Gettysburg en konfedererad offensiv i norr. Vicksburg kapitulerade den 4 juli 1863 och Port Hudson den 9 juli. Tillsammans gav segrarna unionen full kontroll över Mississippifloden och försvårade förbindelserna mellan konfederationens olika delar. I april 1865 kapitulerade general Robert E. Lee till Ulysses S. Grant vid Appomattox Court House. Fler konfedererade förband lade ned vapnen senare.",
       "sourceIds": [
         "nps",
         "vicksburg",
+        "port-hudson",
         "appomattox"
       ],
       "origin": "ai-synthesis"
     },
     {
       "title": "Frigörelse i flera steg",
-      "text": "Lincolns emancipationsproklamation trädde i kraft den 1 januari 1863. Den förklarade de förslavade i utpekade områden som fortfarande gjorde uppror fria och öppnade uttryckligen för svarta mäns tjänst i unionens styrkor. Proklamationen gällde inte i alla slavstater. Där unionen saknade kontroll kunde ett beslut på papper inte heller ensamt ge faktisk frihet. Många förslavade människor flydde eller sökte skydd hos unionen. I december 1865 ratificerades det trettonde grundlagstillägget. Det förbjöd slaveri nationellt, med ett undantag för straff efter fällande dom.",
+      "text": "Unionens ursprungliga krigsmål var att bevara unionen. Under kriget blev frigörelsen också ett uttalat mål. Lincolns emancipationsproklamation trädde i kraft den 1 januari 1863. Den förklarade de förslavade i utpekade områden som fortfarande gjorde uppror fria och öppnade uttryckligen för svarta mäns tjänst i unionens styrkor. Proklamationen gällde inte i alla slavstater. Där unionen saknade kontroll kunde ett beslut på papper inte heller ensamt ge faktisk frihet. Många förslavade människor flydde eller sökte skydd hos unionen. I december 1865 ratificerades det trettonde grundlagstillägget. Det förbjöd slaveri nationellt, med ett undantag för straff efter fällande dom.",
       "sourceIds": [
         "emancipation",
         "amendment"
@@ -223,10 +225,11 @@
       "id": "kort-04",
       "moment": "krig",
       "front": "Varför var Vicksburg viktigt?",
-      "back": "Unionen fick kontroll över Mississippifloden och delade konfederationens territorium.",
+      "back": "Vicksburg kapitulerade den 4 juli 1863. Tillsammans med Port Hudsons kapitulation den 9 juli gav det unionen full kontroll över Mississippifloden.",
       "sourceIds": [
         "nps",
-        "vicksburg"
+        "vicksburg",
+        "port-hudson"
       ]
     },
     {
@@ -553,7 +556,7 @@
       "choices": [
         {
           "id": "a",
-          "text": "Den gav unionen kontroll över Mississippifloden"
+          "text": "Tillsammans med segern vid Port Hudson gav den unionen full kontroll över Mississippifloden"
         },
         {
           "id": "b",
@@ -565,10 +568,11 @@
         }
       ],
       "correct": "a",
-      "feedback": "Floden var en transportled. Kontrollen delade konfederationen geografiskt.",
+      "feedback": "Vicksburg föll den 4 juli 1863 och Port Hudson den 9 juli. Först då fick unionen full kontroll över denna viktiga transportled, som delade konfederationens territorium.",
       "sourceIds": [
         "nps",
-        "vicksburg"
+        "vicksburg",
+        "port-hudson"
       ]
     },
     {

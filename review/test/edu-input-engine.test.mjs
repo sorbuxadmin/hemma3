@@ -17,7 +17,7 @@ test('schema validates the pilot and rejects invalid imports', () => {
     x => x.questions[0].moment = 'missing',
     x => x.questions[0].correct = 'missing',
     x => x.questions[0].prompt = x.questions[1].prompt,
-    x => x.review = 'reviewed',
+    x => { x.review = 'reviewed'; delete x.reviewReference; },
   ];
   for (const mutate of mutations) {
     const candidate = structuredClone(data);

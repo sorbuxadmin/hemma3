@@ -1,6 +1,6 @@
 # EDU INPUT 0.4.0
 
-Motorn läser avsnitt ur `content/catalog.json`. Piloten om det amerikanska inbördeskriget är ett granskningsutkast för åk 8, märkt allmänkunskap. Öppna `edu-input.html?preview=1` i testmiljön och använd Hemmas vanliga session. Vanlig navigation visar bara godkända avsnitt. Förhandsgranskning och publicering är två skilda steg.
+Motorn läser avsnitt ur `content/catalog.json`. Piloten om det amerikanska inbördeskriget är granskad som allmänkunskap för åk 8 i innehållsrevision 2. Den separata slutliga produktionspubliceringen följer Core. Vanlig navigation visar godkända avsnitt. Förhandsgranskning av utkast använder `edu-input.html?preview=1` med Hemmas vanliga session.
 
 ## Importera och granska ett avsnitt
 
