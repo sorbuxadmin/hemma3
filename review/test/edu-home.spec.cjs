@@ -51,6 +51,7 @@ async function app(page, role) {
 for (const role of ['adult','admin','child']) test(role + ' opens personal EDU with the existing session and returns to their own Hemma view', async ({page})=>{
   await app(page, role);
   await page.goto('http://localhost/');
+  await page.getByRole('button',{name:'Moduler',exact:true}).click();
   await page.getByRole('link',{name:'Öppna Min EDU'}).click();
   await expect(page.getByRole('heading',{name:'Min EDU'})).toBeVisible();
   await expect(page.getByRole('link',{name:/Studieavsnitt/})).toContainText(role==='child'?'5 av 10':'8 av 10');

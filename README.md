@@ -7,6 +7,8 @@ Familjens externa minne. Del av Sorbux.
 - [Hemma 3.0](https://sorbuxadmin.github.io/hemma3/) – webbappen för uppgifter, anteckningar och Topic.
 - [EDU Geometri](https://sorbuxadmin.github.io/hemma3/geometri.html) – v0.9, acceptanstest återstår.
 
+- [HEMMA LAB](https://edu-preview.sorbux-admin.workers.dev/hemma-lab/) – permanent acceptans med en syntetisk familj. [Bygg- och återställningsinstruktion](review/hemma-lab.md).
+
 ## Dokumentation
 
 - [Hemma changelog](CHANGELOG.md)
