@@ -1,3 +1,9 @@
+# v1.0.0 – Nordic Family Hub
+
+- Mobil och desktop med fast navigation för Idag, Uppgifter, Familj, Moduler och Mer.
+- Personlig översikt, snabbregistrering och separat överblick över familjens gemensamma uppgifter. Privata uppgifter visas i den egna vyn.
+- Sammanhåller administrationen och återanvänder befintliga uppgifts-, barn- och EDU-flöden. Syntetisk acceptans i HEMMA LAB.
+
 # v0.8.0 – Anteckningar och Topic per hushåll
 
 - Vuxna kan lägga till, ändra och rensa anteckningar för vanliga och återkommande uppgifter. Barn kan läsa anteckningar på sina tilldelade gemensamma uppgifter.

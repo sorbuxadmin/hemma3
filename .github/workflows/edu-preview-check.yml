@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'review/**'
+      - 'index.html'
+      - 'hemma-hub.*'
       - 'edu-input/**'
       - 'edu-input.html'
       - 'edu-lx/**'
@@ -21,11 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node review/build-edu-preview.cjs
-      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1 axe-core@4.11.1
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test review/test/edu-preview.spec.cjs
+      - run: npx playwright test review/test/edu-preview.spec.cjs review/test/hemma-lab.spec.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: edu-lx-screenshots
-          path: test-results/**/lx-*.png
+          name: preview-screenshots
+          path: |
+            test-results/**/lx-*.png
+            test-results/**/hemma-lab-*.png
           retention-days: 14

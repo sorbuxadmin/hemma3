@@ -4,17 +4,24 @@ const { readFileSync } = require('node:fs');
 const pageUrl = 'http://localhost/index.html';
 const pageHtml = readFileSync('index.html', 'utf8');
 
+function hubAsset(route) {
+  const match = route.request().url().match(/^http:\/\/localhost\/(hemma-hub\.(css|js))$/);
+  if (!match) return route.abort();
+  return route.fulfill({ contentType: match[2] === 'css' ? 'text/css' : 'application/javascript', body: readFileSync(match[1]) });
+}
+
 test('adult creates, reveals, edits and clears notes and manages Topics', async ({ page }) => {
   const token = (Date.now() + 3600000) + '.' + 'c'.repeat(32);
   await page.route('**/*', route => route.request().url().startsWith(pageUrl)
     ? route.fulfill({ contentType: 'text/html', body: pageHtml })
-    : route.abort());
+    : hubAsset(route));
   await page.goto(pageUrl + '?demo=' + token);
+  await page.getByRole('button', { name: 'Uppgifter', exact: true }).click();
   await page.locator('#taskTitle').fill('Testuppgift');
   await page.locator('#newNoteDetails summary').click();
   await page.locator('#taskNote').fill('<b>Första raden</b>\nAndra raden');
   await page.locator('#taskForm button[type=submit], #taskForm button[aria-label="Lägg till uppgift"]').click();
-  const task = page.getByRole('button', { name: 'Ändra Testuppgift', exact: true });
+  const task = page.locator('.task').filter({has:page.getByRole('button', { name: 'Ändra Testuppgift', exact: true })});
   await expect(task).toBeVisible();
   await task.getByRole('button', { name: 'Visa anteckning' }).click();
   await expect(task.locator('.taskNoteText')).toHaveText('<b>Första raden</b>\nAndra raden', { useInnerText: true });
@@ -37,7 +44,7 @@ test('adult creates, reveals, edits and clears notes and manages Topics', async 
   await page.locator('#seriesForm').getByRole('button', { name: 'Spara' }).click();
   await expect(page.locator('#seriesList')).toContainText('Daglig testuppgift');
   await page.locator('#adminClose').click();
-  const series = page.getByRole('button', { name: 'Ändra Daglig testuppgift', exact: true });
+  const series = page.locator('.task').filter({has:page.getByRole('button', { name: 'Ändra Daglig testuppgift', exact: true })});
   await series.getByRole('button', { name: 'Visa anteckning' }).click();
   await expect(series.locator('.taskNoteText')).toHaveText('Daglig anteckning');
   await series.getByRole('button', { name: 'Visa anteckning' }).click();
@@ -76,7 +83,7 @@ test('child can read notes without editing or completing the task', async ({ pag
         }) };
       `
     });
-    return route.abort();
+    return hubAsset(route);
   });
   await page.goto(pageUrl);
   const note = page.getByText('Anteckning för Läsläxa', { exact: true });
