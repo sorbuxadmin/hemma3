@@ -84,6 +84,10 @@ write('_headers', [
 ].join('\n'));
 write('revision.json', JSON.stringify({ source, revision, live: { revision: live.revision, checked: live.checked }, subjects }, null, 2) + '\n');
 
+if (fs.existsSync(path.join(root, 'review/build-hemma-lab.cjs'))) {
+  require('./build-hemma-lab.cjs')({ root, out, read, write, replaceOnce, revision });
+}
+
 for (const file of fs.readdirSync(out, { recursive: true, withFileTypes: true })) {
   if (file.isFile() && /supabase\.co|cdn\.jsdelivr\.net\/npm\/@supabase|hemma3-auth|eyJhbGciOiJIUzI1NiIs/.test(fs.readFileSync(path.join(file.parentPath, file.name), 'utf8'))) {
     throw Error('Production credential or endpoint remains in ' + file.name);
