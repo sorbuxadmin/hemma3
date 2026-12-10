@@ -9,7 +9,7 @@ async function lab(page) {
   const external = [];
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/*', route => {
+  await page.context().route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== base) {
       external.push(url.origin);
@@ -80,6 +80,14 @@ test('LAB exercise covers navigation, personal and family data, role switching a
   await page.goBack();
   await page.getByRole('link',{name:/Till Hemma/}).click();
   await expect(page.getByRole('heading',{name:'Hej, Alex'})).toBeVisible();
+
+  await nav(page,'Moduler').click();
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('link',{name:/Så fungerar EDU/}).click();
+  const guide = await popup;
+  await expect(guide.getByRole('link',{name:'Till Hemma'})).toHaveAttribute('href', /demo=/);
+  await expect(guide.getByRole('link',{name:/geometri/i})).toHaveAttribute('href', /geometri\.html\?demo=/);
+  await guide.close();
 
   await nav(page,'Mer').click();
   await page.getByRole('button',{name:'Öppna administration'}).click();
