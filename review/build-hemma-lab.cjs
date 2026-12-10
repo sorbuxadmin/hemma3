@@ -14,7 +14,20 @@ module.exports = ({ root, out, read, write, replaceOnce, revision }) => {
   for (const entry of fs.readdirSync(out)) {
     if (!excluded.has(entry)) fs.cpSync(path.join(out, entry), path.join(out, 'hemma-lab', entry), { recursive: true });
   }
-  for (const file of ['hemma-hub.js', 'hemma-hub.css', 'edu-guide.html']) write('hemma-lab/' + file, read(file));
+  for (const file of ['hemma-hub.js', 'hemma-hub.css']) write('hemma-lab/' + file, read(file));
+  let guide = replaceOnce(read('edu-guide.html'), /<main>/g,
+    '<main><p><a href="./" id="lab-return">Till Hemma</a></p>', 'EDU guide body');
+  guide = replaceOnce(guide, /<\/main>/g, `<script>
+    {
+      const demo = new URLSearchParams(location.search).get('demo');
+      if (demo) for (const link of document.querySelectorAll('#lab-return, a[href="geometri.html"], a[href="algebra.html"]')) {
+        const url = new URL(link.href);
+        url.searchParams.set('demo', demo);
+        link.href = url.href;
+      }
+    }
+  </script></main>`, 'EDU guide demo routing');
+  write('hemma-lab/edu-guide.html', guide);
 
   let home = replaceOnce(read('index.html'), /^const SUPABASE_URL=[^;]+;\nconst KEY=[^;]+;\n/gm, '', 'Hemma Auth configuration');
   home = replaceOnce(home, /\}else\{const script=document\.createElement\('script'\);script\.src=[^\n]+$/gm,
