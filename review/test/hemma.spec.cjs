@@ -5,7 +5,7 @@ const pageUrl = 'http://localhost/index.html';
 const pageHtml = readFileSync('index.html', 'utf8');
 
 function hubAsset(route) {
-  const match = route.request().url().match(/^http:\/\/localhost\/(hemma-hub\.(css|js))$/);
+  const match = new URL(route.request().url()).origin.concat(new URL(route.request().url()).pathname).match(/^http:\/\/localhost\/(hemma-(?:hub|update)\.(css|js))$/);
   if (!match) return route.abort();
   return route.fulfill({ contentType: match[2] === 'css' ? 'text/css' : 'application/javascript', body: readFileSync(match[1]) });
 }

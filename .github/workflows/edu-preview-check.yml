@@ -25,7 +25,7 @@ jobs:
       - run: node review/build-edu-preview.cjs
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1 axe-core@4.11.1
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test review/test/edu-preview.spec.cjs review/test/hemma-lab.spec.cjs
+      - run: npx playwright test review/test/edu-preview.spec.cjs review/test/hemma-lab.spec.cjs review/test/hemma-update.spec.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: preview-screenshots

@@ -93,3 +93,6 @@ footer { color:var(--muted); margin-top:24px; }
 }
 #hubQuickStatus { margin:8px 0 0; }
 #hubQuickStatus:empty { display:none; }
+.hemma-update { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.hemma-update:has(button[hidden]) { display:none; }
+.hemma-update:not(:has(button[hidden])) { margin-bottom:12px; }

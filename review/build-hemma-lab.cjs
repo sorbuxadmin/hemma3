@@ -14,7 +14,7 @@ module.exports = ({ root, out, read, write, replaceOnce, revision }) => {
   for (const entry of fs.readdirSync(out)) {
     if (!excluded.has(entry)) fs.cpSync(path.join(out, entry), path.join(out, 'hemma-lab', entry), { recursive: true });
   }
-  for (const file of ['hemma-hub.js', 'hemma-hub.css']) write('hemma-lab/' + file, read(file));
+  for (const file of ['hemma-hub.js', 'hemma-hub.css', 'hemma-update.js', 'hemma-release.json']) write('hemma-lab/' + file, read(file));
   let guide = replaceOnce(read('edu-guide.html'), /<main>/g,
     '<main><p><a href="./" id="lab-return">Till Hemma</a></p>', 'EDU guide body');
   guide = replaceOnce(guide, /<\/main>/g, `<script>
@@ -29,14 +29,17 @@ module.exports = ({ root, out, read, write, replaceOnce, revision }) => {
   </script></main>`, 'EDU guide demo routing');
   write('hemma-lab/edu-guide.html', guide);
 
-  let home = replaceOnce(read('index.html'), /^const SUPABASE_URL=[^;]+;\nconst KEY=[^;]+;\n/gm, '', 'Hemma Auth configuration');
+  const release = JSON.parse(read('hemma-release.json')).revision;
+  const sourceHtml = read('index.html');
+  if (sourceHtml.match(/<meta name="hemma-revision" content="([^"]+)">/)?.[1] !== release) throw Error('Hemma release marker and manifest differ');
+  let home = replaceOnce(sourceHtml, /^const SUPABASE_URL=[^;]+;\nconst KEY=[^;]+;\n/gm, '', 'Hemma Auth configuration');
   home = replaceOnce(home, /\}else\{const script=document\.createElement\('script'\);script\.src=[^\n]+$/gm,
     '}', 'Hemma Auth bootstrap');
   home = replaceOnce(home, /for\(const q of people\)if\(!q\.role\)q\.role=\[[^\]]+\]\.includes\(q\.id\)\?'child':'adult';/g,
     '', 'production-only profile hints');
   home = replaceOnce(home, /<html lang="sv"([^>]*)>/g, '<html lang="sv"$1 data-hemma-lab="true">', 'Hemma LAB marker');
-  home = replaceOnce(home, /<script src="\.\/hemma-hub\.js"><\/script>/g,
-    '<script src="./lab-entry.js"></script><script src="./hemma-hub.js"></script>', 'Hemma LAB bootstrap');
+  home = replaceOnce(home, /(<script src="\.\/hemma-hub\.js[^"]*"><\/script>)/g,
+    '<script src="./lab-entry.js"></script>$1', 'Hemma LAB bootstrap');
   home = replaceOnce(home, /<strong id="demoBadge" hidden> · DEMO<\/strong>/g,
     '<strong id="demoBadge"> · HEMMA LAB</strong>', 'Hemma LAB badge');
   write('hemma-lab/index.html', home);
@@ -44,5 +47,5 @@ module.exports = ({ root, out, read, write, replaceOnce, revision }) => {
   write('hemma-lab/revision.json', JSON.stringify({ environment: 'HEMMA LAB', source, revision }, null, 2) + '\n');
 
   const headers = fs.readFileSync(path.join(out, '_headers'), 'utf8');
-  write('_headers', headers + '/hemma-lab/revision.json\n  Cache-Control: no-store\n');
+  write('_headers', headers + '/hemma-lab/revision.json\n  Cache-Control: no-store\n/hemma-lab/hemma-release.json\n  Cache-Control: no-store\n');
 };

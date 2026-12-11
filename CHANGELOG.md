@@ -1,3 +1,7 @@
+# v1.0.1 – Versionskontroll på hemskärmen
+
+- Kontrollerar ny version vid start och återgång. Uppdateringsknappen bevarar samma adress och session och väntar på att osparat arbete avslutas.
+
 # v1.0.0 – Nordic Family Hub
 
 - Mobil och desktop med fast navigation för Idag, Uppgifter, Familj, Moduler och Mer.
