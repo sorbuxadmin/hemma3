@@ -11,6 +11,7 @@ let hubView = 'today';
 
 function initHub() {
   const nav = $('hubNav');
+  trackHemmaKeyboard();
   for (const [view, title, icon] of hubViews) {
     const button = make('button', '', title);
     button.type = 'button';
@@ -43,6 +44,23 @@ function initHub() {
   };
 }
 
+function trackHemmaKeyboard() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const root = document.documentElement;
+  function fit() {
+    const input = document.activeElement?.matches('textarea, input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"]');
+    const height = Math.round(viewport.height);
+    const keyboard = matchMedia('(pointer: coarse)').matches && input
+      && Math.abs(viewport.scale - 1) < 0.02 && root.clientHeight - height > 120;
+    if (keyboard) root.style.setProperty('--hemma-keyboard-height', height + 'px');
+    else root.style.removeProperty('--hemma-keyboard-height');
+  }
+  viewport.addEventListener('resize', fit);
+  document.addEventListener('focusin', fit);
+  document.addEventListener('focusout', () => requestAnimationFrame(fit));
+}
+
 function showHub(view, focus = false) {
   hubView = view;
   const isChild = authenticatedChild;
@@ -65,7 +83,7 @@ function showHub(view, focus = false) {
       heading.tabIndex = -1;
       heading.focus({preventScroll:true});
     }
-    window.scrollTo(0, 0);
+    document.querySelector("body > main").scrollTop = 0;
   }
 }
 

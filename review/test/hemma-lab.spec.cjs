@@ -138,3 +138,50 @@ test('today, tasks, family and navigation pass accessibility smoke', async ({pag
     expect(result.violations.map(({id,nodes})=>[id,nodes.map(node=>node.target)]), view).toEqual([]);
   }
 });
+
+test.describe('mobile app shell', () => {
+  test.use({hasTouch:true, isMobile:true});
+
+  test('only the content scrolls and a keyboard resize keeps the form reachable', async ({page}, testInfo) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(() => Object.defineProperty(navigator,'standalone',{value:true}));
+    await lab(page);
+
+    for (const [width,height] of [[390,844],[932,430]]) {
+      await page.setViewportSize({width,height});
+      await nav(page,'Uppgifter').click();
+      const bounds = () => page.evaluate(() => {
+        const main = document.querySelector('body > main');
+        const header = document.querySelector('body > header').getBoundingClientRect();
+        const nav = document.getElementById('hubNav').getBoundingClientRect();
+        return {
+          header:header.top, nav:nav.bottom, rootX:window.scrollX, rootY:window.scrollY,
+          mainX:main.scrollLeft, mainY:main.scrollTop, width:document.documentElement.scrollWidth,
+          viewport:document.documentElement.clientWidth, color:getComputedStyle(document.querySelector('body > header')).backgroundColor,
+        };
+      });
+      const start = await bounds();
+      expect(start.color).toBe('rgb(23, 62, 53)');
+      expect(start.width).toBe(start.viewport);
+      await page.locator('body > main').evaluate(main => main.scrollTo(120,500));
+      const scrolled = await bounds();
+      expect(scrolled.mainY).toBeGreaterThan(0);
+      expect(scrolled).toMatchObject({header:start.header,nav:start.nav,rootX:0,rootY:0,mainX:0});
+      await nav(page,'Idag').click();
+      expect((await bounds()).mainY).toBe(0);
+      await page.screenshot({path:testInfo.outputPath(width < 400 ? 'hemma-lab-shell-portrait.png' : 'hemma-lab-shell-landscape.png')});
+    }
+
+    await page.setViewportSize({width:390,height:844});
+    const title = page.locator('#taskTitle');
+    await title.fill('Osparad text vid tangentbord');
+    await page.evaluate(() => {
+      Object.defineProperty(visualViewport,'height',{configurable:true,value:460});
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await expect.poll(() => page.evaluate(() => Math.round(document.body.getBoundingClientRect().height))).toBe(460);
+    await expect(title).toHaveValue('Osparad text vid tangentbord');
+    await title.blur();
+    await expect.poll(() => page.evaluate(() => Math.round(document.body.getBoundingClientRect().height))).toBe(844);
+  });
+});

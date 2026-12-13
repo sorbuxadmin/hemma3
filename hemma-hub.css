@@ -11,17 +11,47 @@
   --radius: 17px;
   --sidebar: 208px;
 }
-html, body { background:var(--paper); color:var(--ink); }
-body { font: 16px/1.45 system-ui, sans-serif; min-height:100dvh; }
+html { height:100%; background:var(--forest); overflow:hidden; }
+body {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  margin:0;
+  height:100%;
+  height:var(--hemma-keyboard-height, 100dvh);
+  overflow:hidden;
+  color:var(--ink);
+  background:var(--forest);
+  font:16px/1.45 system-ui, sans-serif;
+}
 [hidden] { display:none !important; }
 :focus-visible { outline:3px solid #326753 !important; outline-offset:3px; }
-body > header { background:var(--forest); padding:14px 0; }
+body > header {
+  grid-row:1;
+  background:var(--forest);
+  padding:calc(6px + env(safe-area-inset-top)) env(safe-area-inset-right) 6px env(safe-area-inset-left);
+}
 body > header :focus-visible, .hub-intro :focus-visible, .hub-nav :focus-visible { outline-color:#e1f3a5 !important; }
-.banner { box-sizing:border-box; max-width:1100px; padding-inline:20px; }
-.banner h1 { font-size:clamp(21px,4vw,27px); letter-spacing:-.04em; }
+.banner { box-sizing:border-box; max-width:1100px; padding-inline:16px; }
+.banner h1 { font-size:clamp(19px,4vw,24px); letter-spacing:-.04em; }
 .banner p { margin:2px 0 0; color:#d5e5d9; }
 #username { border:1px solid #91ae9c; background:#21493e; border-radius:50%; min-width:44px; min-height:44px; text-transform:uppercase; }
-body > main { box-sizing:border-box; max-width:1100px; margin:auto; padding:16px 16px calc(88px + env(safe-area-inset-bottom)); }
+body > main {
+  grid-row:2;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  overflow:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  background:var(--paper);
+  padding:12px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  scroll-padding:12px;
+}
+body:has(.hub-nav:not([hidden])) > main { padding-bottom:16px; }
+#app, #childView, #login, main > footer { max-width:1100px; margin-inline:auto; }
+#childView { overflow-wrap:anywhere; }
 #message:empty { display:none; }
 .hub-intro { overflow:hidden; position:relative; border-radius:22px; background:radial-gradient(ellipse at 92% 120%, #386456, transparent 63%), var(--forest); color:white; padding:clamp(22px,5vw,39px); margin-block:0 16px; }
 .hub-intro h2 { font-size:clamp(33px,6vw,57px); letter-spacing:-.055em; line-height:1.04; margin:4px 0 8px; overflow-wrap:anywhere; }
@@ -42,7 +72,7 @@ body > main { box-sizing:border-box; max-width:1100px; margin:auto; padding:16px
 .hub-person h3::before { content:''; flex:none; width:15px; height:15px; border-radius:50%; background:var(--persona); border:1px solid #52695a; }
 .hub-person ul { margin:0; padding-inline-start:20px; overflow-wrap:anywhere; }
 .hub-settings button { margin:0 4px 6px 0; }
-.hub-nav { z-index:5; position:fixed; bottom:0; inset-inline:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:5px 5px calc(5px + env(safe-area-inset-bottom)); background:var(--forest); border-top:1px solid #426758; box-shadow:0 -4px 20px #173e3522; }
+.hub-nav { grid-row:3; z-index:5; min-width:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:5px max(5px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left)); background:var(--forest); border-top:1px solid #426758; }
 .hub-nav button { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:3px; min-height:53px; min-width:0; padding:4px 1px; border:0; color:#e4eee7; background:transparent; font:650 clamp(10px,2.7vw,13px)/1.15 system-ui,sans-serif; }
 .hub-nav svg { width:21px; height:21px; flex:none; }
 .hub-nav [aria-current=page] { background:#dcebdd; color:#173e35; border-radius:10px; }
@@ -58,7 +88,7 @@ body > main { box-sizing:border-box; max-width:1100px; margin:auto; padding:16px
 #app .ownerInitial { color:var(--forest); }
 #app .task .timeToggle { min-width:34px; min-height:28px; }
 #app .task input[type=checkbox], #childView .task input[type=checkbox] { accent-color:var(--forest); flex:none; }
-#childView { max-width:none; padding:16px; }
+#childView { padding:16px; }
 #childName { margin:0 0 10px; }
 #childEduLinks { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 #childEduLinks a { padding:8px 12px; }
@@ -71,10 +101,10 @@ footer { color:var(--muted); margin-top:24px; }
   .hub-dashboard { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .hub-family { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-@media (min-width:900px) {
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
   body:has(.hub-nav:not([hidden])) > header { padding-left:var(--sidebar); box-sizing:border-box; }
-  body:has(.hub-nav:not([hidden])) > main { margin-left:var(--sidebar); max-width:calc(1100px + 3vw); padding:24px clamp(20px,4vw,52px) 25px; }
-  .hub-nav { top:0; right:auto; width:var(--sidebar); box-sizing:border-box; grid-template-columns:1fr; grid-auto-rows:min-content; gap:7px; padding:94px 15px 20px; border-top:0; border-right:1px solid #426758; box-shadow:none; }
+  body:has(.hub-nav:not([hidden])) > main { margin-left:var(--sidebar); width:calc(100% - var(--sidebar)); padding:24px clamp(20px,4vw,52px) 25px; }
+  .hub-nav { position:fixed; inset:0 auto 0 0; width:var(--sidebar); box-sizing:border-box; grid-template-columns:1fr; grid-auto-rows:min-content; gap:7px; padding:94px 15px 20px; border-top:0; border-right:1px solid #426758; box-shadow:none; }
   .hub-nav button { flex-direction:row; justify-content:flex-start; min-height:49px; padding-inline:14px; gap:13px; font-size:15px; }
   .hub-dashboard, .hub-family { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
@@ -96,3 +126,16 @@ footer { color:var(--muted); margin-top:24px; }
 .hemma-update { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .hemma-update:has(button[hidden]) { display:none; }
 .hemma-update:not(:has(button[hidden])) { margin-bottom:12px; }
+
+/* Fit top-layer dialogs within the available content viewport, including iPhone landscape. */
+body > :is(dialog, #adminDialog, #editor, #principlesDialog) {
+  max-width:calc(100% - max(24px, env(safe-area-inset-left) + env(safe-area-inset-right)));
+  max-height:calc(var(--hemma-keyboard-height, 100dvh) - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+  .banner p { display:none; }
+  .hub-nav button { min-height:44px; flex-direction:row; gap:5px; }
+}
+body > main:focus-visible { outline-offset:-3px; }
