@@ -2,7 +2,7 @@ const {test, expect} = require('@playwright/test');
 const {readFileSync} = require('node:fs');
 
 test('standalone resume detects a revision and never reloads a draft or changes session storage', async ({page}) => {
-  let manifest = '1.0.1';
+  let manifest = '1.0.2';
   const checks = new Set();
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'standalone', {value:true});
@@ -18,7 +18,7 @@ test('standalone resume detects a revision and never reloads a draft or changes 
     const type = {html:'text/html',js:'application/javascript',css:'text/css'}[file.split('.').pop()];
     if (!type || url.hostname !== 'localhost') return route.abort();
     let body = readFileSync('edu-preview-dist/hemma-lab/' + file, 'utf8');
-    if (file === 'index.html' && url.searchParams.has('_hemma')) body = body.replace('name="hemma-revision" content="1.0.1"', 'name="hemma-revision" content="1.0.2"');
+    if (file === 'index.html' && url.searchParams.has('_hemma')) body = body.replace('name="hemma-revision" content="1.0.2"', 'name="hemma-revision" content="1.0.3"');
     return route.fulfill({contentType:type,body});
   });
   await page.clock.install();
@@ -27,7 +27,7 @@ test('standalone resume detects a revision and never reloads a draft or changes 
   await expect(page.getByRole('heading',{name:'Hej, Alex'})).toBeVisible();
   await expect(update).toBeHidden();
   await expect.poll(() => checks.size).toBe(1);
-  manifest = '1.0.2';
+  manifest = '1.0.3';
   await page.clock.fastForward(1600);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await expect(update).toBeVisible();
@@ -39,7 +39,7 @@ test('standalone resume detects a revision and never reloads a draft or changes 
   expect(page.url()).toBe(original);
   await page.locator('#taskTitle').clear();
   await update.click();
-  await expect(page).toHaveURL(/_hemma=1\.0\.2-/);
+  await expect(page).toHaveURL(/_hemma=1\.0\.3-/);
   expect(new URL(page.url()).searchParams.get('demo')).toBe(new URL(original).searchParams.get('demo'));
   await expect(update).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('hemma3-auth'))).toBe('synthetic-session');
