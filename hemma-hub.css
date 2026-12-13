@@ -138,3 +138,4 @@ body > :is(dialog, #adminDialog, #editor, #principlesDialog) {
   .banner p { display:none; }
   .hub-nav button { min-height:44px; flex-direction:row; gap:5px; }
 }
+body > main:focus-visible { outline-offset:-3px; }
