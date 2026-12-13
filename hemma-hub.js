@@ -88,6 +88,7 @@ function showHub(view, focus = false) {
 }
 
 function resetHub() {
+  if (typeof resetLabFamilyInbox === 'function') resetLabFamilyInbox();
   $('hubNav').hidden = true;
   hubView = 'today';
   for (const id of ['hubPriority','hubAgenda','hubMine','hubFamily','childEduLinks']) $(id).replaceChildren();
@@ -129,7 +130,8 @@ function renderHub() {
   fill($('hubMine'), ownOrUnassigned.filter(task => task.owner_id === user.id && task.priority !== 'high' && !task.due_date).slice(0,4));
   const shared = tasks.filter(task => task.visibility === 'shared' && task.status !== 'done');
   const household = people.map(person => [person.display_name, person.color, shared.filter(task => task.owner_id === person.id)]);
-  household.push(['Otilldelat', '#E9E9E9', shared.filter(task => !task.owner_id)]);
+  const inboxEnabled = typeof labInboxAvailable === 'function' && labInboxAvailable();
+  household.push([inboxEnabled ? 'Gemensamt' : 'Otilldelat', '#E9E9E9', shared.filter(task => !task.owner_id)]);
   $('hubFamily').replaceChildren(...household.map(([label, color, list]) => {
     const card = make('section', 'hub-card hub-person');
     const heading = make('h3', '', label);
@@ -143,6 +145,7 @@ function renderHub() {
     return card;
   }));
   for (const link of document.querySelectorAll('#hubEdu, .hub-module a')) hubEduLink(link);
+  if (typeof renderLabFamilyInbox === 'function') renderLabFamilyInbox();
 }
 
 function renderChildHub() {
@@ -166,7 +169,7 @@ function demoChildRpc(name, body) {
   const today = todayISO();
   const weekday = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7 + 1;
   const assigned = demoState.tasks.filter(task => {
-    if (task.visibility !== 'shared' || task.owner_id !== person.id) return false;
+    if (task.inbox_source_id || task.visibility !== 'shared' || task.owner_id !== person.id) return false;
     if (!task.recurrence_type || task.recurrence_type === 'none') return true;
     return task.status !== 'done' && task.recurrence_start <= today
       && (task.recurrence_type === 'daily' || task.recurrence_days?.includes(weekday));
