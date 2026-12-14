@@ -14,7 +14,7 @@ module.exports = ({ root, out, read, write, replaceOnce, revision }) => {
   for (const entry of fs.readdirSync(out)) {
     if (!excluded.has(entry)) fs.cpSync(path.join(out, entry), path.join(out, 'hemma-lab', entry), { recursive: true });
   }
-  for (const file of ['hemma-hub.js', 'hemma-hub.css', 'hemma-update.js', 'hemma-family-inbox.js', 'hemma-release.json']) write('hemma-lab/' + file, read(file));
+  for (const file of ['hemma-hub.js', 'hemma-hub.css', 'hemma-update.js', 'hemma-family-inbox.js', 'hemma-document-reader.js', 'hemma-document-import.js', 'hemma-release.json']) write('hemma-lab/' + file, read(file));
   let guide = replaceOnce(read('edu-guide.html'), /<main>/g,
     '<main><p><a href="./" id="lab-return">Till Hemma</a></p>', 'EDU guide body');
   guide = replaceOnce(guide, /<\/main>/g, `<script>

@@ -5,7 +5,7 @@ const pageUrl = 'http://localhost/index.html';
 const pageHtml = readFileSync('index.html', 'utf8');
 
 function hubAsset(route) {
-  const match = new URL(route.request().url()).origin.concat(new URL(route.request().url()).pathname).match(/^http:\/\/localhost\/(hemma-(?:hub|update|family-inbox)\.(css|js))$/);
+  const match = new URL(route.request().url()).origin.concat(new URL(route.request().url()).pathname).match(/^http:\/\/localhost\/(hemma-(?:hub|update|family-inbox|document-reader|document-import)\.(css|js))$/);
   if (!match) return route.abort();
   return route.fulfill({ contentType: match[2] === 'css' ? 'text/css' : 'application/javascript', body: readFileSync(match[1]) });
 }
@@ -123,6 +123,16 @@ test('signed-in adult loads the household inbox and creates a shared task from i
         async rpc(name,args){
           window.inboxCalls.push({name,args});
           if (name==='family_inbox_list') return {data:[{...row}]};
+          if (name==='family_inbox_import_options') return {data:[
+            {source:'Unikum',subject:'Testbarn'},{source:'Unikum',subject:'Annat testbarn'},
+            {source:'Pysslingen',subject:'Yngre testbarn'}
+          ]};
+          if (name==='family_inbox_import_save') return {data:{duplicate:true}};
+          if (name==='family_inbox_import_task') {
+            tasks.push({id:args.p_request,title:args.p_title,description:args.p_note,
+              status:'todo',visibility:'shared',owner_id:null,priority:'normal'});
+            return {data:args.p_request};
+          }
           if (name==='family_inbox_mark_seen') {row.is_new=false;return {data:null}}
           if (name==='family_inbox_create_task') {
             row.task_id='task'; row.task_status='todo';
@@ -160,4 +170,36 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   await expect(family).toHaveAccessibleName('Familj, 1 ny post');
   await notice.getByRole('button',{name:'Visa'}).click();
   await expect(page.getByRole('region',{name:'Familjeinkorg'})).toBeVisible();
+  await page.getByRole('button',{name:'Importera underlag'}).click();
+  const importer = page.getByRole('dialog',{name:'Importera underlag'});
+  const source = importer.getByLabel('Källa');
+  await source.selectOption('Pysslingen');
+  await expect(importer.getByLabel('Barn').locator('option')).toHaveText(['Gemensamt / inget barn','Yngre testbarn']);
+  await source.selectOption('Unikum');
+  await expect(importer.getByLabel('Barn').locator('option')).toHaveText(['Gemensamt / inget barn','Testbarn','Annat testbarn']);
+  await importer.getByLabel('Barn').selectOption('Testbarn');
+  await importer.getByLabel('Klistra in skärmdump eller text').fill('Veckobrev\nBekräfta barnpassning.');
+  await importer.getByLabel('Sammanfattning').fill('Förskolan stänger på fredag.');
+  const publication = await page.evaluate(() => todayISO());
+  await importer.getByLabel('Publiceringsdatum').fill(publication);
+  await expect(importer.getByLabel('Förslag på gemensam uppgift (frivilligt)')).toHaveValue('Bekräfta barnpassning.');
+  await importer.getByRole('button',{name:'Spara i Familjeinkorgen'}).click();
+  await expect(importer.getByRole('alert')).toContainText('finns redan');
+  expect(await page.evaluate(() => window.inboxCalls.find(call=>call.name==='family_inbox_import_save').args)).toMatchObject({
+    p_source:'Unikum',p_subject:'Testbarn',p_title:'Veckobrev',p_summary:'Förskolan stänger på fredag.',
+    p_task_title:'Bekräfta barnpassning.',p_fingerprint:expect.stringMatching(/^[a-f0-9]{64}$/)
+  });
+  await source.selectOption('other');
+  await expect(importer.getByLabel('Barn')).toBeHidden();
+  await expect(importer.getByLabel('Uppgift',{exact:true})).toHaveValue('Bekräfta barnpassning.');
+  await importer.getByLabel('Uppgift',{exact:true}).fill('Betala räkningen');
+  await importer.getByLabel('Anteckning (frivillig)').fill('Kontrollera beloppet.');
+  await importer.getByRole('button',{name:'Skapa gemensam uppgift'}).click();
+  await expect(importer).toBeHidden();
+  expect(await page.evaluate(() => window.inboxCalls.find(call=>call.name==='family_inbox_import_task').args)).toMatchObject({
+    p_household:'home-a',p_title:'Betala räkningen',p_note:'Kontrollera beloppet.',
+    p_request:expect.stringMatching(/^[a-f0-9-]{36}$/)
+  });
+
 });
+
