@@ -88,7 +88,7 @@ function showHub(view, focus = false) {
 }
 
 function resetHub() {
-  if (typeof resetLabFamilyInbox === 'function') resetLabFamilyInbox();
+  if (typeof resetFamilyInbox === 'function') resetFamilyInbox();
   $('hubNav').hidden = true;
   hubView = 'today';
   for (const id of ['hubPriority','hubAgenda','hubMine','hubFamily','childEduLinks']) $(id).replaceChildren();
@@ -130,7 +130,7 @@ function renderHub() {
   fill($('hubMine'), ownOrUnassigned.filter(task => task.owner_id === user.id && task.priority !== 'high' && !task.due_date).slice(0,4));
   const shared = tasks.filter(task => task.visibility === 'shared' && task.status !== 'done');
   const household = people.map(person => [person.display_name, person.color, shared.filter(task => task.owner_id === person.id)]);
-  const inboxEnabled = typeof labInboxAvailable === 'function' && labInboxAvailable();
+  const inboxEnabled = typeof familyInboxEnabled === 'function' && familyInboxEnabled();
   household.push([inboxEnabled ? 'Gemensamt' : 'Otilldelat', '#E9E9E9', shared.filter(task => !task.owner_id)]);
   $('hubFamily').replaceChildren(...household.map(([label, color, list]) => {
     const card = make('section', 'hub-card hub-person');
@@ -145,7 +145,7 @@ function renderHub() {
     return card;
   }));
   for (const link of document.querySelectorAll('#hubEdu, .hub-module a')) hubEduLink(link);
-  if (typeof renderLabFamilyInbox === 'function') renderLabFamilyInbox();
+  if (typeof renderFamilyInbox === 'function') renderFamilyInbox();
 }
 
 function renderChildHub() {

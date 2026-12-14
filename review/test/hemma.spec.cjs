@@ -5,7 +5,7 @@ const pageUrl = 'http://localhost/index.html';
 const pageHtml = readFileSync('index.html', 'utf8');
 
 function hubAsset(route) {
-  const match = new URL(route.request().url()).origin.concat(new URL(route.request().url()).pathname).match(/^http:\/\/localhost\/(hemma-(?:hub|update)\.(css|js))$/);
+  const match = new URL(route.request().url()).origin.concat(new URL(route.request().url()).pathname).match(/^http:\/\/localhost\/(hemma-(?:hub|update|family-inbox)\.(css|js))$/);
   if (!match) return route.abort();
   return route.fulfill({ contentType: match[2] === 'css' ? 'text/css' : 'application/javascript', body: readFileSync(match[1]) });
 }
@@ -97,4 +97,54 @@ test('child can read notes without editing or completing the task', async ({ pag
   ]);
   await page.locator('#childLogout').click();
   await expect(page.locator('#childTasks')).toBeEmpty();
+});
+
+test('signed-in adult loads the household inbox and creates a shared task from its source', async ({ page }) => {
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (url === pageUrl) return route.fulfill({ contentType:'text/html', body:pageHtml });
+    if (!url.includes('supabase-js')) return hubAsset(route);
+    return route.fulfill({contentType:'application/javascript',body:`{
+      const tasks=[], row={id:'entry',source:'Unikum',subject:'Testbarn',title:'Utflykt',summary:'Ta med matsäck.',
+        date:'2026-12-17',task_title:'Packa matsäck',task_due:null,revision:1,is_new:true};
+      window.inboxCalls=[];
+      window.supabase={createClient:()=>({
+        auth:{getSession:async()=>({data:{session:{user:{id:'adult-a',email:'synthetic@example.test'}}}}),
+          onAuthStateChange:()=>{},signOut:async()=>({})},
+        from(table){
+          const result={data:{profiles:[{id:'adult-a',display_name:'Vuxen',color:'#DCEAF8'}],
+            tasks,categories:[],task_completions:[]}[table]};
+          const q={select:()=>q,eq:()=>q,order:()=>q,range:()=>q,
+            maybeSingle:async()=>({data:{household_id:'home-a',role:'adult'}}),
+            then:resolve=>Promise.resolve(result).then(resolve)};
+          return q;
+        },
+        async rpc(name,args){
+          window.inboxCalls.push({name,args});
+          if (name==='family_inbox_list') return {data:[{...row}]};
+          if (name==='family_inbox_mark_seen') {row.is_new=false;return {data:null}}
+          if (name==='family_inbox_create_task') {
+            row.task_id='task'; row.task_status='todo';
+            tasks.push({id:'task',title:args.p_title,status:'todo',visibility:'shared',owner_id:null,priority:'normal'});
+            return {data:'task'};
+          }
+          return {data:null};
+        }
+      })};
+    }`});
+  });
+  await page.goto(pageUrl);
+  const shortcut=page.locator('#familyInboxShortcut');
+  await expect(shortcut).toHaveText('Familjeinkorg · 1 ny');
+  await shortcut.click();
+  await page.getByRole('button',{name:'Markera nya som lästa'}).click();
+  await expect(shortcut).toHaveText('Familjeinkorg');
+  await page.getByRole('button',{name:'Skapa uppgift',exact:true}).click();
+  await page.getByRole('button',{name:'Skapa gemensam uppgift'}).click();
+  await expect(page.getByRole('status').filter({hasText:'Gemensam uppgift skapad'})).toHaveCount(1);
+  const calls = await page.evaluate(() => window.inboxCalls);
+  expect(calls.find(call=>call.name==='family_inbox_mark_seen').args).toEqual({p_household:'home-a',p_items:[{id:'entry',revision:1}]});
+  expect(calls.find(call=>call.name==='family_inbox_create_task').args).toEqual({
+    p_household:'home-a',p_item:'entry',p_revision:1,p_title:'Packa matsäck',p_due:null,
+  });
 });
