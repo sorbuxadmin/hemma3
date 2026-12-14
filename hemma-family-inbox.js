@@ -1,0 +1,227 @@
+'use strict';
+
+let inboxRows = [], inboxEnabledForHousehold = false, inboxLoadedAt = 0, inboxLoading = null;
+
+function familyInboxAvailable() {
+  if (!user || !household || authenticatedChild) return false;
+  return !demoMode || (document.documentElement.dataset.hemmaLab === 'true'
+    && typeof labInboxEntries === 'function' && demoState.active === user.id
+    && demoState.people.some(person => person.id === user.id && ['admin','adult'].includes(person.role)));
+}
+
+function familyInboxTaskEntry(task) {
+  if (!familyInboxAvailable()) return null;
+  return demoMode ? labInboxEntries().find(entry => entry.id === task.inbox_source_id)
+    : inboxRows.find(entry => entry.task_id === task.id);
+}
+
+function familyInboxEnabled() {
+  return familyInboxAvailable() && (demoMode || inboxEnabledForHousehold);
+}
+
+async function refreshFamilyInbox(force = false) {
+  if (!familyInboxAvailable() || demoMode || (!force && Date.now() - inboxLoadedAt < 30000)) return;
+  const sessionEpoch = epoch;
+  if (inboxLoading) {
+    if (!force) return inboxLoading;
+    await inboxLoading;
+    if (epoch !== sessionEpoch || !familyInboxAvailable() || demoMode) return;
+  }
+  inboxLoadedAt = Date.now();
+  const pending = db.rpc('family_inbox_list',{p_household:household}).then(result => {
+    if (epoch !== sessionEpoch) return;
+    if (result.error) {
+      if (result.error.code !== 'PGRST202' && $('familyInbox')) msg('Kunde inte hämta Familjeinkorgen.');
+      return;
+    }
+    inboxRows = Array.isArray(result.data) ? result.data : [];
+    inboxEnabledForHousehold = Array.isArray(result.data);
+    render();
+  }).catch(() => {
+    if (epoch === sessionEpoch && $('familyInbox')) msg('Kunde inte hämta Familjeinkorgen.');
+  }).finally(() => {
+    if (inboxLoading === pending) inboxLoading = null;
+  });
+  inboxLoading = pending;
+  return pending;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) void refreshFamilyInbox(true);
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) void refreshFamilyInbox(true);
+});
+
+function resetFamilyInbox() {
+  inboxRows = [];
+  inboxEnabledForHousehold = false;
+  inboxLoadedAt = 0;
+  inboxLoading = null;
+  for (const id of ['familyInbox','familyInboxShortcut','familyInboxTaskDialog']) $(id)?.remove();
+}
+
+function showFamilyInboxEntry(id) {
+  if (!familyInboxAvailable()) return;
+  showHub('family', true);
+  const heading = $(id ? 'familyInbox-' + id : 'familyInboxHeading');
+  heading?.focus();
+  heading?.scrollIntoView({block:'start'});
+}
+
+function familyInboxTaskSource(task, container) {
+  const entry = familyInboxTaskEntry(task);
+  if (!entry) return;
+  const link = make('button', 'secondary', 'Visa underlag');
+  link.type = 'button';
+  link.onclick = () => showFamilyInboxEntry(entry.id);
+  container.append(link);
+}
+
+function openFamilyInboxTask(entry) {
+  if (!familyInboxAvailable() || !(entry.taskTitle || entry.task_title) || entry.task_id || (demoMode && demoState.tasks.some(task => task.inbox_source_id === entry.id))) return;
+  const dialog = make('dialog');
+  dialog.id = 'familyInboxTaskDialog';
+  dialog.setAttribute('aria-labelledby','familyInboxTaskHeading');
+  const form = make('form');
+  const heading = make('h2','', 'Ny gemensam uppgift');
+  heading.id = 'familyInboxTaskHeading';
+  const titleLabel = make('label','', 'Titel');
+  const title = make('input');
+  title.value = entry.taskTitle || entry.task_title;
+  title.maxLength = 250;
+  title.required = true;
+  title.autofocus = true;
+  titleLabel.append(title);
+  const dateLabel = make('label','', 'Klart senast');
+  const date = make('input');
+  date.type = 'date';
+  date.value = entry.due || entry.task_due || '';
+  dateLabel.append(date);
+  const buttons = make('div','hub-shortcuts');
+  const cancel = make('button','secondary','Avbryt');
+  cancel.type = 'button';
+  cancel.onclick = () => dialog.close();
+  const submit = make('button','', 'Skapa gemensam uppgift');
+  submit.type = 'submit';
+  buttons.append(cancel,submit);
+  const error = make('p','error');
+  error.setAttribute('role','alert');
+  form.append(heading,make('p','meta', entry.source + ' · ' + entry.subject),titleLabel,dateLabel,
+    make('p','meta','Båda vuxna ser uppgiften och kan markera den som klar.'),buttons,error);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const taskTitle = title.value.trim();
+    if (!taskTitle || !familyInboxAvailable() || submit.disabled) return;
+    if (demoMode && !demoCheck()) return;
+    const sessionEpoch = epoch;
+    submit.disabled = true;
+    try {
+      if (demoMode) {
+        if (!demoState.tasks.some(task => task.inbox_source_id === entry.id)) {
+          addDemoTask({household_id:household, title:taskTitle, description:null, category_id:null,
+            owner_id:null, created_by:user.id, visibility:'shared', priority:'normal',
+            due_date:date.value || null, inbox_source_id:entry.id});
+        }
+      } else {
+        unwrap(await db.rpc('family_inbox_create_task',{p_household:household,p_item:entry.id,
+          p_revision:entry.revision,p_title:taskTitle,p_due:date.value || null}));
+        if (epoch !== sessionEpoch) return;
+        await refreshFamilyInbox(true);
+      }
+      if (epoch !== sessionEpoch) return;
+      dialog.close();
+      await load();
+      if (epoch === sessionEpoch) showFamilyInboxEntry(entry.id);
+    } catch {
+      if (epoch === sessionEpoch) error.textContent = 'Kunde inte spara uppgiften. Uppdatera inkorgen och försök igen.';
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  dialog.append(form);
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function renderFamilyInbox() {
+  if (!familyInboxAvailable()) return;
+  if (!demoMode && !inboxLoadedAt) void refreshFamilyInbox();
+  const rows = demoMode ? labInboxEntries() : inboxRows;
+  if (!demoMode && !inboxEnabledForHousehold) {
+    $('familyInboxShortcut')?.remove();
+    $('familyInbox')?.remove();
+    return;
+  }
+  const unseen = rows.filter(entry => entry.is_new);
+  if (!$('familyInboxShortcut')) {
+    const shortcut = make('button','hub-light','Familjeinkorg');
+    shortcut.type = 'button';
+    shortcut.id = 'familyInboxShortcut';
+    shortcut.onclick = () => {
+      showFamilyInboxEntry();
+      if (!demoMode) void refreshFamilyInbox();
+    };
+    $('hubEdu').before(shortcut);
+  }
+  $('familyInboxShortcut').textContent = unseen.length
+    ? 'Familjeinkorg · ' + unseen.length + (unseen.length === 1 ? ' ny' : ' nya')
+    : 'Familjeinkorg';
+  const section = make('section','hub-module');
+  section.id = 'familyInbox';
+  section.setAttribute('aria-labelledby','familyInboxHeading');
+  const heading = make('h3','','Familjeinkorg');
+  heading.id = 'familyInboxHeading';
+  heading.tabIndex = -1;
+  section.append(heading);
+  if (!rows.length) section.append(make('p','meta','Ingen aktuell familjeinformation.'));
+  if (unseen.length) {
+    const seen = make('button','secondary','Markera nya som lästa');
+    seen.type = 'button';
+    seen.onclick = async () => {
+      const sessionEpoch = epoch;
+      seen.disabled = true;
+      try {
+        unwrap(await db.rpc('family_inbox_mark_seen',{p_household:household,
+          p_items:unseen.map(({id,revision}) => ({id,revision}))}));
+        if (epoch === sessionEpoch) {
+          await refreshFamilyInbox(true);
+          if (epoch === sessionEpoch) $('familyInboxHeading')?.focus();
+        }
+      } catch {
+        if (epoch === sessionEpoch) msg('Kunde inte markera inkorgen som läst.');
+      } finally {
+        seen.disabled = false;
+      }
+    };
+    section.append(seen);
+  }
+  const labels = new Intl.DateTimeFormat('sv-SE',{day:'numeric',month:'long',timeZone:'Europe/Stockholm'});
+  const list = make('div','hub-family');
+  for (const entry of rows) {
+    const card = make('article','hub-card hub-person');
+    const title = make('h3','',entry.title);
+    title.id = 'familyInbox-' + entry.id;
+    title.tabIndex = -1;
+    const date = labels.format(new Date(entry.date + 'T12:00Z'));
+    card.append(title,make('p','meta',entry.subject + ' · ' + entry.source + ' · ' + date),make('p','',entry.summary));
+    if (entry.is_new) card.append(make('p','meta','Nytt'));
+    const linked = demoMode ? demoState.tasks.find(task => task.inbox_source_id === entry.id) : null;
+    if (linked || entry.task_id) {
+      const status = make('p','meta',(linked?.status || tasks.find(task => task.id === entry.task_id)?.status || entry.task_status) === 'done' ? 'Uppgiften är klar' : 'Gemensam uppgift skapad');
+      status.setAttribute('role','status');
+      card.append(status);
+    } else if (entry.taskTitle || entry.task_title) {
+      const create = make('button','secondary','Skapa uppgift');
+      create.type = 'button';
+      create.onclick = () => openFamilyInboxTask(entry);
+      card.append(create);
+    }
+    list.append(card);
+  }
+  section.append(list);
+  const current = $('familyInbox');
+  if (current) current.replaceWith(section);
+  else $('hubFamily').before(section);
+}

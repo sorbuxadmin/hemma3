@@ -55,6 +55,8 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f review/dual-access-rollback.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/edu-input-rollback.sql
       - run: psql -v ON_ERROR_STOP=1 -f review/test/edu-input-rollback.sql
+      - run: createdb hemma_inbox_test
+      - run: psql -d hemma_inbox_test -v ON_ERROR_STOP=1 -f review/test/hemma-family-inbox-fixture.sql -f review/hemma-family-inbox.sql -f review/test/hemma-family-inbox-assert.sql -f review/hemma-family-inbox-rollback.sql
   browser:
     runs-on: ubuntu-24.04
     steps:

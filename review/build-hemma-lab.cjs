@@ -14,7 +14,7 @@ module.exports = ({ root, out, read, write, replaceOnce, revision }) => {
   for (const entry of fs.readdirSync(out)) {
     if (!excluded.has(entry)) fs.cpSync(path.join(out, entry), path.join(out, 'hemma-lab', entry), { recursive: true });
   }
-  for (const file of ['hemma-hub.js', 'hemma-hub.css', 'hemma-update.js', 'hemma-release.json']) write('hemma-lab/' + file, read(file));
+  for (const file of ['hemma-hub.js', 'hemma-hub.css', 'hemma-update.js', 'hemma-family-inbox.js', 'hemma-release.json']) write('hemma-lab/' + file, read(file));
   let guide = replaceOnce(read('edu-guide.html'), /<main>/g,
     '<main><p><a href="./" id="lab-return">Till Hemma</a></p>', 'EDU guide body');
   guide = replaceOnce(guide, /<\/main>/g, `<script>
@@ -39,11 +39,12 @@ module.exports = ({ root, out, read, write, replaceOnce, revision }) => {
     '', 'production-only profile hints');
   home = replaceOnce(home, /<html lang="sv"([^>]*)>/g, '<html lang="sv"$1 data-hemma-lab="true">', 'Hemma LAB marker');
   home = replaceOnce(home, /(<script src="\.\/hemma-hub\.js[^"]*"><\/script>)/g,
-    '<script src="./lab-entry.js"></script>$1', 'Hemma LAB bootstrap');
+    '<script src="./lab-entry.js"></script>$1<script src="./lab-family-inbox.js"></script>', 'Hemma LAB bootstrap');
   home = replaceOnce(home, /<strong id="demoBadge" hidden> · DEMO<\/strong>/g,
     '<strong id="demoBadge"> · HEMMA LAB</strong>', 'Hemma LAB badge');
   write('hemma-lab/index.html', home);
   write('hemma-lab/lab-entry.js', read('review/hemma-lab-entry.js'));
+  write('hemma-lab/lab-family-inbox.js', read('review/lab-family-inbox.js'));
   write('hemma-lab/revision.json', JSON.stringify({ environment: 'HEMMA LAB', source, revision }, null, 2) + '\n');
 
   const headers = fs.readFileSync(path.join(out, '_headers'), 'utf8');

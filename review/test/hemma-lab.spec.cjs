@@ -37,6 +37,49 @@ async function lab(page) {
 const nav = (page, name) => page.getByRole('navigation', {name:'Huvudnavigation'}).getByRole('button', {name,exact:true});
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
+test('both adults can share one task from a family inbox entry', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  const audit = await lab(page);
+  await page.getByRole('button',{name:'Familjeinkorg',exact:true}).click();
+  const inbox = page.getByRole('region',{name:'Familjeinkorg'});
+  const entry = inbox.getByRole('article').filter({hasText:'Utflykt med klassen'});
+  await expect(inbox.getByRole('article')).toHaveCount(4);
+  await expect(inbox).toContainText('Lou · Pysslingen');
+  await entry.getByRole('button',{name:'Skapa uppgift'}).click();
+  const dialog = page.getByRole('dialog',{name:'Ny gemensam uppgift'});
+  await expect(dialog.getByLabel('Titel')).toHaveValue('Packa matsäck till Charlie');
+  await dialog.getByLabel('Titel').fill('Förbered matsäck');
+  await dialog.getByRole('button',{name:'Skapa gemensam uppgift'}).click();
+  await expect(entry.getByRole('status')).toHaveText('Gemensam uppgift skapad');
+
+  await page.locator('#username').click();
+  await page.getByRole('button',{name:'Robin',exact:true}).click();
+  await page.getByRole('button',{name:'Familjeinkorg',exact:true}).click();
+  await expect(inbox.getByRole('article')).toHaveCount(4);
+  await expect(entry.getByRole('button',{name:'Skapa uppgift'})).toHaveCount(0);
+  await nav(page,'Uppgifter').click();
+  const task = page.locator('#deadlineTasks .task').filter({hasText:'Förbered matsäck'});
+  await expect(task).toHaveCount(1);
+  await task.getByRole('button',{name:'Visa underlag'}).click();
+  await expect(entry.getByRole('heading')).toBeFocused();
+  await nav(page,'Uppgifter').click();
+  await task.getByRole('checkbox',{name:'Förbered matsäck'}).click();
+  await nav(page,'Familj').click();
+  await expect(entry.getByRole('status')).toHaveText('Uppgiften är klar');
+
+  await page.locator('#username').click();
+  await page.getByRole('button',{name:'Charlie',exact:true}).click();
+  await nav(page,'Familj').click();
+  await expect(inbox).toHaveCount(0);
+  await expect(page.getByText('Förbered matsäck')).toHaveCount(0);
+  await nav(page,'Mer').click();
+  await page.getByRole('button',{name:'Byt till vuxenvy'}).click();
+  await page.getByRole('button',{name:'Familjeinkorg',exact:true}).click();
+  await expect(entry.getByRole('status')).toHaveText('Uppgiften är klar');
+  expect(audit.external).toEqual([]);
+  expect(audit.errors).toEqual([]);
+});
+
 test('LAB exercise covers navigation, personal and family data, role switching and EDU return', async ({page}, testInfo) => {
   await page.setViewportSize({width:390,height:844});
   const audit = await lab(page);

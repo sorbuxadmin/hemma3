@@ -1,3 +1,9 @@
+# v1.1.0 – Familjeinkorg
+
+- Vuxna i samma hushåll ser granskade skolposter och kan skapa en gemensam uppgift per anslag.
+- En personlig räknare visar nya poster. Läsmarkeringar synkas när Familjeinkorgen hämtas.
+- Första versionen använder publicerade, granskade sammanfattningar. Automatisk skolimport hanteras separat.
+
 # v1.0.2 – UX Polish
 
 - Solid safe-area, kompakt sidhuvud och fast navigation kring en avgränsad innehålls-scroll. Stöd för fokuserade formulär, tangentbord och dialoger i stående och liggande läge.
