@@ -1,3 +1,9 @@
+# v1.2.0 – Importera underlag
+
+- Klistra in en skärmdump eller välj en bild eller PDF från Familjeinkorgen. Svensk textläsning sker på enheten.
+- Välj skola och eventuellt barn. Granska sammanfattningen och föreslå vid behov en gemensam uppgift.
+- Välj Övrigt för att skapa en vanlig gemensam uppgift från ett annat underlag.
+
 # v1.1.1 – Kompakt Idag och inkorgsnotiser
 
 - Snabbregistrering kommer högre upp på Idag. Agenda visas som genväg när det finns schemalagda uppgifter och leder först till förfallna uppgifter när sådana finns.

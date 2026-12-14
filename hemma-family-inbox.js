@@ -69,6 +69,7 @@ function resetFamilyInbox() {
   inboxEnabledForHousehold = false;
   inboxLoadedAt = 0;
   inboxLoading = null;
+  $('hemmaDocumentImport')?.close();
   for (const id of ['familyInbox','familyInboxTaskDialog','familyInboxNotice']) $(id)?.remove();
   updateFamilyInboxBadge(0);
 }
@@ -200,6 +201,13 @@ function renderFamilyInbox() {
   heading.id = 'familyInboxHeading';
   heading.tabIndex = -1;
   section.append(heading);
+  if (!demoMode && typeof openHemmaDocumentImport === 'function') {
+    const importButton = make('button','secondary','Importera underlag');
+    importButton.type = 'button';
+    importButton.id = 'hemmaDocumentImportButton';
+    importButton.onclick = openHemmaDocumentImport;
+    section.append(importButton);
+  }
   if (!rows.length) section.append(make('p','meta','Ingen aktuell familjeinformation.'));
   if (unseen.length) {
     const seen = make('button','secondary','Markera nya som lästa');
