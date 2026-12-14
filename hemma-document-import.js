@@ -18,7 +18,6 @@ function openHemmaDocumentImport() {
   if (!familyInboxAvailable() || demoMode || $('hemmaDocumentImport')) return;
   const sessionEpoch = epoch;
   const currentHousehold = household;
-  const currentUser = user.id;
   const dialog = make('dialog');
   dialog.id = 'hemmaDocumentImport';
   dialog.setAttribute('aria-labelledby','hemmaImportHeading');
@@ -217,11 +216,11 @@ function openHemmaDocumentImport() {
           return;
         }
       } else {
-        const payload = {household_id:currentHousehold,created_by:currentUser,title:reviewedTitle,
-          description:reviewedNote || null,visibility:'shared',priority:'normal',due_date:due.value || null};
+        const payload = {p_household:currentHousehold,p_title:reviewedTitle,
+          p_note:reviewedNote || null,p_due:due.value || null};
         const key = JSON.stringify(payload);
         if (key !== taskPayloadKey) { savedTaskId = crypto.randomUUID(); taskPayloadKey = key; }
-        unwrap(await db.from('tasks').upsert({id:savedTaskId,...payload},{onConflict:'id',ignoreDuplicates:true}));
+        unwrap(await db.rpc('family_inbox_import_task',{p_request:savedTaskId,...payload}));
       }
       if (!sessionActive()) return;
       dialog.close();

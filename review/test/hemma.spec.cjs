@@ -116,7 +116,6 @@ test('signed-in adult loads the household inbox and creates a shared task from i
           const result={data:{profiles:[{id:'adult-a',display_name:'Vuxen',color:'#DCEAF8'}],
             tasks,categories:[],task_completions:[]}[table]};
           const q={select:()=>q,eq:()=>q,order:()=>q,range:()=>q,
-            upsert:async value=>{window.importedGeneralTask=value;tasks.push({...value,status:'todo'});return {data:null}},
             maybeSingle:async()=>({data:{household_id:'home-a',role:'adult'}}),
             then:resolve=>Promise.resolve(result).then(resolve)};
           return q;
@@ -129,6 +128,11 @@ test('signed-in adult loads the household inbox and creates a shared task from i
             {source:'Pysslingen',subject:'Yngre testbarn'}
           ]};
           if (name==='family_inbox_import_save') return {data:{duplicate:true}};
+          if (name==='family_inbox_import_task') {
+            tasks.push({id:args.p_request,title:args.p_title,description:args.p_note,
+              status:'todo',visibility:'shared',owner_id:null,priority:'normal'});
+            return {data:args.p_request};
+          }
           if (name==='family_inbox_mark_seen') {row.is_new=false;return {data:null}}
           if (name==='family_inbox_create_task') {
             row.task_id='task'; row.task_status='todo';
@@ -192,8 +196,9 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   await importer.getByLabel('Anteckning (frivillig)').fill('Kontrollera beloppet.');
   await importer.getByRole('button',{name:'Skapa gemensam uppgift'}).click();
   await expect(importer).toBeHidden();
-  expect(await page.evaluate(() => window.importedGeneralTask)).toMatchObject({
-    household_id:'home-a',title:'Betala räkningen',description:'Kontrollera beloppet.',visibility:'shared'
+  expect(await page.evaluate(() => window.inboxCalls.find(call=>call.name==='family_inbox_import_task').args)).toMatchObject({
+    p_household:'home-a',p_title:'Betala räkningen',p_note:'Kontrollera beloppet.',
+    p_request:expect.stringMatching(/^[a-f0-9-]{36}$/)
   });
 
 });

@@ -63,15 +63,47 @@ RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=''
 AS $$ SELECT hemma_private.family_inbox_import_save(p_household,p_source,p_subject,p_fingerprint,
   p_title,p_summary,p_original_on,p_event_on,p_task_title,p_task_due) $$;
 
+CREATE FUNCTION hemma_private.family_inbox_import_task(p_household uuid,p_request uuid,p_title text,p_note text,p_due date)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE
+  actor uuid := hemma_private.require_family_inbox_adult(p_household);
+  task_id uuid;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM hemma_private.family_inbox_households WHERE household_id=p_household)
+  THEN RAISE EXCEPTION 'Invalid import household' USING ERRCODE='42501'; END IF;
+  IF p_request IS NULL OR p_title IS NULL OR length(btrim(p_title)) NOT BETWEEN 1 AND 250
+    OR length(p_note)>4000
+  THEN RAISE EXCEPTION 'Invalid task fields' USING ERRCODE='22023'; END IF;
+
+  INSERT INTO public.tasks(id,household_id,created_by,title,description,visibility,status,priority,due_date)
+  VALUES (p_request,p_household,actor,btrim(p_title),nullif(btrim(p_note),''),'shared','todo','normal',p_due)
+  ON CONFLICT (id) DO NOTHING
+  RETURNING id INTO task_id;
+  IF task_id IS NULL THEN
+    SELECT id INTO task_id FROM public.tasks
+    WHERE id=p_request AND household_id=p_household AND created_by=actor AND visibility='shared';
+    IF task_id IS NULL THEN RAISE EXCEPTION 'Invalid task request' USING ERRCODE='42501'; END IF;
+  END IF;
+  RETURN task_id;
+END;
+$$;
+
+CREATE FUNCTION public.family_inbox_import_task(p_household uuid,p_request uuid,p_title text,p_note text,p_due date)
+RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $$ SELECT hemma_private.family_inbox_import_task(p_household,p_request,p_title,p_note,p_due) $$;
+
 REVOKE ALL ON FUNCTION
   hemma_private.family_inbox_import_options(uuid),public.family_inbox_import_options(uuid),
   hemma_private.family_inbox_import_save(uuid,text,text,text,text,text,date,date,text,date),
-  public.family_inbox_import_save(uuid,text,text,text,text,text,date,date,text,date)
+  public.family_inbox_import_save(uuid,text,text,text,text,text,date,date,text,date),
+  hemma_private.family_inbox_import_task(uuid,uuid,text,text,date),public.family_inbox_import_task(uuid,uuid,text,text,date)
 FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION
   hemma_private.family_inbox_import_options(uuid),public.family_inbox_import_options(uuid),
   hemma_private.family_inbox_import_save(uuid,text,text,text,text,text,date,date,text,date),
-  public.family_inbox_import_save(uuid,text,text,text,text,text,date,date,text,date)
+  public.family_inbox_import_save(uuid,text,text,text,text,text,date,date,text,date),
+  hemma_private.family_inbox_import_task(uuid,uuid,text,text,date),public.family_inbox_import_task(uuid,uuid,text,text,date)
 TO authenticated;
 
 COMMIT;

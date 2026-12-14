@@ -8,7 +8,17 @@ DO $$
 DECLARE home uuid := '00000000-0000-0000-0000-000000000001';
   published date := (now() AT TIME ZONE 'Europe/Stockholm')::date;
   saved jsonb; repeat_save jsonb; row_data jsonb;
+  request_id uuid := '00000000-0000-0000-0000-000000000200';
 BEGIN
+  IF has_column_privilege('authenticated','public.tasks','id','INSERT')
+  THEN RAISE EXCEPTION 'Task ID insert permission was broadened'; END IF;
+  IF public.family_inbox_import_task(home,request_id,'Betala räkning','Kontrollera beloppet',published+2) IS DISTINCT FROM request_id
+  THEN RAISE EXCEPTION 'General task was not created'; END IF;
+  IF public.family_inbox_import_task(home,request_id,'Betala räkning','Kontrollera beloppet',published+2) IS DISTINCT FROM request_id
+  THEN RAISE EXCEPTION 'Retry did not return the existing task'; END IF;
+  IF (SELECT count(*) FROM public.tasks WHERE id=request_id AND visibility='shared'
+        AND title='Betala räkning' AND description='Kontrollera beloppet' AND owner_id IS NULL)<>1
+  THEN RAISE EXCEPTION 'Retry did not keep one shared general task'; END IF;
   IF jsonb_array_length(public.family_inbox_import_options(home))<>2 THEN RAISE EXCEPTION 'Missing sources'; END IF;
   saved := public.family_inbox_import_save(home,'Unikum','Testbarn',repeat('a',64),'Veckobrev',
     'Syntetisk sammanfattning',published,NULL,'Packa väskan',published+2);
@@ -31,10 +41,20 @@ BEGIN
   IF public.family_inbox_create_task(home,(saved->>'id')::uuid,1,'Packa väskan',published+2) IS NULL
   THEN RAISE EXCEPTION 'Task creation failed'; END IF;
 
+  BEGIN
+    PERFORM public.family_inbox_import_task(home,request_id,'Ny uppgift',NULL,NULL);
+    RAISE EXCEPTION 'Second adult reused first adult task request';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
   PERFORM set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000013',false);
   BEGIN
     PERFORM public.family_inbox_import_options(home);
     RAISE EXCEPTION 'Child allowed to read import options';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.family_inbox_import_task(home,gen_random_uuid(),'Barnuppgift',NULL,NULL);
+    RAISE EXCEPTION 'Child can create import task';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   PERFORM set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000021',false);

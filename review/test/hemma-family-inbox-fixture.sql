@@ -13,11 +13,12 @@ CREATE TABLE public.households(id uuid PRIMARY KEY);
 CREATE TABLE public.household_members(household_id uuid,user_id uuid,role text,PRIMARY KEY(household_id,user_id));
 CREATE TABLE public.tasks(
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),household_id uuid NOT NULL REFERENCES public.households,
-  owner_id uuid, title text NOT NULL, created_by uuid NOT NULL, visibility text NOT NULL,
+  owner_id uuid, title text NOT NULL, description text, created_by uuid NOT NULL, visibility text NOT NULL,
   priority text NOT NULL,status text NOT NULL,due_date date,recurrence_type text NOT NULL DEFAULT 'none',
   FOREIGN KEY(household_id,created_by) REFERENCES public.household_members
 );
 GRANT SELECT,UPDATE ON public.tasks TO authenticated;
+GRANT INSERT(household_id,created_by,title,description,visibility,priority,due_date) ON public.tasks TO authenticated;
 ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.household_members TO authenticated;
 CREATE POLICY synthetic_adult_tasks ON public.tasks FOR ALL TO authenticated USING (
