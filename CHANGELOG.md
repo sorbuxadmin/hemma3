@@ -1,3 +1,8 @@
+# v1.1.1 – Kompakt Idag och inkorgsnotiser
+
+- Snabbregistrering kommer högre upp på Idag. Agenda visas som genväg när det finns schemalagda uppgifter och leder först till förfallna uppgifter när sådana finns.
+- Familj visar antalet nya inkorgsposter i bottenmenyn. Nya poster som kommer medan appen är öppen visas också kort som en notis med genväg till inkorgen.
+
 # v1.1.0 – Familjeinkorg
 
 - Vuxna i samma hushåll ser granskade skolposter och kan skapa en gemensam uppgift per anslag.

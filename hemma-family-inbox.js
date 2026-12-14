@@ -34,9 +34,16 @@ async function refreshFamilyInbox(force = false) {
       if (result.error.code !== 'PGRST202' && $('familyInbox')) msg('Kunde inte hämta Familjeinkorgen.');
       return;
     }
-    inboxRows = Array.isArray(result.data) ? result.data : [];
-    inboxEnabledForHousehold = Array.isArray(result.data);
+    const rows = Array.isArray(result.data) ? result.data : [];
+    const enabled = Array.isArray(result.data);
+    if (enabled === inboxEnabledForHousehold && JSON.stringify(rows) === JSON.stringify(inboxRows)) return;
+    const priorRevisions = new Map(inboxRows.map(row => [row.id, row.revision]));
+    const arrived = inboxEnabledForHousehold
+      ? rows.filter(row => row.is_new && row.revision !== priorRevisions.get(row.id)).length : 0;
+    inboxRows = rows;
+    inboxEnabledForHousehold = enabled;
     render();
+    if (arrived && hubView !== 'family') showFamilyInboxNotice(arrived);
   }).catch(() => {
     if (epoch === sessionEpoch && $('familyInbox')) msg('Kunde inte hämta Familjeinkorgen.');
   }).finally(() => {
@@ -45,6 +52,10 @@ async function refreshFamilyInbox(force = false) {
   inboxLoading = pending;
   return pending;
 }
+
+setInterval(() => {
+  if (!document.hidden) void refreshFamilyInbox();
+}, 60000);
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) void refreshFamilyInbox(true);
@@ -58,7 +69,8 @@ function resetFamilyInbox() {
   inboxEnabledForHousehold = false;
   inboxLoadedAt = 0;
   inboxLoading = null;
-  for (const id of ['familyInbox','familyInboxShortcut','familyInboxTaskDialog']) $(id)?.remove();
+  for (const id of ['familyInbox','familyInboxTaskDialog','familyInboxNotice']) $(id)?.remove();
+  updateFamilyInboxBadge(0);
 }
 
 function showFamilyInboxEntry(id) {
@@ -145,29 +157,42 @@ function openFamilyInboxTask(entry) {
   dialog.showModal();
 }
 
+function showFamilyInboxNotice(count) {
+  $('familyInboxNotice')?.remove();
+  const notice = make('aside', 'hub-inbox-notice');
+  notice.id = 'familyInboxNotice';
+  const label = make('span', '', count === 1 ? 'Ny post i Familjeinkorgen' : count + ' nya poster i Familjeinkorgen');
+  label.setAttribute('role','status');
+  const open = make('button', 'secondary', 'Visa');
+  open.type = 'button';
+  open.onclick = () => { notice.remove(); showFamilyInboxEntry(); };
+  notice.append(label,open);
+  $('app').prepend(notice);
+  setTimeout(() => {
+    if (!notice.contains(document.activeElement)) notice.remove();
+  }, 10000);
+}
+
+function updateFamilyInboxBadge(count) {
+  const badge = $('hubFamilyBadge');
+  if (!badge) return;
+  badge.hidden = !count;
+  badge.textContent = count > 99 ? '99+' : String(count);
+  if (count) badge.parentElement.setAttribute('aria-label', 'Familj, ' + count + (count === 1 ? ' ny post' : ' nya poster'));
+  else badge.parentElement.removeAttribute('aria-label');
+}
+
 function renderFamilyInbox() {
   if (!familyInboxAvailable()) return;
   if (!demoMode && !inboxLoadedAt) void refreshFamilyInbox();
   const rows = demoMode ? labInboxEntries() : inboxRows;
   if (!demoMode && !inboxEnabledForHousehold) {
-    $('familyInboxShortcut')?.remove();
+    updateFamilyInboxBadge(0);
     $('familyInbox')?.remove();
     return;
   }
   const unseen = rows.filter(entry => entry.is_new);
-  if (!$('familyInboxShortcut')) {
-    const shortcut = make('button','hub-light','Familjeinkorg');
-    shortcut.type = 'button';
-    shortcut.id = 'familyInboxShortcut';
-    shortcut.onclick = () => {
-      showFamilyInboxEntry();
-      if (!demoMode) void refreshFamilyInbox();
-    };
-    $('hubEdu').before(shortcut);
-  }
-  $('familyInboxShortcut').textContent = unseen.length
-    ? 'Familjeinkorg · ' + unseen.length + (unseen.length === 1 ? ' ny' : ' nya')
-    : 'Familjeinkorg';
+  updateFamilyInboxBadge(unseen.length);
   const section = make('section','hub-module');
   section.id = 'familyInbox';
   section.setAttribute('aria-labelledby','familyInboxHeading');
