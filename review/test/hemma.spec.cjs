@@ -108,6 +108,7 @@ test('signed-in adult loads the household inbox and creates a shared task from i
       const tasks=[], row={id:'entry',source:'Unikum',subject:'Testbarn',title:'Utflykt',summary:'Ta med matsäck.',
         date:'2026-12-17',task_title:'Packa matsäck',task_due:null,revision:1,is_new:true};
       window.inboxCalls=[];
+      window.publishInboxRevision=()=>{ row.revision++; row.is_new=true; };
       window.supabase={createClient:()=>({
         auth:{getSession:async()=>({data:{session:{user:{id:'adult-a',email:'synthetic@example.test'}}}}),
           onAuthStateChange:()=>{},signOut:async()=>({})},
@@ -134,11 +135,13 @@ test('signed-in adult loads the household inbox and creates a shared task from i
     }`});
   });
   await page.goto(pageUrl);
-  const shortcut=page.locator('#familyInboxShortcut');
-  await expect(shortcut).toHaveText('Familjeinkorg · 1 ny');
-  await shortcut.click();
+  const family=page.locator('#hubNav [data-hub-view="family"]');
+  await expect(family).toHaveAccessibleName('Familj, 1 ny post');
+  await expect(page.locator('#hubAgendaJump')).toBeHidden();
+  await family.click();
   await page.getByRole('button',{name:'Markera nya som lästa'}).click();
-  await expect(shortcut).toHaveText('Familjeinkorg');
+  await expect(family).toHaveAccessibleName('Familj');
+  await expect(page.locator('#hubFamilyBadge')).toBeHidden();
   await page.getByRole('button',{name:'Skapa uppgift',exact:true}).click();
   await page.getByRole('button',{name:'Skapa gemensam uppgift'}).click();
   await expect(page.getByRole('status').filter({hasText:'Gemensam uppgift skapad'})).toHaveCount(1);
@@ -147,4 +150,14 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   expect(calls.find(call=>call.name==='family_inbox_create_task').args).toEqual({
     p_household:'home-a',p_item:'entry',p_revision:1,p_title:'Packa matsäck',p_due:null,
   });
+  await page.getByRole('navigation',{name:'Huvudnavigation'}).getByRole('button',{name:'Idag'}).click();
+  await page.evaluate(() => {
+    window.publishInboxRevision();
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const notice = page.locator('#familyInboxNotice');
+  await expect(notice).toContainText('Ny post i Familjeinkorgen');
+  await expect(family).toHaveAccessibleName('Familj, 1 ny post');
+  await notice.getByRole('button',{name:'Visa'}).click();
+  await expect(page.getByRole('region',{name:'Familjeinkorg'})).toBeVisible();
 });

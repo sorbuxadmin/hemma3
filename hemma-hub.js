@@ -17,14 +17,31 @@ function initHub() {
     button.type = 'button';
     button.dataset.hubView = view;
     button.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg>');
-    button.onclick = () => showHub(view, true);
+    if (view === 'family') {
+      const badge = make('span', 'hub-nav-badge');
+      badge.id = 'hubFamilyBadge';
+      badge.hidden = true;
+      badge.setAttribute('aria-hidden', 'true');
+      button.append(badge);
+    }
+    button.onclick = () => {
+      showHub(view, true);
+      if (view === 'family' && !demoMode && !authenticatedChild) void refreshFamilyInbox();
+    };
     nav.append(button);
   }
   for (const button of document.querySelectorAll('[data-hub-jump]')) {
     button.onclick = () => {
       const action = button.dataset.hubJump;
-      if (action === 'new') {
-        $('taskTitle').focus();
+      if (action === 'agenda') {
+        document.querySelector('[data-view="agenda"]').click();
+        showHub('tasks', true);
+        const overdue = document.querySelector('[data-key="agenda-late"]');
+        if (overdue) {
+          overdue.open = true;
+          overdue.querySelector('summary').focus();
+          overdue.scrollIntoView({block:'start'});
+        }
       } else if (action === 'mine') {
         document.querySelector('[data-view="mine"]').click();
         showHub('tasks', true);
@@ -92,7 +109,7 @@ function resetHub() {
   $('hubNav').hidden = true;
   hubView = 'today';
   for (const id of ['hubPriority','hubAgenda','hubMine','hubFamily','childEduLinks']) $(id).replaceChildren();
-  $('hubGreeting').textContent = 'Idag';
+  $('hubAgendaJump').hidden = true;
   $('hubQuickStatus').textContent = '';
 }
 
@@ -112,8 +129,6 @@ function hubEduLink(link) {
 }
 
 function renderHub() {
-  const name = people.find(person => person.id === user.id)?.display_name;
-  $('hubGreeting').textContent = name ? 'Hej, ' + name : 'Idag';
   $('hubDate').textContent = new Intl.DateTimeFormat('sv-SE', {
     weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Stockholm',
   }).format(new Date());
@@ -124,7 +139,11 @@ function renderHub() {
   const sortDue = (a,b) => (a.due_date || '9999-12-31').localeCompare(b.due_date || '9999-12-31');
   const priorities = ownOrUnassigned.filter(task => task.priority === 'high').sort(sortDue);
   const agenda = ownOrUnassigned.filter(task => task.priority !== 'high' && task.due_date).sort(sortDue);
-  $('hubTodaySummary').textContent = priorities.length + ' prioriterade · ' + agenda.length + ' i agendan';
+  const scheduled = tasks.filter(task => task.status !== 'done' && task.visibility === 'shared' && task.due_date);
+  const overdue = scheduled.filter(task => daysUntil(task.due_date) < 0).length;
+  const jump = $('hubAgendaJump');
+  jump.hidden = !scheduled.length;
+  jump.textContent = overdue ? 'Förfallna · ' + overdue : 'Agenda · ' + scheduled.length;
   fill($('hubPriority'), priorities.slice(0,3));
   fill($('hubAgenda'), agenda.slice(0,4));
   fill($('hubMine'), ownOrUnassigned.filter(task => task.owner_id === user.id && task.priority !== 'high' && !task.due_date).slice(0,4));
@@ -144,7 +163,7 @@ function renderHub() {
     }
     return card;
   }));
-  for (const link of document.querySelectorAll('#hubEdu, .hub-module a')) hubEduLink(link);
+  for (const link of document.querySelectorAll('.hub-module a')) hubEduLink(link);
   if (typeof renderFamilyInbox === 'function') renderFamilyInbox();
 }
 

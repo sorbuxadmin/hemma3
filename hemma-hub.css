@@ -30,7 +30,7 @@ body > header {
   background:var(--forest);
   padding:calc(6px + env(safe-area-inset-top)) env(safe-area-inset-right) 6px env(safe-area-inset-left);
 }
-body > header :focus-visible, .hub-intro :focus-visible, .hub-nav :focus-visible { outline-color:#e1f3a5 !important; }
+body > header :focus-visible, .hub-nav :focus-visible { outline-color:#e1f3a5 !important; }
 .banner { box-sizing:border-box; max-width:1100px; padding-inline:16px; }
 .banner h1 { font-size:clamp(19px,4vw,24px); letter-spacing:-.04em; }
 .banner p { margin:2px 0 0; color:#d5e5d9; }
@@ -53,14 +53,10 @@ body:has(.hub-nav:not([hidden])) > main { padding-bottom:16px; }
 #app, #childView, #login, main > footer { max-width:1100px; margin-inline:auto; }
 #childView { overflow-wrap:anywhere; }
 #message:empty { display:none; }
-.hub-intro { overflow:hidden; position:relative; border-radius:22px; background:radial-gradient(ellipse at 92% 120%, #386456, transparent 63%), var(--forest); color:white; padding:clamp(22px,5vw,39px); margin-block:0 16px; }
-.hub-intro h2 { font-size:clamp(33px,6vw,57px); letter-spacing:-.055em; line-height:1.04; margin:4px 0 8px; overflow-wrap:anywhere; }
-.hub-intro p { margin:0; color:#d5e5d9; }
 #hubDate { text-transform:capitalize; font-size:.92rem; font-weight:650; }
 .hub-shortcuts { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; }
 .hub-light, .hub-primary { display:inline-flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; padding:8px 14px; border-radius:10px; text-decoration:none; font-weight:700; color:#fff; background:var(--forest); border:1px solid transparent; }
 .hub-light { background:#e2eee1; color:var(--deep); }
-.hub-light + .hub-light { color:white; background:#285044; border-color:#789786; }
 .hub-page-heading { margin:8px 0 17px; }
 .hub-page-heading h2 { font-size:clamp(28px,5vw,43px); letter-spacing:-.045em; margin:0; line-height:1.08; }
 .hub-page-heading p, .hub-card > p, .hub-module p { color:var(--muted); margin:6px 0 12px; }
@@ -139,3 +135,10 @@ body > :is(dialog, #adminDialog, #editor, #principlesDialog) {
   .hub-nav button { min-height:44px; flex-direction:row; gap:5px; }
 }
 body > main:focus-visible { outline-offset:-3px; }
+
+.hub-today-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; margin:4px 0 8px; }
+.hub-today-header h2 { margin:0; font-size:clamp(16px,4.4vw,20px); }
+.hub-today-header button { min-height:44px; margin-left:auto; }
+.hub-nav button { position:relative; }
+.hub-nav-badge { position:absolute; inset:1px 5px auto auto; min-width:17px; padding:2px 4px; box-sizing:border-box; border-radius:12px; color:white; background:#943928; font:700 11px/1.2 system-ui,sans-serif; text-align:center; }
+.hub-inbox-notice { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 8px; margin-block:0 6px; border:1px solid #b9cbbf; border-radius:8px; background:#edf4ee; color:#173e35; font-size:14px; }

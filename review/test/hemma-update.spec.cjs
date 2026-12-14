@@ -29,7 +29,7 @@ test('standalone resume detects a revision and never reloads a draft or changes 
   await page.clock.install();
   await page.goto('http://localhost/hemma-lab/');
   const update = page.getByRole('button',{name:'Uppdatera',exact:true});
-  await expect(page.getByRole('heading',{name:'Hej, Alex'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Snabbregistrera'})).toBeVisible();
   await expect(update).toBeHidden();
   await expect.poll(() => checks.size).toBe(1);
   manifest = next;

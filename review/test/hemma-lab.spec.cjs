@@ -30,7 +30,7 @@ async function lab(page) {
     expect(response.headers()['content-security-policy']).toContain("connect-src 'self'");
     expect(response.headers()['x-robots-tag']).toContain('noindex');
   }
-  await expect(page.getByRole('heading', {name:'Hej, Alex'})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Snabbregistrera'})).toBeVisible();
   return {external, errors};
 }
 
@@ -40,7 +40,11 @@ const noOverflow = page => page.evaluate(() => document.documentElement.scrollWi
 test('both adults can share one task from a family inbox entry', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   const audit = await lab(page);
-  await page.getByRole('button',{name:'Familjeinkorg',exact:true}).click();
+  await expect(page.getByRole('heading', {name:/^Hej,/})).toHaveCount(0);
+  await page.getByRole('button',{name:/^Agenda · \d+$/}).click();
+  await expect(page.locator('[data-view="agenda"]')).toHaveAttribute('aria-pressed','true');
+  await page.locator('[data-view="all"]').click();
+  await nav(page,'Familj').click();
   const inbox = page.getByRole('region',{name:'Familjeinkorg'});
   const entry = inbox.getByRole('article').filter({hasText:'Utflykt med klassen'});
   await expect(inbox.getByRole('article')).toHaveCount(4);
@@ -54,7 +58,7 @@ test('both adults can share one task from a family inbox entry', async ({page}) 
 
   await page.locator('#username').click();
   await page.getByRole('button',{name:'Robin',exact:true}).click();
-  await page.getByRole('button',{name:'Familjeinkorg',exact:true}).click();
+  await nav(page,'Familj').click();
   await expect(inbox.getByRole('article')).toHaveCount(4);
   await expect(entry.getByRole('button',{name:'Skapa uppgift'})).toHaveCount(0);
   await nav(page,'Uppgifter').click();
@@ -74,7 +78,7 @@ test('both adults can share one task from a family inbox entry', async ({page}) 
   await expect(page.getByText('Förbered matsäck')).toHaveCount(0);
   await nav(page,'Mer').click();
   await page.getByRole('button',{name:'Byt till vuxenvy'}).click();
-  await page.getByRole('button',{name:'Familjeinkorg',exact:true}).click();
+  await nav(page,'Familj').click();
   await expect(entry.getByRole('status')).toHaveText('Uppgiften är klar');
   expect(audit.external).toEqual([]);
   expect(audit.errors).toEqual([]);
@@ -89,7 +93,9 @@ test('LAB exercise covers navigation, personal and family data, role switching a
   if (process.env.HEMMA_LAB_SOURCE) expect(manifest.source).toBe(process.env.HEMMA_LAB_SOURCE);
   expect(await noOverflow(page)).toBe(true);
   await page.screenshot({path:testInfo.outputPath('hemma-lab-mobile.png')});
-  await page.getByRole('button', {name:'+ Ny uppgift',exact:true}).click();
+  await expect(page.getByRole('button', {name:'+ Ny uppgift',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Min EDU',exact:true})).toHaveCount(0);
+  await page.locator('#taskTitle').click();
   await expect(page.locator('#taskTitle')).toBeFocused();
   await page.locator('#taskTitle').fill('Min syntetiska privata uppgift');
   await page.locator('#privateToggle').check();
@@ -122,7 +128,7 @@ test('LAB exercise covers navigation, personal and family data, role switching a
   await expect(page.getByRole('heading',{name:'Amerikanska inbördeskriget'})).toBeVisible();
   await page.goBack();
   await page.getByRole('link',{name:/Till Hemma/}).click();
-  await expect(page.getByRole('heading',{name:'Hej, Alex'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Snabbregistrera'})).toBeVisible();
 
   await nav(page,'Moduler').click();
   const popup = page.waitForEvent('popup');
@@ -140,7 +146,7 @@ test('LAB exercise covers navigation, personal and family data, role switching a
   await page.locator('#adminClose').click();
   await page.getByRole('button',{name:'Min profil',exact:true}).click();
   await page.getByRole('button',{name:'Robin',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Hej, Robin'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Snabbregistrera'})).toBeVisible();
   await nav(page,'Uppgifter').click();
   await page.locator('#privateSummary').click();
   await expect(page.locator('#privateTasks')).toContainText('Förbered present');
@@ -162,7 +168,7 @@ test('LAB exercise covers navigation, personal and family data, role switching a
   await page.getByRole('button',{name:'Byt till vuxenvy'}).click();
 
   await page.setViewportSize({width:1366,height:900});
-  await expect(page.getByRole('heading',{name:'Hej, Alex'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Snabbregistrera'})).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await page.screenshot({path:testInfo.outputPath('hemma-lab-desktop.png')});
   expect(audit).toEqual({external:[],errors:[]});
