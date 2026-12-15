@@ -126,6 +126,27 @@ function familyInboxTaskSource(task, container) {
   container.append(link);
 }
 
+function showImportedTaskList() {
+  showHub('tasks',true);
+  document.querySelector('[data-view="all"]').click();
+}
+
+function openImportedTaskDraft(dialog, title, note, date, error) {
+  if (['taskTitle','taskNote','dueDate','category','owner'].some(id => $(id).value)
+    || $('priority').checked || $('privateToggle').checked) {
+    error.textContent = 'Det finns redan ett osparat uppgiftsutkast. Spara det först.';
+    return;
+  }
+  dialog.close();
+  showImportedTaskList();
+  $('taskTitle').value = title;
+  $('taskNote').value = note || '';
+  $('newNoteDetails').open = Boolean(note);
+  $('dueDate').value = date || '';
+  refreshDateButtons();
+  $('taskTitle').focus();
+}
+
 function openFamilyInboxTask(entry) {
   if (!familyInboxAvailable() || !(entry.taskTitle || entry.task_title) || entry.task_id || (demoMode && demoState.tasks.some(task => task.inbox_source_id === entry.id))) return;
   const dialog = make('dialog');
@@ -152,9 +173,15 @@ function openFamilyInboxTask(entry) {
   cancel.onclick = () => dialog.close();
   const submit = make('button','', 'Skapa gemensam uppgift');
   submit.type = 'submit';
-  buttons.append(cancel,submit);
+  const more = make('button','secondary','Välj ansvarig eller privat');
+  more.type = 'button';
+  buttons.append(cancel,more,submit);
   const error = make('p','error');
   error.setAttribute('role','alert');
+  more.onclick = () => {
+    if (!title.value.trim()) { title.reportValidity(); return; }
+    openImportedTaskDraft(dialog,title.value.trim(),'',date.value,error);
+  };
   form.append(heading,make('p','meta', entry.source + ' · ' + entry.subject),titleLabel,dateLabel,
     make('p','meta','Båda vuxna ser uppgiften och kan markera den som klar.'),buttons,error);
   form.onsubmit = async event => {
@@ -163,7 +190,7 @@ function openFamilyInboxTask(entry) {
     if (!taskTitle || !familyInboxAvailable() || submit.disabled) return;
     if (demoMode && !demoCheck()) return;
     const sessionEpoch = epoch;
-    submit.disabled = true;
+    submit.disabled = more.disabled = true;
     try {
       if (demoMode) {
         if (!demoState.tasks.some(task => task.inbox_source_id === entry.id)) {
@@ -180,11 +207,17 @@ function openFamilyInboxTask(entry) {
       if (epoch !== sessionEpoch) return;
       dialog.close();
       await load();
-      if (epoch === sessionEpoch) showFamilyInboxEntry(entry.id);
+      if (epoch === sessionEpoch) {
+        showFamilyInboxEntry(entry.id);
+        msg('Gemensam uppgift skapad. Du hittar den under Uppgifter → Alla.');
+      }
     } catch {
-      if (epoch === sessionEpoch) error.textContent = 'Kunde inte spara uppgiften. Uppdatera inkorgen och försök igen.';
+      if (epoch === sessionEpoch) {
+        if (dialog.open) error.textContent = 'Kunde inte spara uppgiften. Uppdatera inkorgen och försök igen.';
+        else msg('Uppgiften sparades. Uppdatera vyn för att se den.');
+      }
     } finally {
-      submit.disabled = false;
+      submit.disabled = more.disabled = false;
     }
   };
   dialog.addEventListener('close', () => dialog.remove(), {once:true});

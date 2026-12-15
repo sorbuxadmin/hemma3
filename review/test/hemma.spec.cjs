@@ -186,28 +186,58 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   await source.selectOption('Unikum');
   await expect(importer.getByLabel('Barn').locator('option')).toHaveText(['Gemensamt / inget barn','Testbarn','Annat testbarn']);
   await importer.getByLabel('Barn').selectOption('Testbarn');
-  await importer.getByLabel('Klistra in skärmdump eller text').fill('Veckobrev\nBekräfta barnpassning.');
-  await importer.getByLabel('Sammanfattning').fill('Förskolan stänger på fredag.');
-  const publication = await page.evaluate(() => todayISO());
-  await importer.getByLabel('Publiceringsdatum').fill(publication);
-  await expect(importer.getByLabel('Förslag på gemensam uppgift (frivilligt)')).toHaveValue('Bekräfta barnpassning.');
+  const intake = importer.getByLabel('Underlag – klistra in text eller bild');
+  await page.evaluate(() => {
+    window.readHemmaDocument = async file => {
+      if (file.type !== 'image/png') throw new Error('Expected image');
+      return 'Torsdag 17/12 är det skolavslutning.';
+    };
+  });
+  await importer.getByLabel('Välj bild eller PDF').setInputFiles({
+    name:'example.png',mimeType:'image/png',buffer:Buffer.from('synthetic file picker fixture')
+  });
+  await expect(importer.locator('.hub-import-proposals button')).toHaveCount(1);
+  await expect(importer.getByLabel('Sammanfattning')).toHaveValue('Torsdag 17/12 är det skolavslutning.');
+
+  await intake.fill('Veckobrev\n\nHej!\n\nOnsdag 16/12 är det utflykt till parken. Klassen samlas kl. 09.00.\n\nBekräfta barnpassning senast 17/12.\n\nHälsningar');
+  await importer.getByRole('button',{name:'Hitta poster'}).click();
+  const suggestions = importer.locator('.hub-import-proposals button');
+  await expect(suggestions).toHaveCount(2);
+  await expect(importer.getByLabel('Sammanfattning')).toHaveValue(/^Onsdag 16\/12.*utflykt/);
+  await suggestions.nth(1).click();
+  await expect(importer.getByLabel('Förslag på gemensam uppgift (frivilligt)')).toHaveValue('Bekräfta barnpassning senast 17/12.');
   await importer.getByRole('button',{name:'Spara i skolinformationen'}).click();
   await expect(importer.getByRole('alert')).toContainText('finns redan');
   expect(await page.evaluate(() => window.inboxCalls.find(call=>call.name==='family_inbox_import_save').args)).toMatchObject({
-    p_source:'Unikum',p_subject:'Testbarn',p_title:'Veckobrev',p_summary:'Förskolan stänger på fredag.',
-    p_task_title:'Bekräfta barnpassning.',p_fingerprint:expect.stringMatching(/^[a-f0-9]{64}$/)
+    p_source:'Unikum',p_subject:'Testbarn',p_title:'Bekräfta barnpassning senast 17/12',
+    p_summary:'Bekräfta barnpassning senast 17/12.',
+    p_task_title:'Bekräfta barnpassning senast 17/12.',p_fingerprint:expect.stringMatching(/^[a-f0-9]{64}$/)
   });
   await source.selectOption('other');
   await expect(importer.getByLabel('Barn')).toBeHidden();
-  await expect(importer.getByLabel('Uppgift',{exact:true})).toHaveValue('Bekräfta barnpassning.');
+  await expect(importer.getByLabel('Uppgift',{exact:true})).toHaveValue('Bekräfta barnpassning senast 17/12.');
+  await intake.fill('En elev ska ha med en julklapp för 50 kr på fredag.');
+  await importer.getByRole('button',{name:'Hitta poster'}).click();
+  await expect(importer.getByLabel('Uppgift',{exact:true})).toHaveValue('Ta med en julklapp för 50 kr');
+  await expect(importer.getByLabel('Klart senast (frivilligt)')).toHaveValue(/\d{4}-\d{2}-\d{2}/);
+  const draftDate = await importer.getByLabel('Klart senast (frivilligt)').inputValue();
+  expect(new Date(draftDate+'T12:00Z').getUTCDay()).toBe(5);
   await importer.getByLabel('Uppgift',{exact:true}).fill('Betala räkningen');
   await importer.getByLabel('Anteckning (frivillig)').fill('Kontrollera beloppet.');
   await importer.getByRole('button',{name:'Skapa gemensam uppgift'}).click();
   await expect(importer).toBeHidden();
+  await expect(page.getByRole('checkbox',{name:'Betala räkningen'})).toBeVisible();
   expect(await page.evaluate(() => window.inboxCalls.find(call=>call.name==='family_inbox_import_task').args)).toMatchObject({
     p_household:'home-a',p_title:'Betala räkningen',p_note:'Kontrollera beloppet.',
     p_request:expect.stringMatching(/^[a-f0-9-]{36}$/)
   });
-
+  await family.click();
+  await page.getByRole('button',{name:'Importera',exact:true}).click();
+  await importer.getByLabel('Källa').selectOption('other');
+  await importer.getByLabel('Uppgift',{exact:true}).fill('Ordna julklapp');
+  await importer.getByRole('button',{name:'Välj ansvarig eller privat'}).click();
+  await expect(page.getByRole('textbox',{name:'Uppgiftens titel'})).toHaveValue('Ordna julklapp');
+  await expect(page.getByRole('button',{name:'Ansvarig',exact:true})).toBeVisible();
+  await expect(page.locator('#privateToggle')).toBeVisible();
 });
 

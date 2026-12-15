@@ -1,3 +1,8 @@
+# v1.2.3 – Förslag från underlag
+
+- Importen föreslår separata poster för relevanta händelser och tydliga uppmaningar. Granska och spara en post i taget. Välj ansvarig eller privat i det vanliga uppgiftsformuläret.
+- Importen har en knapp för att klistra in en bild och stöd för bildbibliotekets filväljare. Textläsning och förslag körs i webbläsaren.
+
 # v1.2.2 – Skolinformation i sidhuvudet
 
 - Info från skola/förskola är sidans huvudrubrik med Importera till höger. Fliken i bottenmenyn heter Familj.
