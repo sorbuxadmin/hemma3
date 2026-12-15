@@ -68,8 +68,11 @@ async function readHemmaDocument(file, signal, progress) {
       const url = URL.createObjectURL(file);
       try {
         const image = new Image();
-        image.src = url;
-        await image.decode();
+        await new Promise((resolve,reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(Error('image-decode'));
+          image.src = url;
+        });
         signal.throwIfAborted();
         const scale = Math.min(1,2400 / Math.max(image.naturalWidth,image.naturalHeight));
         const canvas = document.createElement('canvas');

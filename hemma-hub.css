@@ -152,3 +152,6 @@ body > main:focus-visible { outline-offset:-3px; }
 .hub-inbox-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .hub-inbox-header h2 { min-width:0; overflow-wrap:anywhere; }
 .hub-inbox-header button { flex:none; min-height:44px; padding:6px 10px; white-space:nowrap; }
+
+.hub-import-proposals button { white-space:normal; overflow-wrap:anywhere; max-width:100%; text-align:left; }
+.hub-import-proposals button[aria-pressed=true] { border-color:#173e35; font-weight:700; }

@@ -7,11 +7,73 @@ function makeImportField(form, caption, element) {
   return label;
 }
 
-function importTextSuggestion(text) {
-  const lines = text.split(/\r?\n/).map(line => line.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);
-  return lines.flatMap(line => line.split(/(?<=[.!?])\s+/)).map(line => line.trim()).find(line =>
-    /^(?:(?:kom ihåg att|glöm inte att|ni behöver|vi behöver)\s+|(?:bekräfta|anmäl|svara|töm|skicka|lämna|ta med|packa|fyll i|boka|skriv under|betala)\b)/iu.test(line)
-  )?.slice(0,250) || '';
+const importAction = /^(?:(?:kom ihåg att|glöm inte att|ni behöver|vi behöver)\s+|(?:bekräfta|anmäl|svara|töm|skicka|lämna|ta med|packa|fyll i|boka|skriv under|betala|kontakta)\b)/iu;
+const importEvent = /\b(?:stängningsdag|stängt|studiedag|utflykt|lucia|luciatåg|skolavslutning|simning|föräldramöte|utvecklingssamtal|besök|lov|idrott|matsäck|slutar)\b/iu;
+
+function importExplicitDate(text, reference) {
+  const match = text.match(/\b(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?)\b/u);
+  if (!match) return '';
+  const [,isoYear,isoMonth,isoDay,day,month,year] = match;
+  const candidate = [isoYear || year || reference.slice(0,4), (isoMonth || month).padStart(2,'0'), (isoDay || day).padStart(2,'0')].join('-');
+  const date = new Date(candidate + 'T12:00Z');
+  return Number.isNaN(date.valueOf()) || date.toISOString().slice(0,10) !== candidate ? '' : candidate;
+}
+
+function importWeekday(text, reference) {
+  const match = text.match(/\b(?:på|senast|före)\s+(måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag)\b/iu);
+  if (!match) return '';
+  const weekdays = ['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
+  const date = new Date(reference + 'T12:00Z');
+  const next = weekdays.indexOf(match[1].toLowerCase());
+  date.setUTCDate(date.getUTCDate() + (next - date.getUTCDay() + 7) % 7);
+  return date.toISOString().slice(0,10);
+}
+
+function importActionFromSentence(sentence) {
+  if (importAction.test(sentence)) return sentence;
+  const bring = sentence.match(/\b(?:ska|behöver|måste)\s+(?:ha|ta)\s+med\s+(.*)/iu)?.[1];
+  if (!bring) return '';
+  const item = bring.split(/\s+(?:på|senast|före)\s+(?=(?:måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag|\d))/iu)[0];
+  return 'Ta med ' + item.replace(/[.!?]+$/u,'');
+}
+
+function findImportPosts(raw, reference) {
+  const lines = raw.split(/\r?\n|(?<=[.!?])\s+(?=(?:På\s+)?(?:måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag)\b)/iu).map(line => line.replace(/^\s*[-•*]+\s*/u,'').replace(/\*\*/g,'').trim());
+  const sections = [];
+  let section = [];
+  for (const line of lines) {
+    if (!line || /^(?:hej[!. ]|hälsningar|med vänlig hälsning|har ni frågor|i veckan:)/iu.test(line)) {
+      if (section.length) sections.push(section);
+      section = [];
+      continue;
+    }
+    const startsEvent = /^(?:(?:på\s+)?(?:måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag)\b|\d{1,2}\/\d{1,2}\b)/iu.test(line);
+    if ((startsEvent || importAction.test(line)) && section.length) {
+      sections.push(section);
+      section = [];
+    }
+    section.push(line);
+  }
+  if (section.length) sections.push(section);
+  const posts = [];
+  for (const lines of sections) {
+    const sentences = lines.join(' ').split(/(?<=[.!?])\s+(?=[A-ZÅÄÖ])/u);
+    const relevant = sentences.filter(sentence => importEvent.test(sentence) || importActionFromSentence(sentence)
+      || importExplicitDate(sentence,reference) || /\b(?:senast|kl\.\s*\d|behöver|ska ha med)\b/iu.test(sentence));
+    if (!relevant.length) continue;
+    const first = relevant[0];
+    const actionSource = relevant.find(importActionFromSentence) || '';
+    const action = importActionFromSentence(actionSource);
+    const summary = relevant.slice(0,3).join(' ').slice(0,360);
+    const title = first.replace(/^(?:på\s+)?(?:måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag)(?:\s+\d{1,2}\/\d{1,2})?\s*/iu,'')
+      .split(/[,;.!?]/u)[0].split(/\s+/u).slice(0,10).join(' ').trim() || 'Skolinformation';
+    const due = importExplicitDate(actionSource,reference) || importWeekday(actionSource,reference);
+    const event = relevant.find(sentence => importExplicitDate(sentence,reference) && !/\bsenast\b/iu.test(sentence));
+    posts.push({title:title[0].toUpperCase()+title.slice(1),summary,task:action.slice(0,250),
+      due,event:event ? importExplicitDate(event,reference) : ''});
+    if (posts.length === 16) break;
+  }
+  return posts;
 }
 
 function openHemmaDocumentImport() {
@@ -33,16 +95,27 @@ function openHemmaDocumentImport() {
   const subjectLabel = makeImportField(form,'Barn',subject);
   const file = make('input');
   file.type = 'file';
-  file.accept = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf,.pdf';
+  file.accept = 'image/*,application/pdf,.pdf';
   makeImportField(form,'Välj bild eller PDF',file);
   const text = make('textarea');
   text.rows = 3;
   text.maxLength = 40000;
   text.placeholder = 'Tryck här och välj Klistra in';
-  makeImportField(form,'Klistra in skärmdump eller text',text);
+  makeImportField(form,'Underlag – klistra in text eller bild',text);
+  const intakeActions = make('div','hub-shortcuts');
+  const pasteImage = make('button','secondary','Klistra in bild');
+  pasteImage.type = 'button';
+  pasteImage.hidden = typeof navigator.clipboard?.read !== 'function';
+  const analyze = make('button','secondary','Hitta poster');
+  analyze.type = 'button';
+  intakeActions.append(pasteImage,analyze);
+  form.append(intakeActions);
   const reading = make('p','meta');
   reading.setAttribute('role','status');
   form.append(reading);
+  const proposals = make('div','hub-shortcuts hub-import-proposals');
+  proposals.setAttribute('aria-label','Förslag från underlaget');
+  form.append(proposals);
   const review = make('fieldset');
   review.append(make('legend','','Granska innan du sparar'));
   const title = make('input');
@@ -56,6 +129,7 @@ function openHemmaDocumentImport() {
   original.type = 'date';
   original.min = '2026-12-01';
   original.max = todayISO();
+  original.value = original.max;
   const originalLabel = makeImportField(review,'Publiceringsdatum',original);
   const eventOn = make('input');
   eventOn.type = 'date';
@@ -73,7 +147,9 @@ function openHemmaDocumentImport() {
   const close = make('button','secondary','Stäng');
   close.type = 'button';
   close.onclick = () => dialog.close();
-  controls.append(close,save);
+  const more = make('button','secondary','Välj ansvarig eller privat');
+  more.type = 'button';
+  controls.append(close,more,save);
   const error = make('p','error');
   error.setAttribute('role','alert');
   form.append(controls,error);
@@ -81,9 +157,15 @@ function openHemmaDocumentImport() {
   document.body.append(dialog);
 
   let options = [], pendingRead, readingFile = false, saving = false, savedTaskId, taskPayloadKey;
-  let originalFingerprint = '', suggestedTitle = '', suggestedTask = '';
+  let originalFingerprint = '', analyzedText = '', activeProposal = -1, drafts = [];
   const sessionActive = () => sessionEpoch === epoch && dialog.isConnected && dialog.open;
-  const setSaveState = () => { save.disabled = readingFile || saving || !source.value; close.disabled = saving; };
+  const setSaveState = () => {
+    save.disabled = readingFile || saving || !source.value || (text.value.trim() && text.value !== analyzedText);
+    analyze.disabled = readingFile || saving;
+    more.disabled = save.disabled;
+    more.hidden = source.value !== 'other';
+    close.disabled = saving;
+  };
   function renderSource() {
     const school = source.value !== 'other';
     subject.replaceChildren(new Option('Gemensamt / inget barn',''), ...options
@@ -100,7 +182,7 @@ function openHemmaDocumentImport() {
     due.disabled = dueLabel.hidden;
     review.hidden = !source.value;
     save.textContent = school ? 'Spara i skolinformationen' : 'Skapa gemensam uppgift';
-    suggestFromText();
+    if (analyzedText) showSuggestions(true);
     setSaveState();
   }
   source.onchange = renderSource;
@@ -108,28 +190,57 @@ function openHemmaDocumentImport() {
     dueLabel.hidden = !task.value.trim();
     due.disabled = dueLabel.hidden;
   };
-  function suggestFromText() {
-    const lines = text.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-    const suggestion = importTextSuggestion(text.value);
-    const titleSuggestion = source.value === 'other' ? suggestion : lines[0];
-    if ((!title.value || title.value === suggestedTitle) && titleSuggestion) {
-      title.value = suggestedTitle = titleSuggestion.slice(0,title.maxLength);
+  function selectDraft(index) {
+    activeProposal = index;
+    const draft = drafts[index];
+    title.value = source.value === 'other' ? draft?.task || '' : draft?.title || '';
+    note.value = source.value === 'other' ? '' : draft?.summary || '';
+    eventOn.value = draft?.event || '';
+    task.value = draft?.task || '';
+    due.value = draft?.due || '';
+    task.oninput();
+    if (source.value === 'other') {
+      dueLabel.hidden = false;
+      due.disabled = false;
     }
-    if (!task.value || task.value === suggestedTask) {
-      task.value = suggestedTask = suggestion;
-      task.oninput();
+    for (const button of proposals.children) {
+      button.setAttribute('aria-pressed',String(Number(button.dataset.index) === index));
     }
   }
-  text.onchange = suggestFromText;
+  function showSuggestions(reuse = false) {
+    if (!reuse) {
+      analyzedText = text.value;
+      drafts = findImportPosts(analyzedText,original.value || todayISO());
+    }
+    proposals.replaceChildren();
+    drafts.forEach((draft,index) => {
+      if (draft.saved || (source.value === 'other' && !draft.task)) return;
+      const button = make('button','secondary',source.value === 'other' ? draft.task : draft.title);
+      button.type = 'button';
+      button.dataset.index = String(index);
+      button.onclick = () => {
+        if (saving || activeProposal === index) return;
+        selectDraft(index);
+      };
+      proposals.append(button);
+    });
+    selectDraft(proposals.firstElementChild ? Number(proposals.firstElementChild.dataset.index) : -1);
+    setSaveState();
+    reading.textContent = proposals.childElementCount
+      ? 'Granska förslagen och spara de poster du vill behålla.'
+      : 'Inga tydliga händelser eller uppgifter hittades i underlaget.';
+  }
+  analyze.onclick = () => showSuggestions();
+  text.oninput = () => { originalFingerprint = ''; setSaveState(); };
   async function digest(data) {
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
       byte => byte.toString(16).padStart(2,'0')).join('');
   }
   async function receive(input) {
     if (!input || saving) return;
-    if (!/^(image\/(png|jpeg|webp|gif|bmp)|application\/pdf)$/.test(input.type)
-      && !(input.type === '' && /\.pdf$/i.test(input.name))) {
-      reading.textContent = 'Välj en PDF eller en bild i PNG, JPEG, WebP, GIF eller BMP.';
+    if ((!input.type.startsWith('image/') || input.type === 'image/svg+xml') && input.type !== 'application/pdf'
+      && !/\.(?:pdf|png|jpe?g|webp|gif|bmp|heic|heif|tiff?)$/i.test(input.name || '')) {
+      reading.textContent = 'Välj en bild eller en PDF.';
       return;
     }
     if (input.size > 12 * 1024 * 1024) {
@@ -141,8 +252,10 @@ function openHemmaDocumentImport() {
     pendingRead = controller;
     const isCurrent = () => sessionActive() && pendingRead === controller;
     originalFingerprint = '';
-    if (title.value === suggestedTitle) title.value = '';
-    if (task.value === suggestedTask) { task.value = ''; task.oninput(); }
+    analyzedText = '';
+    drafts = [];
+    proposals.replaceChildren();
+    selectDraft(-1);
     text.value = '';
     error.textContent = '';
     reading.textContent = 'Läser underlaget…';
@@ -164,12 +277,12 @@ function openHemmaDocumentImport() {
       if (!isCurrent()) return;
       originalFingerprint = fileDigest;
       text.value = extracted.slice(0,text.maxLength);
-      suggestFromText();
-      reading.textContent = text.value ? 'Texten är klar att granska.' : 'Ingen text hittades. Fyll i uppgifterna själv.';
+      showSuggestions();
+      if (!text.value) reading.textContent = 'Ingen text hittades i filen. Prova en tydligare skärmdump.';
     } catch (failure) {
       if (isCurrent()) {
         reading.textContent = failure.message === 'page-limit' ? 'Välj en PDF med högst åtta sidor.'
-          : 'Texten kunde inte läsas. Försök med en annan fil eller fyll i uppgifterna själv.';
+          : 'Filen kunde inte läsas. Prova en skärmdump i PNG eller JPEG, eller en vanlig PDF.';
       }
     } finally {
       clearTimeout(timeout);
@@ -185,10 +298,34 @@ function openHemmaDocumentImport() {
     const image = [...(event.clipboardData?.files || [])].find(item => item.type.startsWith('image/'))
       || [...(event.clipboardData?.items || [])].find(item => item.type.startsWith('image/'))?.getAsFile();
     if (image) { event.preventDefault(); void receive(image); }
+    else if (event.clipboardData?.getData('text/plain')) {
+      requestAnimationFrame(() => { if (sessionActive()) showSuggestions(); });
+    }
+  };
+  pasteImage.onclick = async () => {
+    try {
+      const items = await navigator.clipboard.read();
+      if (!sessionActive()) return;
+      for (const item of items) {
+        const imageType = item.types.find(type => type.startsWith('image/'));
+        if (imageType) {
+          const image = await item.getType(imageType);
+          if (sessionActive()) void receive(image);
+          return;
+        }
+      }
+      reading.textContent = 'Ingen bild hittades i urklippet. Välj bilden från bildbiblioteket.';
+    } catch {
+      if (sessionActive()) reading.textContent = 'Urklippet kunde inte öppnas. Välj bilden från bildbiblioteket.';
+    }
+  };
+  more.onclick = () => {
+    if (!title.value.trim()) { title.reportValidity(); return; }
+    openImportedTaskDraft(dialog,title.value.trim(),note.value.trim(),due.value,error);
   };
   form.onsubmit = async event => {
     event.preventDefault();
-    if (!sessionActive() || readingFile || saving || !source.value) return;
+    if (!sessionActive() || save.disabled) return;
     const school = source.value !== 'other';
     const reviewedTitle = title.value.trim();
     const reviewedNote = note.value.trim();
@@ -201,14 +338,18 @@ function openHemmaDocumentImport() {
       p_title:reviewedTitle,p_summary:reviewedNote,p_original_on:original.value,p_event_on:eventOn.value || null,
       p_task_title:task.value.trim() || null,p_task_due:task.value.trim() ? due.value || null : null
     };
+    const savedIndex = activeProposal;
     saving = true;
     setSaveState();
     error.textContent = '';
     try {
       let result;
       if (school) {
-        const fingerprint = originalFingerprint || await digest(new TextEncoder().encode(text.value.trim()
+        const base = originalFingerprint || await digest(new TextEncoder().encode(text.value.trim()
           || [schoolFields.p_original_on,reviewedTitle,reviewedNote].join('\n')));
+        const fingerprint = savedIndex > 0
+          ? await digest(new TextEncoder().encode(base + ':post:' + savedIndex))
+          : base;
         if (!sessionActive()) return;
         result = unwrap(await db.rpc('family_inbox_import_save',{...schoolFields,p_fingerprint:fingerprint}));
         if (result.duplicate && sessionActive()) {
@@ -223,6 +364,15 @@ function openHemmaDocumentImport() {
         unwrap(await db.rpc('family_inbox_import_task',{p_request:savedTaskId,...payload}));
       }
       if (!sessionActive()) return;
+      if (drafts[savedIndex]) {
+        drafts[savedIndex].saved = true;
+        showSuggestions(true);
+        if (proposals.childElementCount) {
+          reading.textContent = 'Sparat. Granska nästa förslag.';
+          if (school) void refreshFamilyInbox(true);
+          return;
+        }
+      }
       dialog.close();
       if (school) {
         await refreshFamilyInbox(true);
@@ -234,7 +384,7 @@ function openHemmaDocumentImport() {
       } else {
         await load();
         if (sessionEpoch === epoch) {
-          showHub('tasks',true);
+          showImportedTaskList();
           msg('Gemensam uppgift skapad.');
         }
       }
