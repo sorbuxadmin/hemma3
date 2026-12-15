@@ -1,3 +1,7 @@
+# v1.2.2 – Skolinformation i sidhuvudet
+
+- Info från skola/förskola är sidans huvudrubrik med Importera till höger. Fliken i bottenmenyn heter Familj.
+
 # v1.2.1 – Skolinformation under Familj
 
 - Avsnittet heter Info från skola/förskola. Importera ligger till höger om rubriken.
