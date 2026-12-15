@@ -1,3 +1,8 @@
+# v1.2.1 – Skolinformation under Familj
+
+- Avsnittet heter Info från skola/förskola. Importera ligger till höger om rubriken.
+- Nya poster registreras som sedda för den inloggade vuxna när markeringen vid posten blir synlig. Familjs räknare fortsätter visa återstående nya poster.
+
 # v1.2.0 – Importera underlag
 
 - Klistra in en skärmdump eller välj en bild eller PDF från Familjeinkorgen. Svensk textläsning sker på enheten.
