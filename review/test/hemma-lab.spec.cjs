@@ -45,7 +45,7 @@ test('both adults can share one task from a family inbox entry', async ({page}) 
   await expect(page.locator('[data-view="agenda"]')).toHaveAttribute('aria-pressed','true');
   await page.locator('[data-view="all"]').click();
   await nav(page,'Familj').click();
-  const inbox = page.getByRole('region',{name:'Familjeinkorg'});
+  const inbox = page.getByRole('region',{name:'Info från skola/förskola'});
   const entry = inbox.getByRole('article').filter({hasText:'Utflykt med klassen'});
   await expect(inbox.getByRole('article')).toHaveCount(4);
   await expect(inbox).toContainText('Lou · Pysslingen');

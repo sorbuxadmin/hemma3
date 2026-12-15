@@ -99,7 +99,7 @@ function openHemmaDocumentImport() {
     dueLabel.hidden = school && !task.value.trim();
     due.disabled = dueLabel.hidden;
     review.hidden = !source.value;
-    save.textContent = school ? 'Spara i Familjeinkorgen' : 'Skapa gemensam uppgift';
+    save.textContent = school ? 'Spara i skolinformationen' : 'Skapa gemensam uppgift';
     suggestFromText();
     setSaveState();
   }
@@ -212,7 +212,7 @@ function openHemmaDocumentImport() {
         if (!sessionActive()) return;
         result = unwrap(await db.rpc('family_inbox_import_save',{...schoolFields,p_fingerprint:fingerprint}));
         if (result.duplicate && sessionActive()) {
-          error.textContent = 'Underlaget finns redan i Familjeinkorgen för den valda källan och barnet.';
+          error.textContent = 'Underlaget finns redan i skolinformationen för den valda källan och barnet.';
           return;
         }
       } else {
@@ -228,8 +228,8 @@ function openHemmaDocumentImport() {
         await refreshFamilyInbox(true);
         if (sessionEpoch === epoch) {
           showFamilyInboxEntry(result.id);
-          msg($('familyInbox-' + result.id) ? 'Underlaget sparades i Familjeinkorgen.'
-            : 'Underlaget sparades. Datumet ligger utanför Familjeinkorgens aktuella vy.');
+          msg($('familyInbox-' + result.id) ? 'Underlaget sparades i skolinformationen.'
+            : 'Underlaget sparades. Datumet ligger utanför skolinformationens aktuella vy.');
         }
       } else {
         await load();

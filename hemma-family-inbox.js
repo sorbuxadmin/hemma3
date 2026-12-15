@@ -1,6 +1,38 @@
 'use strict';
 
 let inboxRows = [], inboxEnabledForHousehold = false, inboxLoadedAt = 0, inboxLoading = null;
+let inboxObserver;
+const inboxSeenPending = new Set();
+
+async function markVisibleFamilyInboxPosts(observations) {
+  if (hubView !== 'family' || document.hidden || !familyInboxEnabled() || demoMode) return;
+  const sessionEpoch = epoch;
+  const items = observations.filter(({intersectionRatio,target}) => intersectionRatio >= 1 && target.isConnected)
+    .map(({target}) => ({id:target.dataset.item, revision:Number(target.dataset.revision)}))
+    .filter(({id,revision}) => !inboxSeenPending.has(sessionEpoch + ':' + id + ':' + revision));
+  if (!items.length) return;
+  const keys = items.map(({id,revision}) => sessionEpoch + ':' + id + ':' + revision);
+  keys.forEach(key => inboxSeenPending.add(key));
+  try {
+    unwrap(await db.rpc('family_inbox_mark_seen',{p_household:household,p_items:items}));
+    if (epoch !== sessionEpoch) return;
+    for (const {id,revision} of items) {
+      const row = inboxRows.find(entry => entry.id === id && entry.revision === revision);
+      if (!row) continue;
+      row.is_new = false;
+      const marker = $('familyInbox-' + id)?.parentElement.querySelector('.hub-inbox-unread');
+      if (marker?.dataset.revision === String(revision)) {
+        inboxObserver?.unobserve(marker);
+        marker.remove();
+      }
+    }
+    updateFamilyInboxBadge(inboxRows.filter(row => row.is_new).length);
+  } catch {
+    // The unread markers stay visible so a later visit can retry.
+  } finally {
+    keys.forEach(key => inboxSeenPending.delete(key));
+  }
+}
 
 function familyInboxAvailable() {
   if (!user || !household || authenticatedChild) return false;
@@ -65,6 +97,8 @@ window.addEventListener('pageshow', event => {
 });
 
 function resetFamilyInbox() {
+  inboxObserver?.disconnect();
+  inboxObserver = null;
   inboxRows = [];
   inboxEnabledForHousehold = false;
   inboxLoadedAt = 0;
@@ -162,7 +196,7 @@ function showFamilyInboxNotice(count) {
   $('familyInboxNotice')?.remove();
   const notice = make('aside', 'hub-inbox-notice');
   notice.id = 'familyInboxNotice';
-  const label = make('span', '', count === 1 ? 'Ny post i Familjeinkorgen' : count + ' nya poster i Familjeinkorgen');
+  const label = make('span', '', count === 1 ? 'Ny info från skola/förskola' : count + ' nya poster från skola/förskola');
   label.setAttribute('role','status');
   const open = make('button', 'secondary', 'Visa');
   open.type = 'button';
@@ -184,6 +218,8 @@ function updateFamilyInboxBadge(count) {
 }
 
 function renderFamilyInbox() {
+  inboxObserver?.disconnect();
+  inboxObserver = null;
   if (!familyInboxAvailable()) return;
   if (!demoMode && !inboxLoadedAt) void refreshFamilyInbox();
   const rows = demoMode ? labInboxEntries() : inboxRows;
@@ -197,39 +233,21 @@ function renderFamilyInbox() {
   const section = make('section','hub-module');
   section.id = 'familyInbox';
   section.setAttribute('aria-labelledby','familyInboxHeading');
-  const heading = make('h3','','Familjeinkorg');
+  const header = make('div','hub-inbox-header');
+  const heading = make('h3','','Info från skola/förskola');
   heading.id = 'familyInboxHeading';
   heading.tabIndex = -1;
-  section.append(heading);
+  header.append(heading);
+  section.append(header);
   if (!demoMode && typeof openHemmaDocumentImport === 'function') {
-    const importButton = make('button','secondary','Importera underlag');
+    const importButton = make('button','secondary','Importera');
+    importButton.setAttribute('aria-haspopup','dialog');
     importButton.type = 'button';
     importButton.id = 'hemmaDocumentImportButton';
     importButton.onclick = openHemmaDocumentImport;
-    section.append(importButton);
+    header.append(importButton);
   }
   if (!rows.length) section.append(make('p','meta','Ingen aktuell familjeinformation.'));
-  if (unseen.length) {
-    const seen = make('button','secondary','Markera nya som lästa');
-    seen.type = 'button';
-    seen.onclick = async () => {
-      const sessionEpoch = epoch;
-      seen.disabled = true;
-      try {
-        unwrap(await db.rpc('family_inbox_mark_seen',{p_household:household,
-          p_items:unseen.map(({id,revision}) => ({id,revision}))}));
-        if (epoch === sessionEpoch) {
-          await refreshFamilyInbox(true);
-          if (epoch === sessionEpoch) $('familyInboxHeading')?.focus();
-        }
-      } catch {
-        if (epoch === sessionEpoch) msg('Kunde inte markera inkorgen som läst.');
-      } finally {
-        seen.disabled = false;
-      }
-    };
-    section.append(seen);
-  }
   const labels = new Intl.DateTimeFormat('sv-SE',{day:'numeric',month:'long',timeZone:'Europe/Stockholm'});
   const list = make('div','hub-family');
   for (const entry of rows) {
@@ -239,7 +257,12 @@ function renderFamilyInbox() {
     title.tabIndex = -1;
     const date = labels.format(new Date(entry.date + 'T12:00Z'));
     card.append(title,make('p','meta',entry.subject + ' · ' + entry.source + ' · ' + date),make('p','',entry.summary));
-    if (entry.is_new) card.append(make('p','meta','Nytt'));
+    if (entry.is_new) {
+      const marker = make('p','meta hub-inbox-unread','Nytt');
+      marker.dataset.item = entry.id;
+      marker.dataset.revision = String(entry.revision);
+      card.append(marker);
+    }
     const linked = demoMode ? demoState.tasks.find(task => task.inbox_source_id === entry.id) : null;
     if (linked || entry.task_id) {
       const status = make('p','meta',(linked?.status || tasks.find(task => task.id === entry.task_id)?.status || entry.task_status) === 'done' ? 'Uppgiften är klar' : 'Gemensam uppgift skapad');
@@ -257,4 +280,8 @@ function renderFamilyInbox() {
   const current = $('familyInbox');
   if (current) current.replaceWith(section);
   else $('hubFamily').before(section);
+  if (!demoMode && unseen.length && typeof IntersectionObserver === 'function') {
+    inboxObserver = new IntersectionObserver(markVisibleFamilyInboxPosts,{threshold:1});
+    section.querySelectorAll('.hub-inbox-unread').forEach(marker => inboxObserver.observe(marker));
+  }
 }

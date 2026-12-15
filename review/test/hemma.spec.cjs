@@ -100,6 +100,7 @@ test('child can read notes without editing or completing the task', async ({ pag
 });
 
 test('signed-in adult loads the household inbox and creates a shared task from its source', async ({ page }) => {
+  await page.setViewportSize({width:390,height:740});
   await page.route('**/*', route => {
     const url = route.request().url();
     if (url === pageUrl) return route.fulfill({ contentType:'text/html', body:pageHtml });
@@ -148,8 +149,14 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   const family=page.locator('#hubNav [data-hub-view="family"]');
   await expect(family).toHaveAccessibleName('Familj, 1 ny post');
   await expect(page.locator('#hubAgendaJump')).toBeHidden();
+  expect(await page.evaluate(() => window.inboxCalls.some(call=>call.name==='family_inbox_mark_seen'))).toBe(false);
   await family.click();
-  await page.getByRole('button',{name:'Markera nya som lästa'}).click();
+  const header = page.locator('.hub-inbox-header');
+  await expect(header.getByRole('heading',{name:'Info från skola/förskola'})).toBeVisible();
+  expect(await header.evaluate(node => node.querySelector('button').getBoundingClientRect().left
+    > node.querySelector('h3').getBoundingClientRect().left)).toBe(true);
+  await expect(page.getByRole('button',{name:'Markera nya som lästa'})).toHaveCount(0);
+  await page.getByRole('heading',{name:'Utflykt'}).scrollIntoViewIfNeeded();
   await expect(family).toHaveAccessibleName('Familj');
   await expect(page.locator('#hubFamilyBadge')).toBeHidden();
   await page.getByRole('button',{name:'Skapa uppgift',exact:true}).click();
@@ -166,11 +173,11 @@ test('signed-in adult loads the household inbox and creates a shared task from i
     document.dispatchEvent(new Event('visibilitychange'));
   });
   const notice = page.locator('#familyInboxNotice');
-  await expect(notice).toContainText('Ny post i Familjeinkorgen');
+  await expect(notice).toContainText('Ny info från skola/förskola');
   await expect(family).toHaveAccessibleName('Familj, 1 ny post');
   await notice.getByRole('button',{name:'Visa'}).click();
-  await expect(page.getByRole('region',{name:'Familjeinkorg'})).toBeVisible();
-  await page.getByRole('button',{name:'Importera underlag'}).click();
+  await expect(page.getByRole('region',{name:'Info från skola/förskola'})).toBeVisible();
+  await page.getByRole('button',{name:'Importera',exact:true}).click();
   const importer = page.getByRole('dialog',{name:'Importera underlag'});
   const source = importer.getByLabel('Källa');
   await source.selectOption('Pysslingen');
@@ -183,7 +190,7 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   const publication = await page.evaluate(() => todayISO());
   await importer.getByLabel('Publiceringsdatum').fill(publication);
   await expect(importer.getByLabel('Förslag på gemensam uppgift (frivilligt)')).toHaveValue('Bekräfta barnpassning.');
-  await importer.getByRole('button',{name:'Spara i Familjeinkorgen'}).click();
+  await importer.getByRole('button',{name:'Spara i skolinformationen'}).click();
   await expect(importer.getByRole('alert')).toContainText('finns redan');
   expect(await page.evaluate(() => window.inboxCalls.find(call=>call.name==='family_inbox_import_save').args)).toMatchObject({
     p_source:'Unikum',p_subject:'Testbarn',p_title:'Veckobrev',p_summary:'Förskolan stänger på fredag.',
