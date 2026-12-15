@@ -104,6 +104,7 @@ function resetFamilyInbox() {
   inboxLoadedAt = 0;
   inboxLoading = null;
   $('hemmaDocumentImport')?.close();
+  renderFamilyInboxHeader(false);
   for (const id of ['familyInbox','familyInboxTaskDialog','familyInboxNotice']) $(id)?.remove();
   updateFamilyInboxBadge(0);
 }
@@ -217,9 +218,20 @@ function updateFamilyInboxBadge(count) {
   else badge.parentElement.removeAttribute('aria-label');
 }
 
+function renderFamilyInboxHeader(enabled) {
+  const title = $('familyInboxHeading');
+  const label = enabled ? 'Info från skola/förskola' : 'Familj';
+  if (title.textContent !== label) title.textContent = label;
+  const importButton = $('hemmaDocumentImportButton');
+  importButton.hidden = !enabled || demoMode || typeof openHemmaDocumentImport !== 'function';
+  importButton.onclick = importButton.hidden ? null : openHemmaDocumentImport;
+}
+
 function renderFamilyInbox() {
   inboxObserver?.disconnect();
   inboxObserver = null;
+  const enabled = familyInboxEnabled();
+  renderFamilyInboxHeader(enabled);
   if (!familyInboxAvailable()) return;
   if (!demoMode && !inboxLoadedAt) void refreshFamilyInbox();
   const rows = demoMode ? labInboxEntries() : inboxRows;
@@ -233,20 +245,6 @@ function renderFamilyInbox() {
   const section = make('section','hub-module');
   section.id = 'familyInbox';
   section.setAttribute('aria-labelledby','familyInboxHeading');
-  const header = make('div','hub-inbox-header');
-  const heading = make('h3','','Info från skola/förskola');
-  heading.id = 'familyInboxHeading';
-  heading.tabIndex = -1;
-  header.append(heading);
-  section.append(header);
-  if (!demoMode && typeof openHemmaDocumentImport === 'function') {
-    const importButton = make('button','secondary','Importera');
-    importButton.setAttribute('aria-haspopup','dialog');
-    importButton.type = 'button';
-    importButton.id = 'hemmaDocumentImportButton';
-    importButton.onclick = openHemmaDocumentImport;
-    header.append(importButton);
-  }
   if (!rows.length) section.append(make('p','meta','Ingen aktuell familjeinformation.'));
   const labels = new Intl.DateTimeFormat('sv-SE',{day:'numeric',month:'long',timeZone:'Europe/Stockholm'});
   const list = make('div','hub-family');

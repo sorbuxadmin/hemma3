@@ -152,9 +152,10 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   expect(await page.evaluate(() => window.inboxCalls.some(call=>call.name==='family_inbox_mark_seen'))).toBe(false);
   await family.click();
   const header = page.locator('.hub-inbox-header');
-  await expect(header.getByRole('heading',{name:'Info från skola/förskola'})).toBeVisible();
+  await expect(header.getByRole('heading',{name:'Info från skola/förskola',level:2})).toBeVisible();
+  await expect(page.locator('#familyInbox .hub-inbox-header')).toHaveCount(0);
   expect(await header.evaluate(node => node.querySelector('button').getBoundingClientRect().left
-    > node.querySelector('h3').getBoundingClientRect().left)).toBe(true);
+    > node.querySelector('h2').getBoundingClientRect().left)).toBe(true);
   await expect(page.getByRole('button',{name:'Markera nya som lästa'})).toHaveCount(0);
   await page.getByRole('heading',{name:'Utflykt'}).scrollIntoViewIfNeeded();
   await expect(family).toHaveAccessibleName('Familj');
