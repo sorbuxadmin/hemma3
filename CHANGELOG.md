@@ -1,3 +1,7 @@
+# v1.2.4 – Ansvarig för uppgifter från skolinfo
+
+- Befintliga och nya uppgifter som skapats från en skolpost kan tilldelas en vuxen i hushållet eller lämnas otilldelade. Båda vuxna ser uppgiften och länken till skolposten.
+
 # v1.2.3 – Förslag från underlag
 
 - Importen föreslår separata poster för relevanta händelser och tydliga uppmaningar. Granska och spara en post i taget. Välj ansvarig eller privat i det vanliga uppgiftsformuläret.

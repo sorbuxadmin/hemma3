@@ -116,7 +116,10 @@ test('signed-in adult loads the household inbox and creates a shared task from i
         from(table){
           const result={data:{profiles:[{id:'adult-a',display_name:'Vuxen',color:'#DCEAF8'}],
             tasks,categories:[],task_completions:[]}[table]};
+          let updates;
           const q={select:()=>q,eq:()=>q,order:()=>q,range:()=>q,
+            update:changes=>{updates=changes;return q},
+            single:async()=>{Object.assign(tasks.find(task=>task.id==='task'),updates);return {data:{id:'task'}}},
             maybeSingle:async()=>({data:{household_id:'home-a',role:'adult'}}),
             then:resolve=>Promise.resolve(result).then(resolve)};
           return q;
@@ -124,6 +127,7 @@ test('signed-in adult loads the household inbox and creates a shared task from i
         async rpc(name,args){
           window.inboxCalls.push({name,args});
           if (name==='family_inbox_list') return {data:[{...row}]};
+          if (name==='family_inbox_task_owners') return {data:args.p_task==='task'?['adult-a']:null};
           if (name==='family_inbox_import_options') return {data:[
             {source:'Unikum',subject:'Testbarn'},{source:'Unikum',subject:'Annat testbarn'},
             {source:'Pysslingen',subject:'Yngre testbarn'}
@@ -163,6 +167,17 @@ test('signed-in adult loads the household inbox and creates a shared task from i
   await page.getByRole('button',{name:'Skapa uppgift',exact:true}).click();
   await page.getByRole('button',{name:'Skapa gemensam uppgift'}).click();
   await expect(page.getByRole('status').filter({hasText:'Gemensam uppgift skapad'})).toHaveCount(1);
+  await page.getByRole('navigation',{name:'Huvudnavigation'}).getByRole('button',{name:'Uppgifter'}).click();
+  await page.getByRole('button',{name:'Ändra Packa matsäck'}).click();
+  await page.locator('#editOwnerButton').click();
+  await page.locator('#choiceItems').getByRole('button',{name:'Jag'}).click();
+  await expect(page.locator('#editPrivate')).toBeDisabled();
+  await page.locator('#editor').getByRole('button',{name:'Spara'}).click();
+  await expect(page.locator('#editor')).toBeHidden();
+  await page.getByRole('button',{name:'Ändra Packa matsäck'}).click();
+  await expect(page.locator('#editOwnerButton')).toHaveText('Jag');
+  await page.locator('#editor').getByRole('button',{name:'Avbryt'}).click();
+
   const calls = await page.evaluate(() => window.inboxCalls);
   expect(calls.find(call=>call.name==='family_inbox_mark_seen').args).toEqual({p_household:'home-a',p_items:[{id:'entry',revision:1}]});
   expect(calls.find(call=>call.name==='family_inbox_create_task').args).toEqual({
