@@ -12,3 +12,7 @@ Första driftsättningen använder manuellt granskade, minimerade sammanfattning
 4. Vid rollback, kör `hemma-family-inbox-rollback.sql` och återställ webbmergen om det behövs. Behåll nattlig gallring och befintliga familjeuppgifter. Läsmarkeringar gallras tillsammans med källposten.
 
 Automatisk mottagning från Gmail och den isolerade lagringen av original tillhör en separat Inbox-driftsättning. Hemskärmsmärke är parkerat i issue #74.
+
+## Tilldelning från version 1.2.4
+
+Kör `review/hemma-family-inbox-assignment.sql` före webbpubliceringen. Verifiera att en befintlig länkad uppgift kan tilldelas respektive vuxen och lämnas otilldelad. Kontrollera att båda vuxna ser samma uppgift och att tilldelning till barn eller annan familj avvisas. Vid återställning, publicera föregående webbversion och kör `review/hemma-family-inbox-assignment-rollback.sql`. Redan gjorda tilldelningar bevaras.
