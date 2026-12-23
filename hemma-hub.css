@@ -155,3 +155,13 @@ body > main:focus-visible { outline-offset:-3px; }
 
 .hub-import-proposals button { white-space:normal; overflow-wrap:anywhere; max-width:100%; text-align:left; }
 .hub-import-proposals button[aria-pressed=true] { border-color:#173e35; font-weight:700; }
+
+#taskNoteDialog { width:min(620px, calc(100vw - 24px)); box-sizing:border-box; max-height:var(--visual-height, calc(100dvh - 24px)); margin:auto; }
+#taskNoteDialog form { display:flex; flex-direction:column; gap:10px; }
+#taskNoteDialog h2 { margin:0; }
+#taskNoteDraft { width:100%; min-width:0; box-sizing:border-box; resize:vertical; font-family:inherit; font-size:17px; line-height:1.45; height:clamp(72px, calc(var(--visual-height, 100dvh) - 155px), 56dvh); }
+.taskNoteActions { margin:0; }
+.taskNoteControl { margin-top:8px; }
+.taskNoteControl .taskNoteText { max-height:7em; overflow:auto; }
+#choiceItems .taskOwnerChoice { display:flex; align-items:center; gap:10px; min-height:44px; margin:0; cursor:pointer; }
+#choiceItems .taskOwnerChoice input { width:22px; height:22px; margin:0; flex:none; }

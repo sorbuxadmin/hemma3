@@ -16,3 +16,9 @@ Automatisk mottagning från Gmail och den isolerade lagringen av original tillh�
 ## Tilldelning från version 1.2.4
 
 Kör `review/hemma-family-inbox-assignment.sql` före webbpubliceringen. Verifiera att en befintlig länkad uppgift kan tilldelas respektive vuxen och lämnas otilldelad. Kontrollera att båda vuxna ser samma uppgift och att tilldelning till barn eller annan familj avvisas. Vid återställning, publicera föregående webbversion och kör `review/hemma-family-inbox-assignment-rollback.sql`. Redan gjorda tilldelningar bevaras.
+
+## Flera ansvariga från version 1.3.0
+
+Kör `review/hemma-multiple-assignees.sql` före webbpubliceringen. Jämför först de två befintliga barnfunktionerna med utgångsläget i återställningsskriptet. Verifiera att en gemensam uppgift visas hos en vuxen och ett barn som tilldelats samma uppgift och att en avprickning uppdaterar den för båda. Skoluppgifter som är länkade till inkorgen kan tilldelas vuxna i hushållet.
+
+Vid återställning av webben kan föregående release publiceras. Om även barnfunktionerna behöver återställas, kör `review/hemma-multiple-assignees-rollback.sql`. Kolumnen med ytterligare ansvariga och dess tilldelningar bevaras. Kör migreringen igen för att återställa stöd för flera ansvariga i barnvyn.
