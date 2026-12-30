@@ -135,7 +135,7 @@ function renderHub() {
   $('hubNav').hidden = false;
   showHub(hubView);
   const ownOrUnassigned = tasks.filter(task => task.status !== 'done'
-    && (task.owner_id === user.id || (task.visibility === 'shared' && !task.owner_id)));
+    && (taskHasOwner(task,user.id) || (task.visibility === 'shared' && !task.owner_id)));
   const sortDue = (a,b) => (a.due_date || '9999-12-31').localeCompare(b.due_date || '9999-12-31');
   const priorities = ownOrUnassigned.filter(task => task.priority === 'high').sort(sortDue);
   const agenda = ownOrUnassigned.filter(task => task.priority !== 'high' && task.due_date).sort(sortDue);
@@ -146,9 +146,9 @@ function renderHub() {
   jump.textContent = overdue ? 'Förfallna · ' + overdue : 'Agenda · ' + scheduled.length;
   fill($('hubPriority'), priorities.slice(0,3));
   fill($('hubAgenda'), agenda.slice(0,4));
-  fill($('hubMine'), ownOrUnassigned.filter(task => task.owner_id === user.id && task.priority !== 'high' && !task.due_date).slice(0,4));
+  fill($('hubMine'), ownOrUnassigned.filter(task => taskHasOwner(task,user.id) && task.priority !== 'high' && !task.due_date).slice(0,4));
   const shared = tasks.filter(task => task.visibility === 'shared' && task.status !== 'done');
-  const household = people.map(person => [person.display_name, person.color, shared.filter(task => task.owner_id === person.id)]);
+  const household = people.map(person => [person.display_name, person.color, shared.filter(task => taskHasOwner(task,person.id))]);
   const inboxEnabled = typeof familyInboxEnabled === 'function' && familyInboxEnabled();
   household.push([inboxEnabled ? 'Gemensamt' : 'Otilldelat', '#E9E9E9', shared.filter(task => !task.owner_id)]);
   $('hubFamily').replaceChildren(...household.map(([label, color, list]) => {
@@ -188,7 +188,7 @@ function demoChildRpc(name, body) {
   const today = todayISO();
   const weekday = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7 + 1;
   const assigned = demoState.tasks.filter(task => {
-    if (task.inbox_source_id || task.visibility !== 'shared' || task.owner_id !== person.id) return false;
+    if (task.inbox_source_id || task.visibility !== 'shared' || !taskHasOwner(task,person.id)) return false;
     if (!task.recurrence_type || task.recurrence_type === 'none') return true;
     return task.status !== 'done' && task.recurrence_start <= today
       && (task.recurrence_type === 'daily' || task.recurrence_days?.includes(weekday));

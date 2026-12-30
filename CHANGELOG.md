@@ -1,3 +1,8 @@
+# v1.3.0 – Anteckningsdialog och flera ansvariga
+
+- Skriv och redigera uppgiftsanteckningar i en egen dialog med större skrivyta. Läs anteckningen direkt på uppgiften.
+- Välj flera ansvariga på samma gemensamma uppgift. Den visas hos varje ansvarig och har en gemensam avprickning.
+
 # v1.2.4 – Ansvarig för uppgifter från skolinfo
 
 - Befintliga och nya uppgifter som skapats från en skolpost kan tilldelas en vuxen i hushållet eller lämnas otilldelade. Båda vuxna ser uppgiften och länken till skolposten.

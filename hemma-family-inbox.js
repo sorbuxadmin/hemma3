@@ -141,7 +141,7 @@ function openImportedTaskDraft(dialog, title, note, date, error) {
   showImportedTaskList();
   $('taskTitle').value = title;
   $('taskNote').value = note || '';
-  $('newNoteDetails').open = Boolean(note);
+  refreshTaskNotePreviews();
   $('dueDate').value = date || '';
   refreshDateButtons();
   $('taskTitle').focus();
